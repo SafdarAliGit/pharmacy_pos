@@ -1,0 +1,170 @@
+{% extends "templates/base.html" %}
+
+{% block title %}{{ _("Pharmacy POS") }}{% endblock %}
+
+{% block head_include %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;0,14..32,900;1,14..32,400;1,14..32,500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0D9488">
+<link rel="stylesheet" href="/assets/pharmacy_pos/css/pharmacy-portal.css?v=6">
+{% endblock %}
+
+{# Remove standard Frappe navbar and footer for the full-screen app shell #}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="ph-app" id="phApp">
+
+  {# Mobile sidebar overlay #}
+  <div class="ph-sidebar-overlay" id="phSidebarOverlay"></div>
+
+  {# ── Sidebar ─────────────────────────────────────────────── #}
+  <aside class="ph-sidebar" id="phSidebar" role="navigation" aria-label="Main navigation">
+
+    <div class="ph-sidebar-header">
+      <div class="ph-logo" id="phLogo">
+        <div class="ph-logo-icon" id="phLogoIconWrap">
+          <svg id="phLogoSvg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="14" y="2" width="12" height="36" rx="3" fill="currentColor"/>
+            <rect x="2" y="14" width="36" height="12" rx="3" fill="currentColor"/>
+          </svg>
+          <img id="phLogoImg" src="" alt="" style="display:none;width:28px;height:28px;object-fit:contain;border-radius:4px" />
+        </div>
+        <div class="ph-logo-text">
+          <span class="ph-logo-name" id="phLogoName">Pharmacy POS</span>
+          <span class="ph-logo-tagline" id="phLogoTagline"></span>
+        </div>
+      </div>
+      <button class="ph-sidebar-collapse-btn" id="phSidebarCollapseBtn" title="Collapse sidebar" aria-label="Collapse sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="ph-sidebar-search">
+      <div class="ph-sidebar-search-inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="phNavSearch" placeholder="Find menu..." autocomplete="off" aria-label="Search navigation">
+      </div>
+    </div>
+
+    <nav class="ph-nav" id="phNav" aria-label="Portal navigation">
+      {# Rendered by pharmacy-portal.js #}
+    </nav>
+
+    <div class="ph-sidebar-footer">
+      <div class="ph-user-mini" id="phSidebarUser">
+        <div class="ph-avatar ph-avatar-sm" id="phSidebarAvatar">--</div>
+        <div class="ph-user-mini-info">
+          <span class="ph-user-mini-name" id="phSidebarUserName">Loading…</span>
+          <span class="ph-user-mini-roles" id="phSidebarUserRoles"></span>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  {# ── Main area ────────────────────────────────────────────── #}
+  <div class="ph-main" id="phMain">
+
+    {# ── Topbar ───────────────────────────────────────────────── #}
+    <header class="ph-topbar" id="phTopbar" role="banner">
+
+      <div class="ph-topbar-left">
+        <button class="ph-btn ph-btn-icon ph-topbar-menu-btn" id="phMobileMenuBtn" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+        <nav class="ph-breadcrumb" id="phBreadcrumb" aria-label="Breadcrumb"></nav>
+      </div>
+
+      <div class="ph-topbar-center">
+        <div class="ph-global-search" id="phGlobalSearch">
+          <svg class="ph-global-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="phGlobalSearchInput" placeholder="Search pages… (Ctrl+K)" autocomplete="off" aria-label="Global search" role="combobox" aria-expanded="false" aria-controls="phGlobalSearchResults">
+          <kbd class="ph-kbd ph-hide-tablet">Ctrl+K</kbd>
+          <div class="ph-global-search-results" id="phGlobalSearchResults" role="listbox" hidden></div>
+        </div>
+      </div>
+
+      <div class="ph-topbar-right">
+        <button class="ph-btn ph-btn-icon ph-topbar-btn" id="phNotifBtn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="ph-badge ph-badge-danger" id="phNotifBadge" hidden>0</span>
+        </button>
+
+        <div class="ph-user-menu" id="phUserMenu">
+          <button class="ph-user-menu-trigger" id="phUserMenuTrigger" aria-haspopup="true" aria-expanded="false">
+            <div class="ph-avatar" id="phTopbarAvatar">--</div>
+            <div class="ph-user-menu-info ph-hide-tablet">
+              <span class="ph-user-menu-name" id="phTopbarUserName">Loading…</span>
+              <span class="ph-user-menu-role" id="phTopbarUserRole"></span>
+            </div>
+            <svg class="ph-user-menu-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <div class="ph-user-dropdown" id="phUserDropdown" role="menu" hidden>
+            <div class="ph-user-dropdown-header">
+              <div class="ph-avatar ph-avatar-lg" id="phDropdownAvatar">--</div>
+              <div>
+                <div class="ph-user-dropdown-name" id="phDropdownName">Loading…</div>
+                <div class="ph-user-dropdown-email" id="phDropdownEmail"></div>
+              </div>
+            </div>
+            <div class="ph-user-dropdown-divider"></div>
+            <a class="ph-user-dropdown-item" href="#" data-route="/pharmacy/settings" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+              Settings
+            </a>
+            <div class="ph-user-dropdown-divider"></div>
+            <a class="ph-user-dropdown-item ph-text-danger" href="#" id="phLogoutLink" role="menuitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+              Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {# ── Page content ─────────────────────────────────────────── #}
+    <main class="ph-content" id="phContent" role="main" tabindex="-1">
+      <div class="ph-page-loading" id="phPageLoading" aria-live="polite" aria-label="Loading page">
+        <div class="ph-spinner ph-spinner-lg"></div>
+        <span>Loading…</span>
+      </div>
+      <div class="ph-page" id="phPage"></div>
+    </main>
+
+  </div>{# /ph-main #}
+
+</div>{# /ph-app #}
+
+{# ── Toast container ──────────────────────────────────────────── #}
+<div class="ph-toast-container" id="phToastContainer" aria-live="assertive" aria-atomic="true"></div>
+
+{# ── Modal ────────────────────────────────────────────────────── #}
+<div class="ph-modal-overlay" id="phModalOverlay" hidden>
+  <div class="ph-modal" id="phModal" role="dialog" aria-modal="true" aria-labelledby="phModalTitle">
+    <div class="ph-modal-header">
+      <h3 class="ph-modal-title" id="phModalTitle"></h3>
+      <button class="ph-btn ph-btn-icon" id="phModalClose" aria-label="Close dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="ph-modal-body" id="phModalBody"></div>
+    <div class="ph-modal-footer" id="phModalFooter"></div>
+  </div>
+</div>
+
+{# ── Mobile bottom navigation ─────────────────────────────────── #}
+<nav class="ph-bottom-nav" id="phBottomNav" aria-label="Mobile navigation"></nav>
+
+{% endblock %}
+
+{% block script %}
+<script>
+  /* Pharmacy POS boot data — injected server-side */
+  window.PH_BOOT = {{ ph_boot | safe }};
+</script>
+<script src="/assets/pharmacy_pos/js/pharmacy-portal.js"></script>
+{% endblock %}

@@ -1,249 +1,101 @@
 app_name = "pharmacy_pos"
-app_title = "Pharmacy Pos"
+app_title = "Pharmacy POS"
 app_publisher = "Safdar Ali"
-app_description = "for pharmacy store"
+app_description = "Enterprise Pharmacy POS & Management Platform"
 app_email = "safdar211@gmail.com"
 app_license = "mit"
 
-# Apps
-# ------------------
+# Launch from ERPNext apps screen
+add_to_apps_screen = [
+	{
+		"name": "pharmacy_pos",
+		"logo": "/assets/pharmacy_pos/images/logo.svg",
+		"title": "Pharmacy POS",
+		"route": "/pharmacy",
+		"has_permission": "pharmacy_pos.api.portal.has_app_permission",
+	}
+]
 
-# required_apps = []
+# SPA routing — all /pharmacy/* sub-paths load the portal shell
+website_route_rules = [
+	{"from_route": "/pharmacy/<path:path>", "to_route": "pharmacy"},
+]
 
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "pharmacy_pos",
-# 		"logo": "/assets/pharmacy_pos/logo.png",
-# 		"title": "Pharmacy Pos",
-# 		"route": "/pharmacy_pos",
-# 		"has_permission": "pharmacy_pos.api.permission.has_app_permission"
-# 	}
-# ]
+# Redirect pharmacy roles straight to the portal after login
+role_home_page = {
+	"Pharmacy Owner": "/pharmacy",
+	"Pharmacy Manager": "/pharmacy",
+	"Store Manager": "/pharmacy",
+	"Pharmacist": "/pharmacy",
+	"Cashier": "/pharmacy",
+	"Picker": "/pharmacy",
+	"Reviewer": "/pharmacy",
+	"Handover Employee": "/pharmacy",
+	"Purchase Manager": "/pharmacy",
+	"Inventory Manager": "/pharmacy",
+	"Accountant": "/pharmacy",
+	"Auditor": "/pharmacy",
+}
 
-# Includes in <head>
-# ------------------
+# Fixtures managed by this app
+fixtures = [
+	{
+		"dt": "Role",
+		"filters": [
+			[
+				"role_name",
+				"in",
+				[
+					"Pharmacy Owner",
+					"Pharmacy Manager",
+					"Store Manager",
+					"Pharmacist",
+					"Cashier",
+					"Picker",
+					"Reviewer",
+					"Handover Employee",
+					"Purchase Manager",
+					"Inventory Manager",
+					"Auditor",
+				],
+			]
+		],
+	},
+	{
+		"dt": "Custom Field",
+		"filters": [["name", "in", [
+			"Item-ph_pharmacy_section",
+			"Item-is_medicine",
+			"Item-ph_col_break_pharma_1",
+			"Item-is_otc",
+			"Item-requires_prescription",
+			"Item-controlled_substance",
+			"Item-ph_generic_section",
+			"Item-generic_name",
+			"Item-salt_composition",
+			"Item-ph_col_break_pharma_2",
+			"Item-strength",
+			"Item-dosage_form",
+			"Item-ph_mfg_section",
+			"Item-manufacturer",
+			"Item-drug_registration_no",
+			"Item-ph_col_break_pharma_3",
+			"Item-atc_code",
+			"Item-storage_condition",
+			"Item-pack_size",
+			"Item-ph_reorder_level",
+			"Customer-ph_credit_limit",
+			"Supplier-ocr_column_overrides",
+		]]],
+	},
+	{
+		"dt": "Mode of Payment",
+		"filters": [["mode_of_payment", "in", [
+			"Cash", "JazzCash", "Easypaisa", "Raast", "Card", "Credit",
+		]]],
+	},
+]
 
-# include js, css files in header of desk.html
-# app_include_css = "/assets/pharmacy_pos/css/pharmacy_pos.css"
-# app_include_js = "/assets/pharmacy_pos/js/pharmacy_pos.js"
-
-# include js, css files in header of web template
-# web_include_css = "/assets/pharmacy_pos/css/pharmacy_pos.css"
-# web_include_js = "/assets/pharmacy_pos/js/pharmacy_pos.js"
-
-# include custom scss in every website theme (without file extension ".scss")
-# website_theme_scss = "pharmacy_pos/public/scss/website"
-
-# include js, css files in header of web form
-# webform_include_js = {"doctype": "public/js/doctype.js"}
-# webform_include_css = {"doctype": "public/css/doctype.css"}
-
-# include js in page
-# page_js = {"page" : "public/js/file.js"}
-
-# include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
-# doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
-# doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
-
-# Svg Icons
-# ------------------
-# include app icons in desk
-# app_include_icons = "pharmacy_pos/public/icons.svg"
-
-# Home Pages
-# ----------
-
-# application home page (will override Website Settings)
-# home_page = "login"
-
-# website user home page (by Role)
-# role_home_page = {
-# 	"Role": "home_page"
-# }
-
-# Generators
-# ----------
-
-# automatically create page for each record of this doctype
-# website_generators = ["Web Page"]
-
-# Jinja
-# ----------
-
-# add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "pharmacy_pos.utils.jinja_methods",
-# 	"filters": "pharmacy_pos.utils.jinja_filters"
-# }
-
-# Installation
-# ------------
-
-# before_install = "pharmacy_pos.install.before_install"
-# after_install = "pharmacy_pos.install.after_install"
-
-# Uninstallation
-# ------------
-
-# before_uninstall = "pharmacy_pos.uninstall.before_uninstall"
-# after_uninstall = "pharmacy_pos.uninstall.after_uninstall"
-
-# Integration Setup
-# ------------------
-# To set up dependencies/integrations with other apps
-# Name of the app being installed is passed as an argument
-
-# before_app_install = "pharmacy_pos.utils.before_app_install"
-# after_app_install = "pharmacy_pos.utils.after_app_install"
-
-# Integration Cleanup
-# -------------------
-# To clean up dependencies/integrations with other apps
-# Name of the app being uninstalled is passed as an argument
-
-# before_app_uninstall = "pharmacy_pos.utils.before_app_uninstall"
-# after_app_uninstall = "pharmacy_pos.utils.after_app_uninstall"
-
-# Desk Notifications
-# ------------------
-# See frappe.core.notifications.get_notification_config
-
-# notification_config = "pharmacy_pos.notifications.get_notification_config"
-
-# Permissions
-# -----------
-# Permissions evaluated in scripted ways
-
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
-
-# DocType Class
-# ---------------
-# Override standard doctype classes
-
-# override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
-# }
-
-# Document Events
-# ---------------
-# Hook on document methods and events
-
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
-
-# Scheduled Tasks
-# ---------------
-
-# scheduler_events = {
-# 	"all": [
-# 		"pharmacy_pos.tasks.all"
-# 	],
-# 	"daily": [
-# 		"pharmacy_pos.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"pharmacy_pos.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"pharmacy_pos.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"pharmacy_pos.tasks.monthly"
-# 	],
-# }
-
-# Testing
-# -------
-
-# before_tests = "pharmacy_pos.install.before_tests"
-
-# Overriding Methods
-# ------------------------------
-#
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "pharmacy_pos.event.get_events"
-# }
-#
-# each overriding function accepts a `data` argument;
-# generated from the base implementation of the doctype dashboard,
-# along with any modifications made in other Frappe apps
-# override_doctype_dashboards = {
-# 	"Task": "pharmacy_pos.task.get_dashboard_data"
-# }
-
-# exempt linked doctypes from being automatically cancelled
-#
-# auto_cancel_exempted_doctypes = ["Auto Repeat"]
-
-# Ignore links to specified DocTypes when deleting documents
-# -----------------------------------------------------------
-
-# ignore_links_on_delete = ["Communication", "ToDo"]
-
-# Request Events
-# ----------------
-# before_request = ["pharmacy_pos.utils.before_request"]
-# after_request = ["pharmacy_pos.utils.after_request"]
-
-# Job Events
-# ----------
-# before_job = ["pharmacy_pos.utils.before_job"]
-# after_job = ["pharmacy_pos.utils.after_job"]
-
-# User Data Protection
-# --------------------
-
-# user_data_fields = [
-# 	{
-# 		"doctype": "{doctype_1}",
-# 		"filter_by": "{filter_by}",
-# 		"redact_fields": ["{field_1}", "{field_2}"],
-# 		"partial": 1,
-# 	},
-# 	{
-# 		"doctype": "{doctype_2}",
-# 		"filter_by": "{filter_by}",
-# 		"partial": 1,
-# 	},
-# 	{
-# 		"doctype": "{doctype_3}",
-# 		"strict": False,
-# 	},
-# 	{
-# 		"doctype": "{doctype_4}"
-# 	}
-# ]
-
-# Authentication and authorization
-# --------------------------------
-
-# auth_hooks = [
-# 	"pharmacy_pos.auth.validate"
-# ]
-
-# Automatically update python controller files with type annotations for this app.
-# export_python_type_annotations = True
-
-# default_log_clearing_doctypes = {
-# 	"Logging DocType Name": 30  # days to retain logs
-# }
-
-# Translation
-# ------------
-# List of apps whose translatable strings should be excluded from this app's translations.
-# ignore_translatable_strings_from = []
-
+# Post-install / post-migrate setup
+after_install = "pharmacy_pos.setup.after_install"
+after_migrate = "pharmacy_pos.setup.after_migrate"

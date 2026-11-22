@@ -1,0 +1,194 @@
+{% extends "templates/base.html" %}
+{% block title %}{{ pharmacy_name or "Pharmacy POS" }} — Login{% endblock %}
+
+{% block head_include %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="/assets/pharmacy_pos/css/pharmacy-portal.css">
+<style>
+  body { background: var(--ph-bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+  .ph-login-wrap {
+    width: 100%; max-width: 380px;
+    padding: var(--ph-space-4);
+  }
+  .ph-login-card {
+    background: var(--ph-surface);
+    border: 1px solid var(--ph-border);
+    border-radius: var(--ph-radius-lg);
+    box-shadow: var(--ph-shadow);
+    padding: var(--ph-space-8) var(--ph-space-6);
+  }
+  .ph-login-logo {
+    display: flex; flex-direction: column; align-items: center; gap: var(--ph-space-2);
+    margin-bottom: var(--ph-space-6);
+    text-align: center;
+  }
+  .ph-login-logo-icon {
+    width: 52px; height: 52px;
+    background: var(--ph-primary);
+    border-radius: var(--ph-radius);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+  }
+  .ph-login-logo-icon svg { width: 28px; height: 28px; }
+  .ph-login-name {
+    font-size: var(--ph-text-xl);
+    font-weight: 700;
+    color: var(--ph-text);
+    letter-spacing: -.02em;
+  }
+  .ph-login-tagline {
+    font-size: var(--ph-text-xs);
+    color: var(--ph-text-muted);
+    margin-top: 2px;
+  }
+  .ph-login-heading {
+    font-size: var(--ph-text-md);
+    font-weight: 600;
+    color: var(--ph-text);
+    margin-bottom: var(--ph-space-4);
+  }
+  .ph-login-form { display: flex; flex-direction: column; gap: var(--ph-space-3); }
+  .ph-login-field { display: flex; flex-direction: column; gap: var(--ph-space-1); }
+  .ph-login-field label { font-size: var(--ph-text-sm); font-weight: 500; color: var(--ph-text-secondary); }
+  .ph-login-field input {
+    height: 40px;
+    padding: 0 var(--ph-space-3);
+    border: 1px solid var(--ph-border);
+    border-radius: var(--ph-radius-sm);
+    background: var(--ph-bg);
+    color: var(--ph-text);
+    font-size: var(--ph-text-sm);
+    font-family: var(--ph-font);
+    outline: none;
+    transition: border-color var(--ph-transition);
+    width: 100%; box-sizing: border-box;
+  }
+  .ph-login-field input:focus { border-color: var(--ph-primary); box-shadow: 0 0 0 3px rgba(13,148,136,.12); }
+  .ph-login-btn {
+    height: 42px;
+    background: var(--ph-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--ph-radius-sm);
+    font-size: var(--ph-text-sm);
+    font-weight: 600;
+    font-family: var(--ph-font);
+    cursor: pointer;
+    transition: background var(--ph-transition);
+    display: flex; align-items: center; justify-content: center; gap: var(--ph-space-2);
+    width: 100%;
+    margin-top: var(--ph-space-1);
+  }
+  .ph-login-btn:hover { background: var(--ph-primary-dark, #0f766e); }
+  .ph-login-btn:disabled { opacity: .6; cursor: not-allowed; }
+  .ph-login-btn svg { width: 16px; height: 16px; }
+  .ph-login-error {
+    background: rgba(239,68,68,.08);
+    border: 1px solid rgba(239,68,68,.3);
+    border-radius: var(--ph-radius-sm);
+    color: var(--ph-danger, #EF4444);
+    font-size: var(--ph-text-xs);
+    padding: var(--ph-space-2) var(--ph-space-3);
+    display: none;
+  }
+  .ph-login-spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: ph-spin .6s linear infinite;
+  }
+  @keyframes ph-spin { to { transform: rotate(360deg); } }
+</style>
+{% endblock %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="ph-login-wrap">
+  <div class="ph-login-card">
+
+    <div class="ph-login-logo">
+      <div class="ph-login-logo-icon">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="2" width="12" height="36" rx="3" fill="currentColor"/>
+          <rect x="2" y="14" width="36" height="12" rx="3" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <div class="ph-login-name">{{ pharmacy_name or "Pharmacy POS" }}</div>
+        <div class="ph-login-tagline">{{ tagline or "Your trusted pharmacy management system" }}</div>
+      </div>
+    </div>
+
+    <div class="ph-login-heading">Sign in to continue</div>
+
+    <div id="phLoginError" class="ph-login-error"></div>
+
+    <form class="ph-login-form" id="phLoginForm" onsubmit="return false">
+      <div class="ph-login-field">
+        <label for="phUser">Email / Username</label>
+        <input type="text" id="phUser" name="usr" placeholder="Enter your email" autocomplete="username" required />
+      </div>
+      <div class="ph-login-field">
+        <label for="phPass">Password</label>
+        <input type="password" id="phPass" name="pwd" placeholder="Enter your password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="ph-login-btn" id="phLoginBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>
+        </svg>
+        Sign In
+      </button>
+    </form>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  const form   = document.getElementById('phLoginForm');
+  const btn    = document.getElementById('phLoginBtn');
+  const errBox = document.getElementById('phLoginError');
+
+  function showError(msg) {
+    errBox.textContent = msg;
+    errBox.style.display = 'block';
+  }
+  function clearError() { errBox.style.display = 'none'; }
+
+  form.addEventListener('submit', async function () {
+    clearError();
+    const usr = document.getElementById('phUser').value.trim();
+    const pwd = document.getElementById('phPass').value;
+    if (!usr || !pwd) { showError('Please enter your email and password.'); return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<div class="ph-login-spinner"></div> Signing in…';
+
+    try {
+      const res = await fetch('/api/method/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Frappe-CSRF-Token': 'fetch' },
+        body: new URLSearchParams({ usr, pwd }),
+        credentials: 'same-origin',
+      });
+      const data = await res.json();
+      if (!res.ok || data.exc) {
+        const msg = data.message || data.exc_type || 'Invalid credentials. Please try again.';
+        showError(msg.includes('LoginAttemptLimitReached') ? 'Too many failed attempts. Please wait and try again.' : 'Invalid email or password.');
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        window.location.href = params.get('redirect-to') || '/pharmacy';
+      }
+    } catch (e) {
+      showError('Network error. Please check your connection.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg> Sign In`;
+    }
+  });
+})();
+</script>
+{% endblock %}

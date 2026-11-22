@@ -1,0 +1,491 @@
+{
+ "actions": [],
+ "creation": "2026-11-13 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "pharmacy_name",
+  "tagline",
+  "column_break_gen",
+  "pharmacy_logo",
+  "section_workflow",
+  "enable_pick_desk",
+  "enable_review_desk",
+  "allow_review_qty_update",
+  "enable_handover_desk",
+  "column_break_wf",
+  "payment_collection_desk",
+  "section_pos",
+  "default_warehouse",
+  "default_price_list",
+  "selling_price_source",
+  "buying_price_source",
+  "default_pos_profile",
+  "column_break_pos",
+  "default_customer",
+  "currency_symbol",
+  "date_format",
+  "show_stock_level",
+  "section_display",
+  "items_per_page",
+  "pos_session_timeout",
+  "section_tax", "enable_tax", "tax_rate", "column_break_tax", "tax_account",
+  "section_stock_alerts", "low_stock_threshold", "expiry_alert_days",
+  "section_batch", "batch_selection_mode",
+  "section_payment_mapping", "payment_mode_accounts",
+  "section_printing", "enable_receipt_printing", "receipt_header", "column_break_print", "receipt_footer", "receipt_width_mm",
+  "section_ocr", "enable_ocr", "ocr_engine", "ocr_cloud_api_key", "ocr_cloud_region", "ocr_language", "ocr_preprocess", "column_break_ocr", "ocr_default_doctype", "ocr_min_confidence", "ocr_column_keywords",
+  "section_ai", "ai_backend", "ai_model", "ai_endpoint", "ai_api_key", "ai_trigger"
+ ],
+ "fields": [
+  {
+   "fieldname": "pharmacy_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Pharmacy Name",
+   "reqd": 1,
+   "default": "Pharmacy POS"
+  },
+  {
+   "fieldname": "tagline",
+   "fieldtype": "Data",
+   "label": "Tagline",
+   "description": "Short tagline shown below pharmacy name"
+  },
+  {
+   "fieldname": "column_break_gen",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pharmacy_logo",
+   "fieldtype": "Attach Image",
+   "label": "Pharmacy Logo"
+  },
+  {
+   "fieldname": "section_workflow",
+   "fieldtype": "Section Break",
+   "label": "Workflow Settings",
+   "collapsible": 0
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_pick_desk",
+   "fieldtype": "Check",
+   "label": "Enable Pick Desk"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_review_desk",
+   "fieldtype": "Check",
+   "label": "Enable Review Desk"
+  },
+  {
+   "default": "0",
+   "fieldname": "allow_review_qty_update",
+   "fieldtype": "Check",
+   "label": "Allow Reviewer to Update Quantities",
+   "description": "When enabled, reviewers can adjust expected item quantities before approving"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_handover_desk",
+   "fieldtype": "Check",
+   "label": "Enable Handover Desk"
+  },
+  {
+   "fieldname": "column_break_wf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "POS",
+   "fieldname": "payment_collection_desk",
+   "fieldtype": "Select",
+   "label": "Collect Payment At",
+   "options": "POS\nPick\nReview\nHandover",
+   "description": "Which desk collects payment by default"
+  },
+  {
+   "fieldname": "section_pos",
+   "fieldtype": "Section Break",
+   "label": "POS Defaults"
+  },
+  {
+   "fieldname": "default_warehouse",
+   "fieldtype": "Link",
+   "label": "Default Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "default_price_list",
+   "fieldtype": "Link",
+   "label": "Default Price List",
+   "options": "Price List"
+  },
+  {
+   "default": "Price List",
+   "fieldname": "selling_price_source",
+   "fieldtype": "Select",
+   "label": "Selling Price Source",
+   "options": "Standard Rate\nPrice List",
+   "description": "Where to fetch selling prices in POS"
+  },
+  {
+   "default": "Price List",
+   "fieldname": "buying_price_source",
+   "fieldtype": "Select",
+   "label": "Buying Price Source",
+   "options": "Standard Rate\nPrice List",
+   "description": "Where to fetch buying prices in purchasing"
+  },
+  {
+   "fieldname": "default_pos_profile",
+   "fieldtype": "Link",
+   "label": "Default POS Profile",
+   "options": "POS Profile",
+   "description": "POS Profile used when creating POS Invoices for completed orders"
+  },
+  {
+   "fieldname": "column_break_pos",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_customer",
+   "fieldtype": "Link",
+   "label": "Walk-in Customer",
+   "options": "Customer",
+   "description": "Default customer used for walk-in sales"
+  },
+  {
+   "default": "₨",
+   "fieldname": "currency_symbol",
+   "fieldtype": "Data",
+   "label": "Currency Symbol",
+   "description": "Symbol displayed in POS (e.g. ₨, Rs, PKR)"
+  },
+  {
+   "default": "DD-MM-YYYY",
+   "fieldname": "date_format",
+   "fieldtype": "Select",
+   "label": "Date Format",
+   "options": "DD-MM-YYYY\nMM-DD-YYYY\nYYYY-MM-DD",
+   "description": "Display format for dates in tables, forms, and printed receipts"
+  },
+  {
+   "default": "1",
+   "fieldname": "show_stock_level",
+   "fieldtype": "Check",
+   "label": "Show Stock Level in POS",
+   "description": "Display available stock quantity in POS search results and warn if cart quantity exceeds stock"
+  },
+  {
+   "fieldname": "section_display",
+   "fieldtype": "Section Break",
+   "label": "Display Settings"
+  },
+  {
+   "default": "20",
+   "fieldname": "items_per_page",
+   "fieldtype": "Int",
+   "label": "Items Per Page",
+   "description": "Default pagination size for lists"
+  },
+  {
+   "default": "480",
+   "fieldname": "pos_session_timeout",
+   "fieldtype": "Int",
+   "label": "POS Session Timeout (minutes)",
+   "description": "Auto-logout after inactivity"
+  },
+  {
+   "fieldname": "section_tax",
+   "fieldtype": "Section Break",
+   "label": "Tax Configuration"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_tax",
+   "fieldtype": "Check",
+   "label": "Enable Tax"
+  },
+  {
+   "default": "0.0",
+   "fieldname": "tax_rate",
+   "fieldtype": "Float",
+   "label": "Default Tax Rate (%)",
+   "depends_on": "eval:doc.enable_tax",
+   "description": "Applied to all sales unless overridden"
+  },
+  {
+   "fieldname": "column_break_tax",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tax_account",
+   "fieldtype": "Link",
+   "label": "Tax Account",
+   "options": "Account",
+   "depends_on": "eval:doc.enable_tax",
+   "description": "ERPNext account to post tax entries"
+  },
+  {
+   "fieldname": "section_stock_alerts",
+   "fieldtype": "Section Break",
+   "label": "Stock Alerts"
+  },
+  {
+   "default": "10",
+   "fieldname": "low_stock_threshold",
+   "fieldtype": "Int",
+   "label": "Low Stock Threshold",
+   "description": "Items with qty below this trigger low-stock alerts"
+  },
+  {
+   "default": "30",
+   "fieldname": "expiry_alert_days",
+   "fieldtype": "Int",
+   "label": "Expiry Alert Days",
+   "description": "Show alerts for batches expiring within N days"
+  },
+  {
+   "fieldname": "section_batch",
+   "fieldtype": "Section Break",
+   "label": "Batch Management"
+  },
+  {
+   "default": "Manual",
+   "fieldname": "batch_selection_mode",
+   "fieldtype": "Select",
+   "label": "POS Batch Selection Mode",
+   "options": "Manual\nFEFO",
+   "description": "Manual: cashier picks the batch from a list. FEFO: system auto-selects the nearest-expiry batch."
+  },
+  {
+   "fieldname": "section_payment_mapping",
+   "fieldtype": "Section Break",
+   "label": "Payment Account Mapping",
+   "description": "Map each Mode of Payment to its default ERPNext Cash or Bank account. Save Settings to store the mapping, then click Apply to push it to ERPNext Mode of Payment records."
+  },
+  {
+   "fieldname": "payment_mode_accounts",
+   "fieldtype": "Table",
+   "label": "Payment Mode Accounts",
+   "options": "Pharmacy Payment Mode Account",
+   "description": "One row per payment mode. Cash-type modes should use a Cash account; digital/card modes should use a Bank account."
+  },
+  {
+   "fieldname": "section_printing",
+   "fieldtype": "Section Break",
+   "label": "Receipt Printing"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_receipt_printing",
+   "fieldtype": "Check",
+   "label": "Enable Receipt Printing"
+  },
+  {
+   "fieldname": "receipt_header",
+   "fieldtype": "Small Text",
+   "label": "Receipt Header",
+   "depends_on": "eval:doc.enable_receipt_printing",
+   "description": "Text printed at top of receipt (supports newlines)"
+  },
+  {
+   "fieldname": "column_break_print",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "receipt_footer",
+   "fieldtype": "Small Text",
+   "label": "Receipt Footer",
+   "depends_on": "eval:doc.enable_receipt_printing",
+   "description": "Text printed at bottom of receipt"
+  },
+  {
+   "default": "80",
+   "fieldname": "receipt_width_mm",
+   "fieldtype": "Int",
+   "label": "Receipt Width (mm)",
+   "depends_on": "eval:doc.enable_receipt_printing",
+   "description": "58 for small printers, 80 for standard"
+  },
+  {
+   "fieldname": "section_ocr",
+   "fieldtype": "Section Break",
+   "label": "Purchase OCR (Image / PDF Scan)",
+   "collapsible": 1,
+   "description": "Local Tesseract OCR for parsing supplier invoices into a draft Purchase document. No external APIs are used."
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_ocr",
+   "fieldtype": "Check",
+   "label": "Enable Purchase OCR",
+   "description": "Turn on the OCR Scan button on Purchase pages. When enabled, Pharmacy POS will try to auto-install the required Python and OS packages (<code>pytesseract</code>, <code>Pillow</code>, <code>pdf2image</code>, <code>opencv-python-headless</code>, <code>rapidfuzz</code>; <code>tesseract-ocr</code>, <code>poppler-utils</code>)."
+  },
+  {
+   "fieldname": "ocr_language",
+   "fieldtype": "Data",
+   "label": "Tesseract Language(s)",
+   "default": "eng",
+   "depends_on": "eval:doc.enable_ocr",
+   "description": "Tesseract language codes (e.g. <code>eng</code>, <code>eng+urd</code>, <code>eng+hin</code>). The matching <code>tesseract-ocr-&lt;lang&gt;</code> package must be installed."
+  },
+  {
+   "default": "1",
+   "fieldname": "ocr_preprocess",
+   "fieldtype": "Check",
+   "label": "Enable Image Preprocessing",
+   "depends_on": "eval:doc.enable_ocr",
+   "description": "Deskew, upscale and binarise the scan before OCR using OpenCV. Improves accuracy on phone photos; disable only if OpenCV is unavailable."
+  },
+  {
+   "fieldname": "column_break_ocr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ocr_default_doctype",
+   "fieldtype": "Select",
+   "label": "OCR Default Draft Target",
+   "options": "Purchase Invoice\nPurchase Receipt\nPurchase Order",
+   "default": "Purchase Invoice",
+   "depends_on": "eval:doc.enable_ocr",
+   "description": "Default document type created from an OCR scan."
+  },
+  {
+   "default": "40",
+   "fieldname": "ocr_min_confidence",
+   "fieldtype": "Int",
+   "label": "Min Word Confidence (%)",
+   "depends_on": "eval:doc.enable_ocr",
+   "description": "Drop OCR words below this Tesseract confidence. Lower to recover more text at the cost of noise."
+  },
+  {
+   "fieldname": "ocr_column_keywords",
+   "fieldtype": "Small Text",
+   "label": "Custom Column Synonyms",
+   "depends_on": "eval:doc.enable_ocr",
+   "description": "Teach the parser extra header words used on your supplier invoices. One rule per line: <code>synonym1, synonym2 = field</code>. Valid fields: <code>name, pack, batch_no, expiry, mfg_date, qty, uom, rate, discount_pct, amount</code>. Example:<br><code>cantidad = qty<br>precio, pr. = rate<br>importe = amount</code>"
+  },
+  {
+   "fieldname": "ocr_engine",
+   "fieldtype": "Select",
+   "label": "OCR Engine",
+   "options": "Tesseract (Local, Free)\nGoogle Vision\nAWS Textract\nAzure Document Intelligence",
+   "default": "Tesseract (Local, Free)",
+   "depends_on": "eval:doc.enable_ocr",
+   "description": "Local Tesseract runs offline. Cloud engines handle low-contrast or handwritten invoices better — require an API key."
+  },
+  {
+   "fieldname": "ocr_cloud_api_key",
+   "fieldtype": "Password",
+   "label": "Cloud OCR API Key",
+   "depends_on": "eval:doc.enable_ocr && doc.ocr_engine && doc.ocr_engine !== 'Tesseract (Local, Free)'",
+   "description": "Pasted key is encrypted at rest. Leave blank to keep the current key."
+  },
+  {
+   "fieldname": "ocr_cloud_region",
+   "fieldtype": "Data",
+   "label": "Cloud Region",
+   "depends_on": "eval:doc.enable_ocr && (doc.ocr_engine === 'AWS Textract' || doc.ocr_engine === 'Azure Document Intelligence')",
+   "description": "Region / endpoint — e.g. <code>us-east-1</code> for AWS, <code>eastus</code> for Azure."
+  },
+  {
+   "fieldname": "section_ai",
+   "fieldtype": "Section Break",
+   "label": "AI Rectification",
+   "depends_on": "eval:doc.enable_ocr",
+   "description": "Optional LLM post-processor that fixes merged cells and missing columns on tricky invoices."
+  },
+  {
+   "fieldname": "ai_backend",
+   "fieldtype": "Select",
+   "label": "AI Backend",
+   "options": "\nOllama (Local, Free)\nOpenAI\nAnthropic\nGoogle Gemini",
+   "default": "Ollama (Local, Free)",
+   "description": "Default is free, offline <code>qwen3:1.7b</code> via Ollama. Requires one-time install — see Requirements panel above."
+  },
+  {
+   "fieldname": "ai_model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "default": "qwen3:1.7b",
+   "depends_on": "eval:doc.ai_backend",
+   "description": "Defaults: <code>qwen3:1.7b</code> (Ollama), <code>gpt-4o-mini</code> (OpenAI), <code>claude-3-5-haiku-latest</code> (Anthropic), <code>gemini-2.0-flash</code> (Gemini)."
+  },
+  {
+   "fieldname": "ai_endpoint",
+   "fieldtype": "Data",
+   "label": "Endpoint URL",
+   "depends_on": "eval:doc.ai_backend === 'Ollama (Local, Free)'",
+   "default": "http://localhost:11434",
+   "description": "Ollama server URL. Override if Ollama runs on another host."
+  },
+  {
+   "fieldname": "ai_api_key",
+   "fieldtype": "Password",
+   "label": "AI API Key",
+   "depends_on": "eval:doc.ai_backend && doc.ai_backend !== 'Ollama (Local, Free)'",
+   "description": "Encrypted at rest. Leave blank to keep the current key."
+  },
+  {
+   "fieldname": "ai_trigger",
+   "fieldtype": "Select",
+   "label": "When to use AI",
+   "options": "Only when rule-based parser produces < 2 rows\nAlways\nOnly when user clicks \"Retry with AI\"",
+   "default": "Only when rule-based parser produces < 2 rows",
+   "depends_on": "eval:doc.ai_backend",
+   "description": "Running AI on every scan is slower and (for paid backends) costs money. Running it only on failures keeps the happy path fast."
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-13 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pharmacy Pos",
+ "name": "Pharmacy Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Pharmacy Owner",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "All",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

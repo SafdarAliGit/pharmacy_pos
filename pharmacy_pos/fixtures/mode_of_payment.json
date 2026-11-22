@@ -1,0 +1,38 @@
+[
+  {
+    "doctype": "Mode of Payment",
+    "name": "Cash",
+    "mode_of_payment": "Cash",
+    "type": "Cash"
+  },
+  {
+    "doctype": "Mode of Payment",
+    "name": "JazzCash",
+    "mode_of_payment": "JazzCash",
+    "type": "General"
+  },
+  {
+    "doctype": "Mode of Payment",
+    "name": "Easypaisa",
+    "mode_of_payment": "Easypaisa",
+    "type": "General"
+  },
+  {
+    "doctype": "Mode of Payment",
+    "name": "Raast",
+    "mode_of_payment": "Raast",
+    "type": "General"
+  },
+  {
+    "doctype": "Mode of Payment",
+    "name": "Card",
+    "mode_of_payment": "Card",
+    "type": "General"
+  },
+  {
+    "doctype": "Mode of Payment",
+    "name": "Credit",
+    "mode_of_payment": "Credit",
+    "type": "General"
+  }
+]
