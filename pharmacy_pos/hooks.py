@@ -99,3 +99,15 @@ fixtures = [
 # Post-install / post-migrate setup
 after_install = "pharmacy_pos.setup.after_install"
 after_migrate = "pharmacy_pos.setup.after_migrate"
+
+# Keep the OCR mapping panel's field list in sync with schema edits. When a
+# user customises Purchase Invoice/Receipt/Order Item (e.g., adds a field via
+# Customize Form, or saves a Custom Field / Property Setter), invalidate the
+# cache so the next panel open picks up the new field without a bench restart.
+doc_events = {
+	"Custom Field":    {"on_update": "pharmacy_pos.pharmacy_pos.api.ocr_purchase.on_schema_change",
+	                    "on_trash":  "pharmacy_pos.pharmacy_pos.api.ocr_purchase.on_schema_change"},
+	"Property Setter": {"on_update": "pharmacy_pos.pharmacy_pos.api.ocr_purchase.on_schema_change",
+	                    "on_trash":  "pharmacy_pos.pharmacy_pos.api.ocr_purchase.on_schema_change"},
+	"DocField":        {"on_update": "pharmacy_pos.pharmacy_pos.api.ocr_purchase.on_schema_change"},
+}

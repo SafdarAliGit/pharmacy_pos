@@ -1,0 +1,102 @@
+{
+ "actions": [],
+ "creation": "2026-11-26 00:00:00.000000",
+ "doctype": "DocType",
+ "document_type": "Child Table",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "role_in_shift",
+  "joined_at",
+  "left_at",
+  "working_hours",
+  "pay_type",
+  "hourly_rate",
+  "labor_cost"
+ ],
+ "fields": [
+  {
+   "bold": 1,
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Employee",
+   "options": "Pharmacy Employee",
+   "reqd": 1,
+   "columns": 3
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fetch_if_empty": 1,
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "read_only": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "role_in_shift",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Role in Shift",
+   "columns": 2,
+   "description": "Override of the employee's default designation for this shift (e.g. Supervisor when a Cashier covers)."
+  },
+  {
+   "fieldname": "joined_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Joined",
+   "columns": 2
+  },
+  {
+   "fieldname": "left_at",
+   "fieldtype": "Datetime",
+   "label": "Left",
+   "columns": 2
+  },
+  {
+   "fieldname": "working_hours",
+   "fieldtype": "Float",
+   "label": "Hours",
+   "precision": "2",
+   "read_only": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "pay_type",
+   "fieldtype": "Data",
+   "label": "Pay Type",
+   "read_only": 1,
+   "description": "Snapshot of the employee's pay_type at open; drives labor_cost formula."
+  },
+  {
+   "fetch_from": "employee.hourly_rate",
+   "fetch_if_empty": 1,
+   "fieldname": "hourly_rate",
+   "fieldtype": "Currency",
+   "label": "Hourly Rate"
+  },
+  {
+   "fieldname": "labor_cost",
+   "fieldtype": "Currency",
+   "label": "Labor Cost",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-26 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pharmacy Pos",
+ "name": "Pharmacy Shift Employee",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "idx",
+ "sort_order": "ASC",
+ "states": []
+}

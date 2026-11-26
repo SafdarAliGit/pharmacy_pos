@@ -3,6 +3,213 @@ from frappe import _
 from frappe.utils import cint, flt, today, now_datetime, nowtime
 
 
+# ──────────────────────────────────────────────────────────────────────
+#  Pharmacy Shift ↔ POS Session binding helpers
+#
+#  Every active POS Opening Entry has a 1:1 Pharmacy Shift that mirrors
+#  it. The shift is the operational log (cash drops, no-sales, variance
+#  approvals, notes); the POS Opening/Closing Entry is the accounting
+#  record. Both lifecycles are driven atomically from open_pos_session()
+#  and close_pos_session().
+# ──────────────────────────────────────────────────────────────────────
+
+
+def _create_shift_for_opening(opening_entry, employee_ids=None, shift_type=None):
+	"""Create a Pharmacy Shift linked to a POS Opening Entry.
+
+	Pulls cashier, opening time, and opening cash directly from the
+	POS Opening Entry so there is a single source of truth.
+
+	If `employee_ids` is a non-empty list of Pharmacy Employee names, each
+	one becomes a row in the shift's `employees` child table with
+	joined_at = opening_time. `shift_type` is stored on the shift so
+	working hours can later be compared against the scheduled timings.
+	"""
+	entry = frappe.get_doc("POS Opening Entry", opening_entry) \
+		if isinstance(opening_entry, str) else opening_entry
+
+	opening_cash = 0.0
+	for bd in entry.balance_details:
+		if (bd.mode_of_payment or "").strip().lower() == "cash":
+			opening_cash = flt(bd.opening_amount)
+			break
+
+	user       = entry.user or frappe.session.user
+	full_name  = frappe.db.get_value("User", user, "full_name") or user
+	opening_dt = entry.period_start_date or now_datetime()
+
+	shift = frappe.new_doc("Pharmacy Shift")
+	shift.cashier               = user
+	shift.cashier_name          = full_name
+	shift.shift_status          = "Open"
+	shift.opening_time          = opening_dt
+	shift.opening_cash          = opening_cash
+	shift.total_sales           = 0
+	shift.total_cash_sales      = 0
+	shift.total_orders          = 0
+	shift.expected_closing_cash = opening_cash
+	shift.pos_opening_entry     = entry.name
+	shift.is_legacy             = 0
+	if shift_type:
+		shift.shift_type = shift_type
+
+	if employee_ids:
+		if isinstance(employee_ids, str):
+			import json as _json
+			try:
+				employee_ids = _json.loads(employee_ids)
+			except Exception:
+				employee_ids = [e.strip() for e in employee_ids.split(",") if e.strip()]
+		seen = set()
+		for emp_id in employee_ids:
+			if not emp_id or emp_id in seen:
+				continue
+			seen.add(emp_id)
+			emp = frappe.db.get_value(
+				"Pharmacy Employee", emp_id,
+				["employee_name", "designation", "hourly_rate", "pay_type", "active"],
+				as_dict=True,
+			)
+			if not emp or not cint(emp.get("active", 1)):
+				continue
+			shift.append("employees", {
+				"employee":       emp_id,
+				"employee_name":  emp.get("employee_name") or emp_id,
+				"role_in_shift":  emp.get("designation") or "",
+				"joined_at":      opening_dt,
+				"pay_type":       emp.get("pay_type") or "Hourly",
+				"hourly_rate":    flt(emp.get("hourly_rate") or 0),
+			})
+
+	shift.flags.ignore_permissions = True
+	shift.insert()
+	return shift.name
+
+
+def _close_shift_for_opening(opening_entry, closing_entry_name, closing_amounts, notes="", blind_close=False):
+	"""Close the Pharmacy Shift linked to a POS Opening Entry.
+
+	Called from close_pos_session() right after the POS Closing Entry is
+	submitted. Pulls cash sales totals from the POS Invoices on this
+	session so they stay consistent with the accounting record.
+	"""
+	shift_name = frappe.db.get_value(
+		"Pharmacy Shift",
+		{"pos_opening_entry": opening_entry, "shift_status": "Open"},
+		"name",
+	)
+	if not shift_name:
+		# No linked shift — nothing to close (legacy opening or open_pos_session
+		# ran before this unification was deployed). Not fatal.
+		return None
+
+	shift = frappe.get_doc("Pharmacy Shift", shift_name)
+
+	entry = frappe.get_doc("POS Opening Entry", opening_entry)
+	totals = frappe.db.sql(
+		"""
+		SELECT COUNT(*) AS cnt,
+		       COALESCE(SUM(inv.grand_total), 0) AS total,
+		       COALESCE(SUM(CASE WHEN LOWER(p.mode_of_payment) = 'cash'
+		                         THEN p.amount ELSE 0 END), 0) AS cash_total
+		FROM `tabPOS Invoice` inv
+		LEFT JOIN `tabSales Invoice Payment` p ON p.parent = inv.name
+		WHERE inv.pos_profile = %(pos_profile)s
+		  AND inv.docstatus = 1
+		  AND inv.owner = %(user)s
+		  AND TIMESTAMP(inv.posting_date, inv.posting_time) >= %(start)s
+		""",
+		{
+			"pos_profile": entry.pos_profile,
+			"user": entry.user,
+			"start": entry.period_start_date,
+		},
+		as_dict=True,
+	)[0] or {}
+
+	# Distinct invoice count (the join to payments inflates the row count)
+	invoice_count = cint(frappe.db.sql(
+		"""
+		SELECT COUNT(DISTINCT name) FROM `tabPOS Invoice`
+		WHERE pos_profile = %(pos_profile)s
+		  AND docstatus = 1 AND owner = %(user)s
+		  AND TIMESTAMP(posting_date, posting_time) >= %(start)s
+		""",
+		{
+			"pos_profile": entry.pos_profile,
+			"user": entry.user,
+			"start": entry.period_start_date,
+		},
+	)[0][0])
+
+	sales_total = flt(frappe.db.sql(
+		"""
+		SELECT COALESCE(SUM(grand_total), 0) FROM `tabPOS Invoice`
+		WHERE pos_profile = %(pos_profile)s
+		  AND docstatus = 1 AND owner = %(user)s
+		  AND TIMESTAMP(posting_date, posting_time) >= %(start)s
+		""",
+		{
+			"pos_profile": entry.pos_profile,
+			"user": entry.user,
+			"start": entry.period_start_date,
+		},
+	)[0][0])
+
+	cash_sales = flt(totals.get("cash_total") or 0)
+
+	closing_cash = 0.0
+	if isinstance(closing_amounts, dict):
+		for mop, amt in closing_amounts.items():
+			if (mop or "").strip().lower() == "cash":
+				closing_cash = flt(amt)
+				break
+
+	expected = flt(shift.opening_cash) + cash_sales
+	closing_dt = now_datetime()
+
+	shift.total_orders          = invoice_count
+	shift.total_sales           = sales_total
+	shift.total_cash_sales      = cash_sales
+	shift.expected_closing_cash = expected
+	shift.actual_closing_cash   = closing_cash
+	shift.closing_cash_counted  = closing_cash
+	shift.cash_variance         = closing_cash - expected
+	shift.closing_time          = closing_dt
+	shift.shift_status          = "Closed"
+	shift.blind_close_used      = 1 if blind_close else 0
+	if closing_entry_name:
+		shift.pos_closing_entry = closing_entry_name
+	if notes:
+		shift.notes = (shift.notes + "\n" + notes).strip() if shift.notes else notes
+
+	# Compute per-employee working hours + labor cost for any rows that
+	# didn't already check out mid-shift.
+	from pharmacy_pos.pharmacy_pos.doctype.pharmacy_employee.pharmacy_employee import compute_labor_cost
+	total_labor = 0.0
+	for row in (shift.employees or []):
+		if not row.left_at:
+			row.left_at = closing_dt
+		try:
+			from frappe.utils import get_datetime
+			start_dt = get_datetime(row.joined_at) if row.joined_at else None
+			end_dt   = get_datetime(row.left_at)   if row.left_at else None
+			hours = 0.0
+			if start_dt and end_dt and end_dt > start_dt:
+				hours = (end_dt - start_dt).total_seconds() / 3600.0
+			row.working_hours = round(hours, 2)
+			row.labor_cost    = compute_labor_cost(hours, row.hourly_rate, row.pay_type)
+			total_labor += flt(row.labor_cost)
+		except Exception:
+			row.working_hours = 0.0
+			row.labor_cost    = 0.0
+	shift.total_labor_cost = round(total_labor, 2)
+
+	shift.flags.ignore_permissions = True
+	shift.save()
+	return shift.name
+
+
 @frappe.whitelist()
 def get_pos_profiles():
 	"""List active POS Profiles."""
@@ -96,8 +303,16 @@ def get_profile_payments(pos_profile):
 
 
 @frappe.whitelist()
-def open_pos_session(pos_profile, opening_amounts=None):
-	"""Create and submit a POS Opening Entry for the current user."""
+def open_pos_session(pos_profile, opening_amounts=None, employee_ids=None, shift_type=None):
+	"""Create and submit a POS Opening Entry for the current user.
+
+	`employee_ids` — JSON array or Python list of Pharmacy Employee names
+	to record on the linked Pharmacy Shift. Each becomes a child row with
+	joined_at = opening_time; working_hours / labor_cost are computed on
+	shift close.
+
+	`shift_type` — optional Pharmacy Shift Type name recorded on the shift.
+	"""
 	if not pos_profile:
 		frappe.throw(_("POS Profile is required"))
 
@@ -157,7 +372,27 @@ def open_pos_session(pos_profile, opening_amounts=None):
 
 	frappe.db.commit()
 
-	return {"opening_entry": entry.name, "pos_profile": pos_profile}
+	# Create the paired Pharmacy Shift. We swallow the shift-creation error
+	# so a POS session can always open — the shift can be back-linked later.
+	shift_name = None
+	try:
+		shift_name = _create_shift_for_opening(
+			entry.name,
+			employee_ids=employee_ids,
+			shift_type=shift_type,
+		)
+		frappe.db.commit()
+	except Exception as exc:
+		frappe.log_error(
+			title="Pharmacy Shift creation failed for POS Opening Entry",
+			message=f"opening_entry={entry.name} user={entry.user}\n{exc}",
+		)
+
+	return {
+		"opening_entry": entry.name,
+		"pos_profile":   pos_profile,
+		"shift":         shift_name,
+	}
 
 
 @frappe.whitelist()
@@ -243,6 +478,14 @@ def get_session_summary(opening_entry):
 		"start_date": start_date,
 	}, as_dict=True)
 
+	# Phase 3 metadata: blind-cash close is always on; denomination grid is
+	# per POS Profile; variance threshold cascades POS Profile → Pharmacy Settings.
+	profile_doc = frappe.get_doc("POS Profile", entry.pos_profile)
+	enable_denom = cint(getattr(profile_doc, "enable_denomination_count", 1) or 0)
+	write_off    = flt(getattr(profile_doc, "write_off_amount", 0) or 0)
+	if not write_off:
+		write_off = flt(frappe.db.get_single_value("Pharmacy Settings", "max_cash_variance") or 0)
+
 	return {
 		"opening_entry": opening_entry,
 		"pos_profile": entry.pos_profile,
@@ -254,6 +497,8 @@ def get_session_summary(opening_entry):
 		"invoices": invoices,
 		"payments_received": payments_received,
 		"total_received": sum(flt(p.total) for p in payments_received),
+		"enable_denomination_count": enable_denom,
+		"variance_threshold":        write_off,
 	}
 
 
@@ -266,8 +511,20 @@ def _delete_draft_closing_entry(name):
 
 
 @frappe.whitelist()
-def close_pos_session(opening_entry, closing_amounts=None, force=False):
-	"""Create and submit a POS Closing Entry, closing the session."""
+def close_pos_session(opening_entry, closing_amounts=None, force=False,
+                       counted_denominations=None, blind_close=False,
+                       approver_user=None, approver_pin=None, notes=""):
+	"""Create and submit a POS Closing Entry, closing the session.
+
+	Phase 3 additions:
+	  - `counted_denominations`: dict {"1000": qty, "500": qty, ...}. When
+	    provided, sum = cash closing amount (overrides closing_amounts["Cash"]).
+	  - `blind_close`: when True, this close was done without showing the
+	    cashier the expected cash. Recorded on the Pharmacy Shift for audit.
+	  - `approver_user` / `approver_pin`: supervisor PIN when the cash
+	    variance exceeds the allowed write-off (POS Profile → Pharmacy
+	    Settings fallback).
+	"""
 	if not opening_entry:
 		frappe.throw(_("Opening Entry is required"))
 
@@ -282,6 +539,63 @@ def close_pos_session(opening_entry, closing_amounts=None, force=False):
 			frappe.throw(_("You can only close your own session"), frappe.PermissionError)
 
 	closing_amounts = frappe.parse_json(closing_amounts) if isinstance(closing_amounts, str) else (closing_amounts or {})
+	counted_denominations = frappe.parse_json(counted_denominations) if isinstance(counted_denominations, str) else (counted_denominations or {})
+	blind_close = bool(cint(blind_close))
+
+	# Denomination grid overrides the Cash amount in closing_amounts.
+	if counted_denominations:
+		cash_total = 0.0
+		for denom, qty in counted_denominations.items():
+			try:
+				cash_total += flt(denom) * cint(qty)
+			except Exception:
+				continue
+		closing_amounts["Cash"] = cash_total
+
+	# ── Variance approval gate ─────────────────────────────────────────
+	# Pull cash variance (closing - expected) for the Cash MOP and compare
+	# to the POS Profile's write_off_amount (fallback: Pharmacy Settings).
+	try:
+		shift_name = frappe.db.get_value(
+			"Pharmacy Shift", {"pos_opening_entry": opening_entry}, "name",
+		)
+		from pharmacy_pos.pharmacy_pos.api.cash import _refresh_running_totals
+		if shift_name:
+			_refresh_running_totals(shift_name)
+			shift = frappe.get_doc("Pharmacy Shift", shift_name)
+			expected_cash = flt(shift.expected_closing_cash)
+		else:
+			expected_cash = 0.0
+
+		counted_cash = flt(closing_amounts.get("Cash", 0))
+		variance     = abs(counted_cash - expected_cash)
+
+		profile = frappe.get_doc("POS Profile", entry_doc.pos_profile)
+		allowed = flt(getattr(profile, "write_off_amount", 0) or 0)
+		if not allowed:
+			allowed = flt(frappe.db.get_single_value("Pharmacy Settings", "max_cash_variance") or 0)
+
+		if variance > allowed > 0:
+			if not approver_user or not approver_pin:
+				frappe.throw(_(
+					f"Cash variance of {variance:.2f} exceeds the allowed "
+					f"write-off of {allowed:.2f}. Supervisor PIN approval is required."
+				))
+			from pharmacy_pos.pharmacy_pos.api.supervisor import verify_supervisor_pin
+			verify_supervisor_pin(
+				approver=approver_user,
+				pin=approver_pin,
+				action="Variance Override",
+				shift=shift_name,
+				context_amount=variance,
+				notes=f"expected={expected_cash:.2f} counted={counted_cash:.2f} blind={blind_close}",
+			)
+	except frappe.ValidationError:
+		raise
+	except Exception as exc:
+		# Non-fatal — log and continue, but don't block the close if the
+		# shift wiring is somehow missing.
+		frappe.log_error(title="Variance approval gate error", message=str(exc))
 
 	# Remove any stale draft left over from a previous failed close attempt
 	stale = frappe.db.get_value(
@@ -355,7 +669,49 @@ def close_pos_session(opening_entry, closing_amounts=None, force=False):
 	frappe.db.set_value("POS Opening Entry", opening_entry, "status", "Closed")
 	frappe.db.commit()
 
-	return {"closing_entry": closing.name}
+	# Close the paired Pharmacy Shift. Shift-close failures are logged but
+	# don't roll back the POS Closing Entry — the accounting record is the
+	# source of truth; the shift can be reconciled manually if needed.
+	shift_name = None
+	try:
+		shift_name = _close_shift_for_opening(
+			opening_entry       = opening_entry,
+			closing_entry_name  = closing.name,
+			closing_amounts     = closing_amounts,
+			notes               = notes,
+			blind_close         = blind_close,
+		)
+		# Persist denomination grid on the shift (Phase 3)
+		if shift_name and counted_denominations:
+			shift_doc = frappe.get_doc("Pharmacy Shift", shift_name)
+			shift_doc.set("cash_counts", [])
+			total_counted = 0.0
+			for denom, qty in counted_denominations.items():
+				try:
+					d_val = flt(denom)
+					q_val = cint(qty)
+				except Exception:
+					continue
+				if q_val <= 0:
+					continue
+				sub = d_val * q_val
+				total_counted += sub
+				shift_doc.append("cash_counts", {
+					"denomination": str(int(d_val)),
+					"qty":          q_val,
+					"subtotal":     sub,
+				})
+			shift_doc.closing_cash_counted = total_counted
+			shift_doc.flags.ignore_permissions = True
+			shift_doc.save()
+		frappe.db.commit()
+	except Exception as exc:
+		frappe.log_error(
+			title="Pharmacy Shift close failed for POS Closing Entry",
+			message=f"opening_entry={opening_entry} closing_entry={closing.name}\n{exc}",
+		)
+
+	return {"closing_entry": closing.name, "shift": shift_name}
 
 
 def retry_failed_consolidations():

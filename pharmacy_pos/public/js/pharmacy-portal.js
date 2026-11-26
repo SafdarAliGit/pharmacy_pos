@@ -57,6 +57,7 @@ const ICONS = {
   'x-circle': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
   'arrow-right': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+  filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>',
   receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>',
   coins: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>',
@@ -69,6 +70,31 @@ const ICONS = {
   wand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M15 9h.01"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+  'trash-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>',
+  scissors: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" x2="8.12" y1="4" y2="15.88"/><line x1="14.47" x2="20" y1="14.48" y2="20"/><line x1="8.12" x2="12" y1="8.12" y2="12"/></svg>',
+  eraser: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>',
+  'zap': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  'calendar-days': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+  'folder-open': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>',
+  'git-branch': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>',
+  'corner-up-left': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+  'dollar-sign': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  mail:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+  send:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>',
+  slash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" x2="19.07" y1="4.93" y2="19.07"/></svg>',
+  eye:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  'arrow-down': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>',
+  'arrow-up':   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="19" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
+  'log-out':    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>',
+  'log-in':     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>',
+  'alert-circle':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
+  play:         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+  save:         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
+  tool:         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+  'chevron-down':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
 };
 
 function icon(name, cls) {
@@ -139,11 +165,20 @@ const NAV_CONFIG = [
     ],
   },
   {
+    id: 'shifts-group', label: 'Shift', icon: 'clock',
+    roles: ['Cashier', 'Accountant', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'],
+    children: [
+      { id: 'shift-management', label: 'Shift Management', path: '/pharmacy/shift-management', icon: 'calendar-clock',
+        roles: ['Pharmacy Manager', 'Pharmacy Owner', 'System Manager'] },
+      { id: 'shifts', label: 'Shift History', path: '/pharmacy/shifts', icon: 'history' },
+      { id: 'employees', label: 'Employee Management', path: '/pharmacy/employees', icon: 'users-round',
+        roles: ['Pharmacy Manager', 'Pharmacy Owner', 'System Manager'] },
+    ],
+  },
+  {
     id: 'payments-group', label: 'Payments', icon: 'banknote',
     roles: ['Cashier', 'Accountant', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'],
     children: [
-      { id: 'cash', label: 'Cash Management', path: '/pharmacy/cash', icon: 'wallet' },
-      { id: 'shifts', label: 'Shift History', path: '/pharmacy/shifts', icon: 'clock' },
       { id: 'payments', label: 'Payment History', path: '/pharmacy/payments', icon: 'history' },
       { id: 'supplier-payments', label: 'Pay Supplier', path: '/pharmacy/supplier-payments', icon: 'send' },
       { id: 'payment-modes', label: 'Payment Modes', path: '/pharmacy/payment-modes', icon: 'credit-card',
@@ -356,6 +391,78 @@ const Modal = {
       footer.querySelector('#phModalConfirm').addEventListener('click', () => { this.close(); resolve(true); });
       const modalBody = body || `<p style="color:var(--ph-text-secondary)">${_escape(message)}</p>`;
       this.open({ title, body: modalBody, footer });
+    });
+  },
+};
+
+/* ================================================================
+   Supervisor PIN prompt
+   Resolves to { approver, pin } on submit, or null on cancel.
+   The caller passes the verified pair to the backend API; backend
+   does the actual bcrypt verification.
+   ================================================================ */
+const SupervisorPin = {
+  async _fetchEligible() {
+    try {
+      return await API.call('pharmacy_pos.pharmacy_pos.api.supervisor.get_eligible_supervisors', {});
+    } catch (_e) {
+      return [];
+    }
+  },
+
+  async prompt({ title = 'Supervisor Approval', reason = '', actionLabel = 'Approve' } = {}) {
+    let list = [];
+    try { list = await this._fetchEligible(); } catch (_e) {}
+    const current = App.boot?.user || '';
+    // Only include users with a PIN set; fall back to all eligible if none report has_pin yet
+    const usable = list.filter(u => u.has_pin);
+    const options = (usable.length ? usable : list).filter(u => u.user !== current);
+    const optsHTML = options.map(u =>
+      `<option value="${_escape(u.user)}">${_escape(u.full_name || u.user)}${u.has_pin ? '' : ' (PIN not set)'}</option>`
+    ).join('') || `<option value="">— No supervisor available —</option>`;
+
+    return new Promise(resolve => {
+      Modal.open({
+        title: `${icon('shield')} ${title}`,
+        body: `
+          <div style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+            ${reason ? `<div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">${_escape(reason)}</div>` : ''}
+            <div>
+              <label class="ph-label">Supervisor</label>
+              <select id="supPinUser" class="ph-input" style="width:100%;box-sizing:border-box">${optsHTML}</select>
+            </div>
+            <div>
+              <label class="ph-label">PIN</label>
+              <input id="supPinInput" type="password" inputmode="numeric" pattern="[0-9]*"
+                class="ph-input" placeholder="4–6 digit PIN"
+                style="width:100%;box-sizing:border-box;letter-spacing:.4em;text-align:center;font-size:1.3rem" />
+              <div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">
+                Ask a supervisor to type their PIN. The pin is sent to the server for bcrypt verification.
+              </div>
+            </div>
+          </div>`,
+        footer: `
+          <button class="ph-btn ph-btn-secondary" id="supPinCancel">Cancel</button>
+          <button class="ph-btn ph-btn-primary" id="supPinSubmit">${icon('check-circle')} ${_escape(actionLabel)}</button>`,
+        size: 'sm',
+      });
+      setTimeout(() => document.getElementById('supPinInput')?.focus(), 50);
+
+      document.getElementById('supPinCancel')?.addEventListener('click', () => {
+        Modal.close(); resolve(null);
+      });
+      const submit = () => {
+        const approver = document.getElementById('supPinUser')?.value || '';
+        const pin      = document.getElementById('supPinInput')?.value || '';
+        if (!approver) { Toast.warning('Pick a supervisor', 'Required'); return; }
+        if (!/^\d{4,6}$/.test(pin)) { Toast.warning('PIN must be 4–6 digits', 'Invalid'); return; }
+        Modal.close();
+        resolve({ approver, pin });
+      };
+      document.getElementById('supPinSubmit')?.addEventListener('click', submit);
+      document.getElementById('supPinInput')?.addEventListener('keydown', e => {
+        if (e.key === 'Enter') submit();
+      });
     });
   },
 };
@@ -1859,6 +1966,49 @@ const DeskHistory = {
 const OCRWizard = {
   _state: null,
 
+  // Upload a PDF and ask the server to rasterise page 1 into a PNG data URL
+  // so the preview panel shows the real page content — not a generic icon.
+  // Reuses the content-hash dedup so a re-selected invoice skips the upload.
+  async _uploadFileForPreview(file) {
+    let fileUrl = this._state.fileUrl || '';
+    if (!fileUrl) {
+      try {
+        const hash = await this._fileHash(file);
+        if (hash) {
+          const existing = await API.call(
+            'pharmacy_pos.pharmacy_pos.api.ocr_purchase.find_existing_file',
+            { content_hash: hash }
+          );
+          if (existing?.file_url) fileUrl = existing.file_url;
+        }
+      } catch (_) { /* fall through to upload */ }
+    }
+    if (!fileUrl) {
+      const fd = new FormData();
+      fd.append('file', file, file.name);
+      fd.append('is_private', '1');
+      fd.append('folder', 'Home/Attachments');
+      const up = await fetch('/api/method/upload_file', {
+        method:      'POST',
+        headers:     { 'X-Frappe-CSRF-Token': (App.boot || {}).csrf_token || '' },
+        body:        fd,
+        credentials: 'same-origin',
+      });
+      const upJson = await up.json();
+      fileUrl = upJson.message?.file_url || upJson.file_url;
+      if (!fileUrl) throw new Error(upJson.exc || 'Upload failed');
+    }
+    this._state.fileUrl = fileUrl;
+    const res = await API.call(
+      'pharmacy_pos.pharmacy_pos.api.ocr_purchase.preview_file',
+      { file_url: fileUrl }
+    );
+    if (!this._state || this._state.file !== file) return;   // user swapped file
+    this._state.filePreview      = res?.data_url || '';
+    this._state.filePreviewReady = true;
+    this._render();
+  },
+
   // Compute SHA-256 of a Blob/File → lowercase hex. Used to dedup uploads so
   // re-scanning the same invoice doesn't re-upload bytes we already have.
   async _fileHash(blob) {
@@ -1913,16 +2063,28 @@ const OCRWizard = {
       file:      null,
       fileUrl:   '',
       filePreview: '',
+      filePreviewBlob: '',
+      filePreviewReady: false,
       filePdf:   false,
       extracted: null,
       matches:   [],
       suppliers: [],
       supplier:  '',
       config:    null,
+      // Teach-mapping state
+      mappingsLoaded:   false,
+      mappingsGlobal:   [],   // [{synonym, field}] persisted globally
+      mappingsSupplier: [],   // persisted on the resolved supplier record
+      stagedMappings:   [],   // not yet committed — applied via Apply button
+      selectedChip:     '',   // tap-to-select active chip (touch UX)
+      manualDraftWord:  '',   // persists across refreshes within the panel
+      manualDraftField: 'name',
+      // AI status — enables/disables the "Re-scan image" button in Review.
+      aiStatus:         null,
     };
     Modal.open({
       title: `${icon('scan-line')} Purchase OCR — Scan Invoice`,
-      size:  'xl',
+      size:  'xxl',
       body:  `<div id="ocrWizardRoot" style="min-height:420px"></div>`,
     });
     this._render();
@@ -1931,14 +2093,16 @@ const OCRWizard = {
 
   async _loadMeta() {
     try {
-      const [cfg, sup, status] = await Promise.all([
+      const [cfg, sup, status, ai] = await Promise.all([
         API.call('pharmacy_pos.pharmacy_pos.api.ocr_purchase.get_ocr_config'),
         API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_suppliers', { page_size: 500 }),
         API.call('pharmacy_pos.pharmacy_pos.api.ocr_purchase.get_install_status').catch(() => ({ state: 'idle' })),
+        API.call('pharmacy_pos.pharmacy_pos.api.ai_rectifier.ai_status').catch(() => ({ enabled: false, vision_capable: false })),
       ]);
       this._state.config    = cfg;
       this._state.suppliers = sup.suppliers || [];
       this._state.installStatus = status || { state: 'idle' };
+      this._state.aiStatus = ai || { enabled: false, vision_capable: false };
       this._render();
 
       // If the Settings-triggered install is still running, poll for completion
@@ -1979,8 +2143,126 @@ const OCRWizard = {
 
   _close() {
     clearInterval(this._pollTimer);
+    clearInterval(this._rectifyTimer);
+    this._rectifyTimer = null;
+    if (this._state?.filePreviewBlob) {
+      try { URL.revokeObjectURL(this._state.filePreviewBlob); } catch (_) {}
+    }
     Modal.close();
     this._state = null;
+  },
+
+  // Poll ai_rectifier.get_rectify_result until the job finishes. Updates the
+  // button to show elapsed time + current strategy (text/vision/re-ocr), then
+  // applies the result to state when done. Non-blocking.
+  //
+  //   mode:    which button was clicked ('text' | 'vision')
+  //   sibling: {other, otherOrig} — the sibling button that was disabled for
+  //            the duration of the job; restored when the job ends.
+  _startRectifyPoll(jobId, origButtonHTML, mode = 'text', sibling = null) {
+    clearInterval(this._rectifyTimer);
+    const startedAt = Date.now();
+    const btnId = mode === 'vision' ? 'ocrVisionBtn' : 'ocrRetryAiBtn';
+    const strategyLabel = (s) => {
+      if (s === 'vision') return 'AI reading image';
+      if (s === 're-ocr') return 'Re-OCRing image';
+      return 'AI fixing text';
+    };
+    const tick = async () => {
+      if (!this._state || this._state.step !== 2) {
+        clearInterval(this._rectifyTimer);
+        this._rectifyTimer = null;
+        return;
+      }
+      const btn = document.getElementById(btnId);
+      const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+      let res;
+      try {
+        res = await API.call('pharmacy_pos.pharmacy_pos.api.ai_rectifier.get_rectify_result', { job_id: jobId });
+      } catch (_err) { return; }
+
+      if (btn) {
+        btn.disabled = true;
+        const label = strategyLabel(res?.strategy || (mode === 'vision' ? 'vision' : 'text'));
+        btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> ${label}… ${elapsed}s`;
+      }
+
+      if (res.running) return;
+      clearInterval(this._rectifyTimer);
+      this._rectifyTimer = null;
+
+      const restoreButtons = () => {
+        if (btn) { btn.disabled = false; btn.innerHTML = origButtonHTML; }
+        if (sibling?.other && sibling.otherOrig) {
+          sibling.other.disabled = false;
+          sibling.other.innerHTML = sibling.otherOrig;
+        }
+      };
+
+      if (res.status === 'done' && Array.isArray(res.items) && res.items.length) {
+        const headerKeys = ['supplier_name', 'invoice_no', 'invoice_date', 'grand_total',
+                            'raw_text', 'strategy', 'ocr_quality', 'ocr_confidence',
+                            'header_words', 'resolved_supplier', 'supplier_overrides_count',
+                            'served_from_cache'];
+        const prevItems = (this._state.extracted?.items || []);
+        const itemsChanged = JSON.stringify(prevItems) !== JSON.stringify(res.items);
+        const payload = { ...this._state.extracted, items: res.items, ai_used: !!res.ai_used, ai_info: res.info };
+        if (res.full_payload) {
+          for (const k of headerKeys) if (k in res) payload[k] = res[k];
+        }
+        this._state.extracted = payload;
+        this._state.mappingsLoaded = false;
+        const verb = res.full_payload ? 'Re-scanned' : (res.ai_used ? 'Rewrote' : 'Kept');
+        if (res.ai_used) {
+          Toast.success(`${verb} ${res.items.length} row${res.items.length === 1 ? '' : 's'}.`, res.full_payload ? 'AI vision' : 'AI rectified');
+        } else {
+          // ai_used=false + items present → quality gate kept the rule parse
+          Toast.warning(res.info || 'AI did not improve the parse — kept the rule-based rows.', 'No change');
+        }
+
+        // Re-match catalog whenever items actually changed. Previously this
+        // only happened on full_payload (vision/re-OCR), so text-rectify
+        // left stale Match-step mappings pointing at the old rows.
+        if (itemsChanged) {
+          try {
+            const matchRes = await API.call(
+              'pharmacy_pos.pharmacy_pos.api.ocr_purchase.match_catalog_items',
+              { items: JSON.stringify(res.items) },
+            );
+            this._state.matches = (matchRes.matches || []).map((m) => {
+              const top = m.candidates?.[0];
+              const autoPick = top && top.confidence >= 0.7;
+              return {
+                extracted:  m.extracted,
+                candidates: m.candidates || [],
+                item_code:  autoPick ? top.item_code : '',
+                item_name:  autoPick ? top.item_name : '',
+                uom:        autoPick ? top.uom       : (m.extracted?.uom || ''),
+                confidence: top?.confidence || 0,
+              };
+            });
+          } catch (err) {
+            Toast.warning(err.message || 'Could not re-match catalog items.', 'Match skipped');
+          }
+        }
+        this._render();
+      } else if (res.status === 'done' && (!Array.isArray(res.items) || !res.items.length)) {
+        // AI genuinely returned nothing AND we had no rule items to fall back on.
+        this._state.extracted = { ...this._state.extracted, ai_info: res.info };
+        Toast.warning(res.info || 'AI returned no rows.', 'No items');
+        restoreButtons();
+      } else {
+        this._state.extracted = { ...this._state.extracted, ai_info: res.info };
+        if (res.status === 'error') {
+          Toast.error(res.info || 'AI call failed', 'Retry failed');
+        } else {
+          Toast.warning(res.info || 'AI returned no new rows.', 'No change');
+        }
+        restoreButtons();
+      }
+    };
+    tick();
+    this._rectifyTimer = setInterval(tick, 2000);
   },
 
   _header() {
@@ -2071,10 +2353,13 @@ const OCRWizard = {
       }
     }
 
-    const preview = this._state.filePreview
-      ? (this._state.filePdf
-         ? `<div style="display:grid;place-items:center;background:var(--ph-surface-2);border-radius:8px;height:220px;color:var(--ph-text-muted)">${icon('file-image')} <span style="margin-left:8px">PDF uploaded</span></div>`
-         : `<img src="${this._state.filePreview}" style="max-height:260px;max-width:100%;border-radius:8px;border:1px solid var(--ph-border);object-fit:contain;background:var(--ph-surface-2)" />`)
+    const preview = this._state.file
+      ? (this._state.filePdf && !this._state.filePreviewReady
+          ? `<div style="display:grid;place-items:center;background:var(--ph-surface-2);border-radius:8px;height:260px;border:1px solid var(--ph-border);color:var(--ph-text-muted);gap:10px">
+               <div style="font-size:36px;opacity:.5">${icon('file-text')}</div>
+               <div style="font-size:12px">Rendering PDF preview…</div>
+             </div>`
+          : `<img src="${this._state.filePreview}" style="max-height:300px;max-width:100%;border-radius:8px;border:1px solid var(--ph-border);object-fit:contain;background:var(--ph-surface-2)" />`)
       : `
         <div id="ocrDropZone" style="border:2px dashed var(--ph-border);border-radius:10px;padding:36px 20px;text-align:center;cursor:pointer;background:var(--ph-surface-2);transition:all .15s">
           <div style="display:grid;place-items:center;gap:10px;color:var(--ph-text-muted)">
@@ -2094,9 +2379,9 @@ const OCRWizard = {
       <input type="file" id="ocrFileInput" accept="image/*,application/pdf" style="display:none" />
       ${preview}
       <div style="display:flex;justify-content:space-between;gap:8px;margin-top:16px">
-        <button class="ph-btn ph-btn-secondary" id="ocrCancelBtn">Cancel</button>
+        <button class="ph-btn ph-btn-slate" id="ocrCancelBtn">${icon('x')} Cancel</button>
         <div style="display:flex;gap:8px">
-          ${this._state.file ? `<button class="ph-btn ph-btn-ghost" id="ocrResetBtn">${icon('x')} Remove</button>` : ''}
+          ${this._state.file ? `<button class="ph-btn ph-btn-danger-outline" id="ocrResetBtn">${icon('trash-2')} Remove</button>` : ''}
           <button class="ph-btn ph-btn-primary" id="ocrExtractBtn" ${this._state.file ? '' : 'disabled'}>
             ${icon('wand')} Extract with OCR
           </button>
@@ -2115,9 +2400,23 @@ const OCRWizard = {
       const isPdf = (f.type === 'application/pdf') || /\.pdf$/i.test(f.name);
       this._state.file = f;
       this._state.filePdf = isPdf;
+      this._state.filePreviewReady = !isPdf;
+      if (this._state.filePreviewBlob) {
+        try { URL.revokeObjectURL(this._state.filePreviewBlob); } catch (_) {}
+        this._state.filePreviewBlob = '';
+      }
       if (isPdf) {
-        this._state.filePreview = '(pdf)';
+        // Render the "Rendering PDF preview…" placeholder straight away,
+        // then upload + ask the server to rasterise page 1 so the preview
+        // matches an image upload exactly (the Tesseract pipeline uses the
+        // same pdf2image path, so what the user sees is what OCR sees).
+        this._state.filePreview = '';
         this._render();
+        this._uploadFileForPreview(f).catch(err => {
+          Toast.error(err?.message || String(err), 'PDF preview failed');
+          this._state.filePreviewReady = true;
+          this._render();
+        });
       } else {
         const reader = new FileReader();
         reader.onload = e => { this._state.filePreview = e.target.result; this._render(); };
@@ -2137,7 +2436,12 @@ const OCRWizard = {
 
     root.querySelector('#ocrCancelBtn')?.addEventListener('click', () => this._close());
     root.querySelector('#ocrResetBtn')?.addEventListener('click', () => {
-      this._state.file = null; this._state.filePreview = ''; this._state.filePdf = false; this._state.fileUrl = '';
+      if (this._state.filePreviewBlob) {
+        try { URL.revokeObjectURL(this._state.filePreviewBlob); } catch (_) {}
+      }
+      this._state.file = null; this._state.filePreview = ''; this._state.filePreviewBlob = '';
+      this._state.filePreviewReady = false;
+      this._state.filePdf = false; this._state.fileUrl = '';
       this._render();
     });
     root.querySelector('#ocrExtractBtn')?.addEventListener('click', () => this._doExtract());
@@ -2269,8 +2573,9 @@ const OCRWizard = {
 
       // 2. Check if we've seen this file before (content-hash dedup).
       // Avoids re-uploading the same invoice (same bytes = same SHA-256),
-      // which Frappe's File doctype already indexes.
-      let fileUrl = '';
+      // which Frappe's File doctype already indexes. PDFs are uploaded during
+      // the preview step so the fileUrl is often already on state.
+      let fileUrl = this._state.fileUrl || '';
       try {
         const hash = await this._fileHash(toUpload);
         if (hash) {
@@ -2334,6 +2639,10 @@ const OCRWizard = {
         if (guess) this._state.supplier = guess.name;
       }
 
+      // Fresh scan → reset staged mappings and force mapping cache refresh
+      this._state.stagedMappings = [];
+      this._state.mappingsLoaded = false;
+      this._state.selectedChip = '';
       this._state.step = 2;
       this._render();
     } catch (err) {
@@ -2365,7 +2674,7 @@ const OCRWizard = {
               </div>
             </div>
             <div style="display:flex;justify-content:space-between;gap:8px">
-              <button class="ph-btn ph-btn-ghost" id="ocrBackToUploadBtn">${icon('chevron-left')} Back</button>
+              <button class="ph-btn ph-btn-slate" id="ocrBackToUploadBtn">${icon('chevron-left')} Back</button>
               <button class="ph-btn ph-btn-primary" id="ocrRetryExtractBtn">${icon('refresh-cw')} Retry scan</button>
             </div>`;
           document.getElementById('ocrCopyCmdBtn')?.addEventListener('click', () => {
@@ -2401,11 +2710,7 @@ const OCRWizard = {
         </div>
         <div>
           <label class="ph-label">Invoice Date</label>
-          <input type="date" id="ocrRvDate" class="ph-input ph-input-sm" value="${_escape(d.invoice_date || '')}" />
-        </div>
-        <div>
-          <label class="ph-label">Grand Total (scanned)</label>
-          <input type="number" step="0.01" id="ocrRvGrand" class="ph-input ph-input-sm" value="${(d.grand_total || 0).toFixed(2)}" />
+          ${this._dateCellHTML('ocrRvDateInput', d.invoice_date || '', 'ocrRvDate')}
         </div>
       </div>
 
@@ -2416,10 +2721,14 @@ const OCRWizard = {
           ${d.ai_used ? `<span class="ph-pill" style="background:rgba(99,102,241,.15);color:#6366f1;font-size:10px;margin-left:6px">${icon('wand')} AI rectified</span>` : ''}
         </strong>
         <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">
-          ${(d.header_words || []).length ? `<button class="ph-btn ph-btn-ghost ph-btn-sm" id="ocrTeachBtn" title="Fix column mapping by dragging header words onto fields">${icon('layers')} Teach mapping</button>` : ''}
-          <button class="ph-btn ph-btn-ghost ph-btn-sm" id="ocrRetryAiBtn" title="Send the OCR text to the configured AI backend">${icon('wand')} Retry with AI</button>
-          ${(d.raw_text || '').trim() ? `<button class="ph-btn ph-btn-ghost ph-btn-sm" id="ocrToggleRawBtn" title="Show the raw OCR output">${icon('file-image')} Raw text</button>` : ''}
-          <button class="ph-btn ph-btn-ghost ph-btn-sm" id="ocrAddRowBtn">${icon('plus')} Add row</button>
+          <button class="ph-btn ph-btn-secondary ph-btn-sm" id="ocrRefreshMemBtn" title="Re-extract with the latest saved column-name mappings (bypasses cache)">${icon('refresh-cw')} Refresh memory</button>
+          <button class="ph-btn ph-btn-secondary ph-btn-sm" id="ocrRetryAiBtn"
+            title="${(this._state.aiStatus && this._state.aiStatus.enabled) ? 'Send the OCR text to the configured AI backend to fix merged cells / column drift' : 'AI backend not configured — set one in Pharmacy Settings'}"
+            ${(this._state.aiStatus && this._state.aiStatus.enabled) ? '' : 'disabled'}>${icon('wand')} Fix text with AI</button>
+          <button class="ph-btn ph-btn-secondary ph-btn-sm" id="ocrVisionBtn"
+            title="${(this._state.aiStatus && this._state.aiStatus.vision_capable) ? 'Send the original image to a vision-capable AI model — reads the invoice directly, bypasses OCR. Slower (30-120s) but much more accurate on hard scans.' : 'Current AI model cannot read images. Switch to a vision-capable model (Gemini 2.0 Flash, GPT-4o-mini, Claude 3.5 Haiku, Qwen2.5-VL, LLaVA…) in Pharmacy Settings.'}"
+            ${(this._state.aiStatus && this._state.aiStatus.vision_capable) ? '' : 'disabled'}>${icon('scan-line')} Re-scan with AI vision</button>
+          ${(d.raw_text || '').trim() ? `<button class="ph-btn ph-btn-secondary ph-btn-sm" id="ocrToggleRawBtn" title="Show the raw OCR output">${icon('file-image')} Raw text</button>` : ''}
         </div>
       </div>
 
@@ -2446,62 +2755,53 @@ const OCRWizard = {
       ${items.length === 0 ? `
         <div class="ph-alert ph-alert-warning" style="margin-bottom:10px;font-size:var(--ph-text-sm)">
           ${icon('alert-triangle')} <strong>No line items were auto-detected.</strong>
-          Click <strong>Retry with AI</strong> above, or expand <strong>Raw text</strong> below and use <strong>Parse selection</strong>.
-          Use <strong>Teach mapping</strong> to drag OCR'd header words onto the correct column.
+          Try <strong>Retry with AI</strong> above, use the <strong>mapping panel</strong> below to teach
+          column names, or expand <strong>Raw text</strong> and <strong>Parse selection</strong>.
         </div>` : ''}
 
-      <!-- Drag-drop column-mapping panel (collapsible) -->
-      <div id="ocrTeachPanel" style="display:none;border:1px dashed var(--ph-primary,#0D9488);border-radius:8px;padding:12px;margin-bottom:10px;background:rgba(13,148,136,.04)">
-        <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-bottom:8px">
-          ${icon('info')} Drag an OCR'd header word onto a canonical field. Saves to Settings and re-parses immediately.
-        </div>
-        <div style="margin-bottom:8px">
-          <div style="font-size:11px;color:var(--ph-text-muted);margin-bottom:4px">OCR'd header words</div>
-          <div id="ocrHeaderChips" style="display:flex;flex-wrap:wrap;gap:6px;min-height:32px">
-            ${(d.header_words || []).map(w => `
-              <span class="ocr-chip" draggable="true" data-syn="${_escape(w.text)}"
-                style="padding:4px 10px;border:1px solid var(--ph-border);border-radius:14px;background:#fff;cursor:grab;font-family:var(--ph-font-mono);font-size:12px;user-select:none">
-                ${_escape(w.text)}
-              </span>`).join('') || `<span style="font-size:11px;color:var(--ph-text-muted)">No header words detected — switch to Raw text below.</span>`}
-          </div>
-        </div>
-        <div>
-          <div style="font-size:11px;color:var(--ph-text-muted);margin-bottom:4px">Drop here → maps to this canonical field</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px">
-            ${[
-              {k:'name',label:'Item Name'},{k:'pack',label:'Pack / Size'},
-              {k:'batch_no',label:'Batch No.'},{k:'expiry',label:'Expiry'},
-              {k:'mfg_date',label:'Mfg. Date'},{k:'qty',label:'Qty'},
-              {k:'uom',label:'UOM'},{k:'rate',label:'Rate'},
-              {k:'discount_pct',label:'Discount %'},{k:'amount',label:'Amount'},
-            ].map(f => `
-              <div class="ocr-drop" data-field="${f.k}"
-                style="padding:8px 10px;border:1px dashed var(--ph-border);border-radius:6px;text-align:center;font-size:12px;background:#fff;transition:all .15s">
-                <div style="font-weight:500">${f.label}</div>
-                <div style="font-size:10px;color:var(--ph-text-muted)">${f.k}</div>
-              </div>`).join('')}
-          </div>
-        </div>
-      </div>
+      <!-- Always-visible column-mapping panel. Drops stage locally; a single
+           "Apply" button commits the batch so the user doesn't bounce back to
+           step 1 after every single drop. -->
+      <div id="ocrTeachPanel">${this._teachPanelHTML()}</div>
 
-      <div class="ph-table-wrap" style="max-height:380px;overflow-y:auto">
+      <div style="display:flex;justify-content:flex-end;margin:4px 0 6px">
+        <button class="ph-btn ph-btn-primary ph-btn-sm" id="ocrAddRowBtn">${icon('plus')} Add row</button>
+      </div>
+      <div class="ph-ocr-rows-wrap">
         <table class="ph-table ph-table-sm" style="font-size:var(--ph-text-sm)">
           <thead><tr>
-            <th style="min-width:200px">Item (scanned)</th>
-            <th>Pack</th>
-            <th>Batch</th>
-            <th>Expiry</th>
-            <th style="text-align:right;width:60px">Qty</th>
-            <th style="width:60px">UOM</th>
-            <th style="text-align:right;width:80px">Rate</th>
-            <th style="text-align:right;width:80px">Amount</th>
-            <th style="width:36px"></th>
+            <th class="ph-ocr-rownum-col">#</th>
+            <th style="min-width:220px">Item (scanned)${this._colToolsHTML('review', 'name', 'Item', true)}</th>
+            <th style="min-width:80px">Pack${this._colToolsHTML('review', 'pack', 'Pack', true)}</th>
+            <th style="min-width:110px">Batch${this._colToolsHTML('review', 'batch_no', 'Batch', true)}</th>
+            <th style="min-width:140px">MFG Date${this._colToolsHTML('review', 'mfg_date', 'MFG Date', false)}</th>
+            <th style="min-width:140px">Expiry Date${this._colToolsHTML('review', 'expiry', 'Expiry Date', false)}</th>
+            <th style="text-align:right;min-width:70px">Qty${this._colToolsHTML('review', 'qty', 'Qty', false)}</th>
+            <th style="min-width:70px">UOM${this._colToolsHTML('review', 'uom', 'UOM', true)}</th>
+            <th style="text-align:right;min-width:90px">Rate${this._colToolsHTML('review', 'rate', 'Rate', false)}</th>
+            <th style="text-align:right;min-width:100px">Amount${this._colToolsHTML('review', 'amount', 'Amount', false)}</th>
+            <th class="ph-ocr-remove-col"></th>
           </tr></thead>
           <tbody id="ocrRvBody">
             ${items.map((it, i) => this._rowReviewHTML(it, i)).join('') ||
-              `<tr><td colspan="9" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items extracted. Add a row manually or paste rows from the raw text.</td></tr>`}
+              `<tr><td colspan="11" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items extracted. Add a row manually or paste rows from the raw text.</td></tr>`}
           </tbody>
         </table>
+      </div>
+
+      <div class="pf-grand-total-bar" style="margin-top:10px">
+        <div>
+          <div class="pf-gt-label">Grand Total</div>
+          <div class="pf-gt-meta" id="ocrRvComputedMeta">Computed: ₨ 0.00</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <label style="font-size:11px;color:var(--ph-text-muted);display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+            <span>Grand Total (scanned)</span>
+            <input type="number" step="0.01" id="ocrRvGrand" class="ph-input ph-input-sm"
+              value="${(d.grand_total || 0).toFixed(2)}" style="width:140px;text-align:right;font-weight:600" />
+          </label>
+          <span class="pf-gt-value" id="ocrRvComputedTotal">₨ 0.00</span>
+        </div>
       </div>
 
       <div id="ocrRawWrap" style="margin-top:12px;display:${items.length === 0 ? 'block' : 'none'}">
@@ -2511,116 +2811,1050 @@ const OCRWizard = {
         <textarea id="ocrRawText" class="ph-input" rows="10"
           style="width:100%;box-sizing:border-box;font-family:var(--ph-font-mono);font-size:12px;white-space:pre">${_escape(d.raw_text || '')}</textarea>
         <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px">
-          <button class="ph-btn ph-btn-ghost ph-btn-sm" id="ocrRawCopyBtn">${icon('copy')} Copy</button>
-          <button class="ph-btn ph-btn-secondary ph-btn-sm" id="ocrRawParseBtn">${icon('wand')} Parse selection</button>
+          <button class="ph-btn ph-btn-secondary ph-btn-sm" id="ocrRawCopyBtn">${icon('copy')} Copy</button>
+          <button class="ph-btn ph-btn-primary ph-btn-sm" id="ocrRawParseBtn">${icon('wand')} Parse selection</button>
         </div>
       </div>
 
       <div style="display:flex;justify-content:space-between;margin-top:16px;gap:8px">
-        <button class="ph-btn ph-btn-ghost" id="ocrBackBtn">${icon('chevron-left')} Back</button>
+        <button class="ph-btn ph-btn-slate" id="ocrBackBtn">${icon('chevron-left')} Back</button>
         <button class="ph-btn ph-btn-primary" id="ocrNextBtn">Next: Match Items ${icon('chevron-right')}</button>
       </div>`;
   },
 
   _rowReviewHTML(it, i) {
+    const linked = !!it.item_code;
+    const trAttrs = linked ? ` data-item-code="${_escape(it.item_code)}" data-item-name="${_escape(it.item_name || '')}"` : '';
+    const linkBtn = `<button type="button" class="ph-btn ph-btn-slate ph-btn-sm rv-link" title="Search & link existing medicine" style="padding:4px 6px;flex-shrink:0">${icon('search')}</button>`;
+    const batchBtn = `<button type="button" class="ph-btn ph-btn-slate ph-btn-sm rv-batch-pick" title="${linked ? 'Pick existing batch for this medicine' : 'Link a medicine first to pick existing batches'}"${linked ? '' : ' disabled'} style="padding:4px 6px;flex-shrink:0">${icon('layers')}</button>`;
+    const pill = linked ? `
+      <div class="rv-link-pill" style="margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:2px 8px;background:#DCFCE7;color:#166534;border:1px solid #86EFAC;border-radius:999px;font-size:11px;font-weight:500">
+        ${icon('check-circle')} <span style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(it.item_name || '')}</span>
+        <span style="font-family:var(--ph-font-mono);opacity:.75">${_escape(it.item_code)}</span>
+        <button type="button" class="rv-unlink" title="Unlink" style="border:none;background:transparent;cursor:pointer;color:#166534;padding:0;font-size:14px;line-height:1">×</button>
+      </div>` : '';
     return `
-      <tr data-i="${i}">
-        <td><input class="ph-input ph-input-sm rv-name"   value="${_escape(it.name || '')}"   style="width:100%" /></td>
-        <td><input class="ph-input ph-input-sm rv-pack"   value="${_escape(it.pack || '')}"   style="width:80px" /></td>
-        <td><input class="ph-input ph-input-sm rv-batch"  value="${_escape(it.batch_no || '')}" style="width:100px" /></td>
-        <td><input class="ph-input ph-input-sm rv-expiry" type="date" value="${_escape(it.expiry || '')}" style="width:130px" /></td>
-        <td><input class="ph-input ph-input-sm rv-qty"    type="number" step="0.01" value="${it.qty || 0}" style="width:70px;text-align:right" /></td>
-        <td><input class="ph-input ph-input-sm rv-uom"    value="${_escape(it.uom || '')}"    style="width:70px" /></td>
-        <td><input class="ph-input ph-input-sm rv-rate"   type="number" step="0.01" value="${(it.rate || 0).toFixed(2)}" style="width:90px;text-align:right" /></td>
-        <td><input class="ph-input ph-input-sm rv-amount" type="number" step="0.01" value="${(it.amount || 0).toFixed(2)}" style="width:90px;text-align:right" /></td>
-        <td style="text-align:right">
-          <button class="ph-btn ph-btn-ghost ph-btn-sm rv-remove" style="color:var(--ph-danger);padding:2px 6px">${icon('trash-2')}</button>
+      <tr data-i="${i}"${trAttrs}>
+        <td class="ph-ocr-rownum"></td>
+        <td>
+          <div style="display:flex;gap:4px;align-items:center">
+            <input class="ph-input ph-input-sm rv-name" value="${_escape(it.name || '')}" style="flex:1;min-width:0;box-sizing:border-box" />
+            ${linkBtn}
+          </div>
+          ${pill}
+        </td>
+        <td><input class="ph-input ph-input-sm rv-pack"   value="${_escape(it.pack || '')}" /></td>
+        <td>
+          <div style="display:flex;gap:4px;align-items:center">
+            <input class="ph-input ph-input-sm rv-batch" value="${_escape(it.batch_no || '')}" style="flex:1;min-width:0;box-sizing:border-box" />
+            ${batchBtn}
+          </div>
+        </td>
+        <td>${this._dateCellHTML('rv-mfg',    it.mfg_date || '', null, { dmy: true })}</td>
+        <td>${this._dateCellHTML('rv-expiry', it.expiry   || '', null, { dmy: true })}</td>
+        <td><input class="ph-input ph-input-sm rv-qty"    type="number" step="0.01" value="${it.qty || 0}" style="text-align:right" /></td>
+        <td><input class="ph-input ph-input-sm rv-uom"    value="${_escape(it.uom || '')}" /></td>
+        <td><input class="ph-input ph-input-sm rv-rate"   type="number" step="0.01" value="${(it.rate || 0).toFixed(2)}" style="text-align:right" /></td>
+        <td><input class="ph-input ph-input-sm rv-amount" type="number" step="0.01" value="${(it.amount || 0).toFixed(2)}" style="text-align:right" /></td>
+        <td class="ph-ocr-remove-cell">
+          <button type="button" class="ph-row-remove rv-remove" title="Remove this row" aria-label="Remove row">${icon('x')}</button>
         </td>
       </tr>`;
+  },
+
+  // ISO (yyyy-mm-dd) <-> dd/mm/yyyy helpers. Pharmacy invoices here are read
+  // and entered in dd/mm/yyyy; backend/state stays ISO.
+  _isoToDmy(iso) {
+    if (!iso) return '';
+    const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+  },
+  _dmyToIso(dmy) {
+    if (!dmy) return '';
+    const m = String(dmy).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+    if (!m) return '';
+    const d = m[1].padStart(2, '0');
+    const mo = m[2].padStart(2, '0');
+    return `${m[3]}-${mo}-${d}`;
+  },
+
+  // Date input + inline tick (accept) button. Pending state (orange) signals
+  // "verify this — it may have been auto-converted from a loose format like
+  // 'Dec 2026'"; clicking the tick marks it accepted (green). Editing the date
+  // resets to pending. UI-only state — doesn't block submission.
+  // opts.dmy=true renders a dd/mm/yyyy text input instead of the native picker.
+  _dateCellHTML(cls, value, extraId, opts) {
+    const idAttr = extraId ? `id="${extraId}"` : '';
+    const dmy = opts && opts.dmy;
+    const display = dmy ? this._isoToDmy(value) : (value || '');
+    const inputAttrs = dmy
+      ? `type="text" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}"`
+      : `type="date"`;
+    // dmy mode: visible text input shows dd/mm/yyyy; a sibling hidden
+    // <input type="date"> is opened by the calendar button so the user still
+    // gets a native picker UI.
+    const pickerBits = dmy ? `
+        <input type="date" class="ph-date-hidden" value="${_escape(value || '')}" tabindex="-1" aria-hidden="true"
+          style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:0;top:0" />
+        <button type="button" class="ph-date-pick" title="Pick date" aria-label="Pick date">${icon('calendar-days')}</button>` : '';
+    return `
+      <div class="ph-date-cell"${dmy ? ' data-dmy="1"' : ''} style="position:relative">
+        <input ${idAttr} class="ph-input ph-input-sm ${cls}" ${inputAttrs} value="${_escape(display)}" />
+        ${pickerBits}
+        <button type="button" class="ph-date-accept" title="Accept this date" aria-label="Accept date">${icon('check')}</button>
+      </div>`;
+  },
+
+  _bindDateCell(cell) {
+    const acceptBtn = cell.querySelector('.ph-date-accept');
+    const pickBtn   = cell.querySelector('.ph-date-pick');
+    const hidden    = cell.querySelector('.ph-date-hidden');
+    const inp       = cell.querySelector('.ph-input');
+    if (!acceptBtn || !inp) return;
+    acceptBtn.addEventListener('click', () => {
+      cell.classList.toggle('is-accepted');
+      acceptBtn.title = cell.classList.contains('is-accepted') ? 'Accepted — click to unmark' : 'Accept this date';
+    });
+    // Any manual edit invalidates a prior acceptance.
+    inp.addEventListener('input',  () => cell.classList.remove('is-accepted'));
+    inp.addEventListener('change', () => cell.classList.remove('is-accepted'));
+
+    // Calendar picker wiring — only present in dd/mm/yyyy cells.
+    if (pickBtn && hidden) {
+      pickBtn.addEventListener('click', () => {
+        // Seed the hidden picker with the current visible value (DMY→ISO).
+        const current = this._dmyToIso(inp.value || '');
+        if (current) hidden.value = current;
+        // Chrome/Edge/Safari 16+: showPicker() opens the native calendar.
+        if (typeof hidden.showPicker === 'function') {
+          try { hidden.showPicker(); return; } catch (_e) { /* fall through */ }
+        }
+        hidden.focus();
+        hidden.click();
+      });
+      hidden.addEventListener('change', () => {
+        if (!hidden.value) return;
+        inp.value = this._isoToDmy(hidden.value);
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        cell.classList.remove('is-accepted');
+      });
+    }
+  },
+
+  // Column schema for the Review and Match tables. Drives the per-column
+  // "clear" and "split" tool buttons in the <thead>. `text` columns are
+  // eligible for split (free-form values that OCR often merges); numeric and
+  // date columns can only be cleared.
+  _reviewCols() {
+    return [
+      { key: 'name',     sel: 'rv-name',   label: 'Item',     type: 'text', split: true },
+      { key: 'pack',     sel: 'rv-pack',   label: 'Pack',     type: 'text', split: true },
+      { key: 'batch_no', sel: 'rv-batch',  label: 'Batch',    type: 'text', split: true },
+      { key: 'mfg_date', sel: 'rv-mfg',    label: 'MFG Date', type: 'date' },
+      { key: 'expiry',   sel: 'rv-expiry', label: 'Expiry',   type: 'date' },
+      { key: 'qty',      sel: 'rv-qty',    label: 'Qty',      type: 'number' },
+      { key: 'uom',      sel: 'rv-uom',    label: 'UOM',      type: 'text', split: true },
+      { key: 'rate',     sel: 'rv-rate',   label: 'Rate',     type: 'number' },
+      { key: 'amount',   sel: 'rv-amount', label: 'Amount',   type: 'number' },
+    ];
+  },
+  _matchCols() {
+    return [
+      { key: 'name',     sel: 'mt-ex-name',   label: 'Item',     type: 'text', split: true },
+      { key: 'qty',      sel: 'mt-ex-qty',    label: 'Qty',      type: 'number' },
+      { key: 'uom',      sel: 'mt-ex-uom',    label: 'UOM',      type: 'text', split: true },
+      { key: 'rate',     sel: 'mt-ex-rate',   label: 'Rate',     type: 'number' },
+      { key: 'batch_no', sel: 'mt-ex-batch',  label: 'Batch',    type: 'text', split: true },
+      { key: 'expiry',   sel: 'mt-ex-expiry', label: 'Expiry',   type: 'date' },
+      { key: 'mfg_date', sel: 'mt-ex-mfg',    label: 'MFG Date', type: 'date' },
+    ];
+  },
+
+  // Tiny icon buttons that sit next to a column header label. Clear always
+  // shown; split only when `canSplit` (text columns).
+  _colToolsHTML(tab, key, label, canSplit) {
+    return `
+      <span class="ph-col-tools" data-tab="${tab}" data-key="${key}" data-label="${_escape(label)}" style="display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle">
+        ${canSplit ? `<button type="button" class="ph-col-split" title="Split ${_escape(label)} column into another column">${icon('scissors')}</button>` : ''}
+        <button type="button" class="ph-col-clear" title="Clear all ${_escape(label)} values in this column">${icon('eraser')}</button>
+      </span>`;
+  },
+
+  // Applies a picked catalog item to a Review row: stamps data attrs for
+  // pull(), fills name / UOM / rate when missing, and swaps in the green
+  // "linked" pill. Does not re-render the whole table to preserve other
+  // inline edits.
+  _linkReviewRow(tr, item) {
+    tr.dataset.itemCode = item.item_code;
+    tr.dataset.itemName = item.item_name || '';
+    const nameInp = tr.querySelector('.rv-name');
+    const uomInp  = tr.querySelector('.rv-uom');
+    const rateInp = tr.querySelector('.rv-rate');
+    if (nameInp && item.item_name) nameInp.value = item.item_name;
+    if (uomInp && !uomInp.value && item.uom) uomInp.value = item.uom;
+    if (rateInp && (!rateInp.value || parseFloat(rateInp.value) === 0) && item.rate) {
+      rateInp.value = (item.rate || 0).toFixed(2);
+    }
+    const nameCell = tr.children[1];
+    let pill = nameCell?.querySelector('.rv-link-pill');
+    const pillInner = `
+      ${icon('check-circle')} <span class="rv-link-name" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(item.item_name || '')}</span>
+      <span class="rv-link-code" style="font-family:var(--ph-font-mono);opacity:.75">${_escape(item.item_code)}</span>
+      <button type="button" class="rv-unlink" title="Unlink" style="border:none;background:transparent;cursor:pointer;color:#166534;padding:0;font-size:14px;line-height:1">×</button>`;
+    if (!pill) {
+      const wrap = document.createElement('div');
+      wrap.className = 'rv-link-pill';
+      wrap.style.cssText = 'margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:2px 8px;background:#DCFCE7;color:#166534;border:1px solid #86EFAC;border-radius:999px;font-size:11px;font-weight:500';
+      wrap.innerHTML = pillInner;
+      nameCell.appendChild(wrap);
+      pill = wrap;
+    } else {
+      pill.innerHTML = pillInner;
+    }
+    pill.querySelector('.rv-unlink')?.addEventListener('click', () => this._unlinkReviewRow(tr));
+    const batchBtn = tr.querySelector('.rv-batch-pick');
+    if (batchBtn) {
+      batchBtn.disabled = false;
+      batchBtn.title = 'Pick existing batch for this medicine';
+    }
+  },
+
+  _unlinkReviewRow(tr) {
+    delete tr.dataset.itemCode;
+    delete tr.dataset.itemName;
+    tr.querySelector('.rv-link-pill')?.remove();
+    const batchBtn = tr.querySelector('.rv-batch-pick');
+    if (batchBtn) {
+      batchBtn.disabled = true;
+      batchBtn.title = 'Link a medicine first to pick existing batches';
+    }
+  },
+
+  // Anchored catalog search popup — ERPNext-style Link field picker. Opens
+  // next to the anchor element; user types to search medicines; onSelect fires
+  // with { item_code, item_name, uom, rate } when a result is picked.
+  _openCatalogPopup(anchorEl, { onSelect, initialQuery = '' } = {}) {
+    document.querySelectorAll('.ph-cat-popup').forEach(n => n.remove());
+    const popup = document.createElement('div');
+    popup.className = 'ph-cat-popup';
+    popup.style.cssText = 'position:fixed;z-index:10000;background:var(--ph-surface);border:1px solid var(--ph-border);border-radius:8px;box-shadow:0 12px 32px rgba(15,23,42,.18);width:380px;overflow:hidden';
+    popup.innerHTML = `
+      <div style="padding:8px 10px;border-bottom:1px solid var(--ph-border);background:var(--ph-surface-2);display:flex;align-items:center;gap:6px">
+        ${icon('search')}
+        <input type="text" class="ph-input ph-input-sm cp-q" placeholder="Search name / code / barcode (2+ chars)"
+          value="${_escape(initialQuery)}" style="flex:1;box-sizing:border-box" />
+        <button type="button" class="ph-btn ph-btn-slate ph-btn-sm cp-close" title="Close">${icon('x')}</button>
+      </div>
+      <div class="cp-results" style="max-height:280px;overflow-y:auto;font-size:12px"></div>`;
+    document.body.appendChild(popup);
+
+    const r = anchorEl.getBoundingClientRect();
+    const popW = 380;
+    popup.style.top  = `${Math.min(window.innerHeight - 320, r.bottom + 4)}px`;
+    popup.style.left = `${Math.max(8, Math.min(window.innerWidth - popW - 8, r.left))}px`;
+
+    const q = popup.querySelector('.cp-q');
+    const results = popup.querySelector('.cp-results');
+    let timer;
+
+    const render = async (query) => {
+      const text = (query || '').trim();
+      if (text.length < 2) {
+        results.innerHTML = '<div style="padding:12px;color:var(--ph-text-muted);text-align:center">Type 2+ characters to search.</div>';
+        return;
+      }
+      results.innerHTML = '<div style="padding:12px;text-align:center"><div class="ph-spinner ph-spinner-sm"></div></div>';
+      try {
+        const res = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_items_for_po', { search: text, page_size: 20 });
+        if (q.value.trim() !== text) return; // stale response
+        const items = res.items || [];
+        if (!items.length) {
+          results.innerHTML = '<div style="padding:12px;color:var(--ph-text-muted);text-align:center">No matches.</div>';
+          return;
+        }
+        results.innerHTML = items.map(it => `
+          <div class="cp-row" data-code="${_escape(it.item_code)}" data-name="${_escape(it.item_name)}" data-uom="${_escape(it.uom || '')}" data-rate="${it.effective_rate || it.last_purchase_rate || 0}"
+            style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--ph-border);display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="min-width:0;flex:1">
+              <div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(it.item_name)}</div>
+              <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(it.item_code)}${it.barcode ? ' · ' + _escape(it.barcode) : ''}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;font-size:11px">
+              ${(it.effective_rate || it.last_purchase_rate) ? `<div style="font-weight:500">Rs ${((it.effective_rate || it.last_purchase_rate) || 0).toFixed(2)}</div>` : ''}
+              <div style="color:var(--ph-text-muted)">${_escape(it.uom || '')}${it.actual_qty ? ' · ' + Math.round(it.actual_qty) + ' in stock' : ''}</div>
+            </div>
+          </div>`).join('');
+        results.querySelectorAll('.cp-row').forEach((row) => {
+          row.addEventListener('mouseenter', () => { row.style.background = 'var(--ph-surface-2)'; });
+          row.addEventListener('mouseleave', () => { row.style.background = ''; });
+          row.addEventListener('mousedown', (ev) => {
+            ev.preventDefault();
+            onSelect?.({
+              item_code: row.dataset.code,
+              item_name: row.dataset.name,
+              uom:       row.dataset.uom || '',
+              rate:      parseFloat(row.dataset.rate) || 0,
+            });
+            close();
+          });
+        });
+      } catch (err) {
+        results.innerHTML = `<div style="padding:12px;color:var(--ph-danger)">${_escape(err.message || 'Search failed')}</div>`;
+      }
+    };
+
+    const close = () => {
+      popup.remove();
+      document.removeEventListener('mousedown', onDocClick, true);
+      document.removeEventListener('keydown', onKey);
+    };
+    const onDocClick = (e) => { if (!popup.contains(e.target) && e.target !== anchorEl) close(); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+
+    q.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => render(q.value), 240);
+    });
+    popup.querySelector('.cp-close').addEventListener('click', close);
+    setTimeout(() => document.addEventListener('mousedown', onDocClick, true), 0);
+    document.addEventListener('keydown', onKey);
+
+    q.focus();
+    if (initialQuery) render(initialQuery);
+  },
+
+  // Anchored batch-picker popup — lists existing batches for the given item.
+  // onSelect fires with { batch_no, expiry, mfg_date } when a batch is picked.
+  _openBatchPopup(anchorEl, itemCode, { onSelect } = {}) {
+    if (!itemCode) { Toast.warning('Link a medicine first before picking a batch.', 'No item'); return; }
+    document.querySelectorAll('.ph-batch-popup').forEach(n => n.remove());
+    const popup = document.createElement('div');
+    popup.className = 'ph-batch-popup';
+    popup.style.cssText = 'position:fixed;z-index:10000;background:var(--ph-surface);border:1px solid var(--ph-border);border-radius:8px;box-shadow:0 12px 32px rgba(15,23,42,.18);width:360px;overflow:hidden';
+    popup.innerHTML = `
+      <div style="padding:8px 10px;border-bottom:1px solid var(--ph-border);background:var(--ph-surface-2);display:flex;align-items:center;justify-content:space-between;gap:6px">
+        <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${icon('layers')} Batches for ${_escape(itemCode)}</div>
+        <button type="button" class="ph-btn ph-btn-slate ph-btn-sm bp-close" title="Close">${icon('x')}</button>
+      </div>
+      <div class="bp-results" style="max-height:280px;overflow-y:auto;font-size:12px"><div style="padding:14px;text-align:center"><div class="ph-spinner ph-spinner-sm"></div></div></div>`;
+    document.body.appendChild(popup);
+
+    const r = anchorEl.getBoundingClientRect();
+    const popW = 360;
+    popup.style.top  = `${Math.min(window.innerHeight - 320, r.bottom + 4)}px`;
+    popup.style.left = `${Math.max(8, Math.min(window.innerWidth - popW - 8, r.left))}px`;
+
+    const results = popup.querySelector('.bp-results');
+    const close = () => {
+      popup.remove();
+      document.removeEventListener('mousedown', onDocClick, true);
+      document.removeEventListener('keydown', onKey);
+    };
+    const onDocClick = (e) => { if (!popup.contains(e.target) && e.target !== anchorEl) close(); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    popup.querySelector('.bp-close').addEventListener('click', close);
+    setTimeout(() => document.addEventListener('mousedown', onDocClick, true), 0);
+    document.addEventListener('keydown', onKey);
+
+    API.call('pharmacy_pos.pharmacy_pos.api.stock.get_item_batches', { item_code: itemCode })
+      .then((res) => {
+        const list = Array.isArray(res) ? res : (res?.batches || res?.message || []);
+        if (!list.length) {
+          results.innerHTML = '<div style="padding:14px;color:var(--ph-text-muted);text-align:center">No existing batches for this item. Type a new batch number manually.</div>';
+          return;
+        }
+        results.innerHTML = list.map((b) => {
+          const id = b.batch_id || b.batch_no;
+          const exp = b.expiry_date || '';
+          const mfg = b.manufacturing_date || '';
+          const qty = parseFloat(b.qty || 0);
+          const expDisplay = exp ? this._isoToDmy(exp) : '—';
+          return `
+            <div class="bp-row"
+              data-batch-no="${_escape(id)}" data-expiry="${_escape(exp)}" data-mfg="${_escape(mfg)}"
+              style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--ph-border);display:flex;justify-content:space-between;gap:8px;align-items:center">
+              <div style="min-width:0;flex:1">
+                <div style="font-weight:500;font-family:var(--ph-font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(id)}</div>
+                <div style="font-size:11px;color:var(--ph-text-muted)">
+                  Exp: ${_escape(expDisplay)}${mfg ? ' · Mfg: ' + _escape(this._isoToDmy(mfg)) : ''}
+                </div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;font-size:11px">
+                <div style="font-weight:500">${qty.toFixed(0)}</div>
+                <div style="color:var(--ph-text-muted)">in stock</div>
+              </div>
+            </div>`;
+        }).join('');
+        results.querySelectorAll('.bp-row').forEach((row) => {
+          row.addEventListener('mouseenter', () => { row.style.background = 'var(--ph-surface-2)'; });
+          row.addEventListener('mouseleave', () => { row.style.background = ''; });
+          row.addEventListener('mousedown', (ev) => {
+            ev.preventDefault();
+            onSelect?.({
+              batch_no: row.dataset.batchNo || '',
+              expiry:   row.dataset.expiry || '',
+              mfg_date: row.dataset.mfg || '',
+            });
+            close();
+          });
+        });
+      })
+      .catch((err) => {
+        results.innerHTML = `<div style="padding:12px;color:var(--ph-danger)">${_escape(err.message || 'Load failed')}</div>`;
+      });
+  },
+
+  // Lightweight confirm dialog — replaces window.confirm() so destructive
+  // actions get a styled modal instead of the browser's native box.
+  _confirm({ title, message, confirmText, confirmClass, icon: iconName, onConfirm }) {
+    document.querySelectorAll('.ph-confirm-overlay').forEach(n => n.remove());
+    const overlay = document.createElement('div');
+    overlay.className = 'ph-confirm-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px';
+    overlay.innerHTML = `
+      <div class="ph-confirm-dialog" role="alertdialog" aria-modal="true"
+        style="background:var(--ph-surface);border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.25);width:100%;max-width:420px;overflow:hidden">
+        <div style="padding:18px 20px;display:flex;align-items:flex-start;gap:12px">
+          <div style="width:36px;height:36px;border-radius:50%;background:${confirmClass === 'ph-btn-danger' ? '#FEF2F2' : '#EEF2FF'};color:${confirmClass === 'ph-btn-danger' ? '#DC2626' : '#4338CA'};display:grid;place-items:center;flex-shrink:0">
+            ${icon(iconName || 'alert-triangle')}
+          </div>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:var(--ph-text-base);margin-bottom:4px">${_escape(title || 'Confirm')}</div>
+            <div style="font-size:var(--ph-text-sm);color:var(--ph-text-secondary);line-height:1.45">${message}</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--ph-border);background:var(--ph-surface-2)">
+          <button type="button" class="ph-btn ph-btn-slate ph-cf-cancel">${icon('x')} Cancel</button>
+          <button type="button" class="ph-btn ${confirmClass || 'ph-btn-primary'} ph-cf-ok">${icon(iconName || 'check')} ${_escape(confirmText || 'Confirm')}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.querySelector('.ph-cf-cancel').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    overlay.querySelector('.ph-cf-ok').addEventListener('click', () => {
+      close();
+      try { onConfirm?.(); } catch (_e) { /* swallow */ }
+    });
+    // Focus the confirm button so Enter triggers it, Esc closes via browser.
+    overlay.querySelector('.ph-cf-ok').focus();
+    const onEsc = (e) => { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onEsc); } };
+    document.addEventListener('keydown', onEsc);
+  },
+
+  // Clear a whole column across all rows. Operates on DOM for Review (state
+  // syncs on pull()) and on state for Match (re-renders).
+  _clearColumn(tab, key) {
+    if (tab === 'review') {
+      const cols = this._reviewCols();
+      const col = cols.find(c => c.key === key);
+      if (!col) return;
+      const body = document.getElementById('ocrRvBody');
+      const inputs = body ? body.querySelectorAll('.' + col.sel) : [];
+      if (!inputs.length) { Toast.info('No rows to clear.', 'Empty'); return; }
+      const n = inputs.length;
+      this._confirm({
+        title: `Clear ${col.label}?`,
+        message: `This will empty <strong>${n}</strong> value${n === 1 ? '' : 's'} in the <strong>${_escape(col.label)}</strong> column. You can still undo by re-typing or re-scanning.`,
+        confirmText: 'Clear column',
+        confirmClass: 'ph-btn-danger',
+        icon: 'trash-2',
+        onConfirm: () => {
+          inputs.forEach((inp) => {
+            inp.value = '';
+            const cell = inp.closest('.ph-date-cell');
+            if (cell) cell.classList.remove('is-accepted');
+          });
+          Toast.success(`Cleared ${n} ${col.label} value${n === 1 ? '' : 's'}.`, 'Column cleared');
+        },
+      });
+      return;
+    }
+    const cols = this._matchCols();
+    const col = cols.find(c => c.key === key);
+    if (!col) return;
+    const matches = this._state.matches || [];
+    if (!matches.length) { Toast.info('No rows to clear.', 'Empty'); return; }
+    const n = matches.length;
+    this._confirm({
+      title: `Clear ${col.label}?`,
+      message: `This will empty <strong>${n}</strong> value${n === 1 ? '' : 's'} in the <strong>${_escape(col.label)}</strong> column across the match table.`,
+      confirmText: 'Clear column',
+      confirmClass: 'ph-btn-danger',
+      icon: 'trash-2',
+      onConfirm: () => {
+        const isNum = col.type === 'number';
+        matches.forEach((m) => {
+          m.extracted = m.extracted || {};
+          m.extracted[col.key] = isNum ? 0 : '';
+        });
+        Toast.success(`Cleared ${n} ${col.label} value${n === 1 ? '' : 's'}.`, 'Column cleared');
+        this._render();
+      },
+    });
+  },
+
+  // Read current cell values for the active column across all rows of a tab,
+  // returning string values suitable for splitting.
+  _readColumnValues(tab, key) {
+    if (tab === 'review') {
+      const col = this._reviewCols().find(c => c.key === key);
+      if (!col) return [];
+      const body = document.getElementById('ocrRvBody');
+      const inputs = body ? body.querySelectorAll('.' + col.sel) : [];
+      return Array.from(inputs).map(inp => inp.value || '');
+    }
+    const col = this._matchCols().find(c => c.key === key);
+    if (!col) return [];
+    return (this._state.matches || []).map(m => String((m.extracted || {})[col.key] ?? ''));
+  },
+
+  // Compute the (left, right) split of a single value under the selected
+  // split mode. Returns null if the value can't be split / produces no change.
+  _computeSplit(value, mode, param) {
+    const v = String(value || '');
+    if (!v.trim()) return null;
+    if (mode === 'last-words' || mode === 'first-words') {
+      const n = Math.max(1, parseInt(param, 10) || 1);
+      const tokens = v.trim().split(/\s+/);
+      if (tokens.length <= n) return null;
+      if (mode === 'last-words') {
+        const right = tokens.slice(-n).join(' ');
+        const left  = tokens.slice(0, -n).join(' ');
+        return { left, right };
+      }
+      const left  = tokens.slice(0, n).join(' ');
+      const right = tokens.slice(n).join(' ');
+      return { left, right };
+    }
+    if (mode === 'after-first' || mode === 'before-first') {
+      if (!param) return null;
+      const idx = v.indexOf(param);
+      if (idx < 0) return null;
+      const before = v.slice(0, idx).trim();
+      const after  = v.slice(idx + param.length).trim();
+      if (mode === 'after-first') return { left: before, right: after };
+      return { left: after, right: before };
+    }
+    if (mode === 'regex') {
+      if (!param) return null;
+      let re;
+      try { re = new RegExp(param); } catch (_e) { return null; }
+      const m = v.match(re);
+      if (!m) return null;
+      const captured = (m[1] != null) ? m[1] : m[0];
+      const left  = (v.slice(0, m.index) + v.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim();
+      const right = captured;
+      return { left, right };
+    }
+    return null;
+  },
+
+  // Open the Split Column dialog. Supports bulk apply with live preview and
+  // per-row opt-out — the "both" flow (option c): bulk by default, with a
+  // per-row checkbox so you can still handle mixed OCR drift.
+  _openSplitDialog(tab, sourceKey) {
+    const cols = tab === 'review' ? this._reviewCols() : this._matchCols();
+    const source = cols.find(c => c.key === sourceKey);
+    if (!source) return;
+    // Any editable column can be a destination (including number/date — the
+    // user may want to populate Qty from a trailing token). Exclude source.
+    const destOptions = cols.filter(c => c.key !== source.key);
+    if (!destOptions.length) { Toast.warning('No other columns to split into.', 'Split'); return; }
+
+    // Remove any existing dialog (defensive — only one at a time).
+    document.querySelectorAll('.ph-split-overlay').forEach(n => n.remove());
+
+    const overlay = document.createElement('div');
+    overlay.className = 'ph-split-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px';
+
+    const dlg = document.createElement('div');
+    dlg.className = 'ph-split-dialog';
+    dlg.style.cssText = 'background:var(--ph-surface);border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.25);width:100%;max-width:720px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden';
+    dlg.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--ph-border);background:var(--ph-surface-2)">
+        <div style="font-weight:600;font-size:var(--ph-text-base);display:flex;align-items:center;gap:8px">
+          ${icon('scissors')} Split "${_escape(source.label)}" column
+        </div>
+        <button type="button" class="ph-btn ph-btn-slate ph-btn-sm sp-close" title="Close">${icon('x')}</button>
+      </div>
+      <div style="padding:14px 18px;overflow-y:auto;flex:1">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px">
+          <div>
+            <label class="ph-label" style="font-size:11px">Move</label>
+            <select class="ph-input ph-input-sm sp-mode">
+              <option value="last-words">Last word(s)</option>
+              <option value="first-words">First word(s)</option>
+              <option value="after-first">After first match of…</option>
+              <option value="before-first">Before first match of…</option>
+              <option value="regex">Regex capture…</option>
+            </select>
+            <div class="sp-param-wrap" style="margin-top:6px">
+              <input type="number" min="1" max="10" value="1" class="ph-input ph-input-sm sp-param-n" style="width:100%" />
+              <input type="text" class="ph-input ph-input-sm sp-param-s" style="width:100%;display:none" placeholder="Enter text (e.g. 'Rs' or ' - ')" />
+              <input type="text" class="ph-input ph-input-sm sp-param-re" style="width:100%;display:none;font-family:var(--ph-font-mono)" placeholder="Regex with optional capture group, e.g. (\\d+x\\d+)$" />
+            </div>
+          </div>
+          <div>
+            <label class="ph-label" style="font-size:11px">Into column</label>
+            <select class="ph-input ph-input-sm sp-dest">
+              ${destOptions.map(c => `<option value="${_escape(c.key)}">${_escape(c.label)}</option>`).join('')}
+            </select>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:12px">
+              <label style="display:flex;align-items:center;gap:6px">
+                <input type="checkbox" class="sp-overwrite" checked /> Overwrite destination if non-empty
+              </label>
+              <label style="display:flex;align-items:center;gap:6px">
+                <input type="checkbox" class="sp-trim" checked /> Trim whitespace
+              </label>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px">
+          <div style="font-size:11px;font-weight:600;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">Preview</div>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="ph-btn ph-btn-secondary ph-btn-sm sp-all">Select all</button>
+            <button type="button" class="ph-btn ph-btn-secondary ph-btn-sm sp-none">Select none</button>
+          </div>
+        </div>
+        <div class="sp-preview" style="border:1px solid var(--ph-border);border-radius:6px;max-height:280px;overflow:auto"></div>
+        <div class="sp-hint" style="margin-top:8px;font-size:11px;color:var(--ph-text-muted)"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:8px;padding:12px 18px;border-top:1px solid var(--ph-border);background:var(--ph-surface-2)">
+        <button type="button" class="ph-btn ph-btn-slate sp-cancel">${icon('x')} Cancel</button>
+        <button type="button" class="ph-btn ph-btn-primary sp-apply">${icon('check')} Apply</button>
+      </div>`;
+    overlay.appendChild(dlg);
+    document.body.appendChild(overlay);
+
+    const modeSel     = dlg.querySelector('.sp-mode');
+    const paramN      = dlg.querySelector('.sp-param-n');
+    const paramS      = dlg.querySelector('.sp-param-s');
+    const paramRe     = dlg.querySelector('.sp-param-re');
+    const destSel     = dlg.querySelector('.sp-dest');
+    const overwriteCb = dlg.querySelector('.sp-overwrite');
+    const trimCb      = dlg.querySelector('.sp-trim');
+    const previewEl   = dlg.querySelector('.sp-preview');
+    const hintEl      = dlg.querySelector('.sp-hint');
+    const applyBtn    = dlg.querySelector('.sp-apply');
+
+    const values    = this._readColumnValues(tab, source.key);
+
+    // Per-row state — `splittable`/`sourceNew`/`destNew` are recomputed any
+    // time Move mode / param / trim changes; user-edited overrides survive
+    // only until the next recompute (clearly signalled in the hint).
+    // `before` is editable too — user can fix a messy OCR row inline and the
+    // split re-applies to that row immediately.
+    const rowState = values.map((v) => ({ keep: true, splittable: false, sourceNew: '', destNew: '', before: v }));
+
+    const showParamFor = (mode) => {
+      paramN.style.display  = (mode === 'last-words' || mode === 'first-words') ? 'block' : 'none';
+      paramS.style.display  = (mode === 'after-first' || mode === 'before-first') ? 'block' : 'none';
+      paramRe.style.display = (mode === 'regex') ? 'block' : 'none';
+    };
+    showParamFor(modeSel.value);
+
+    const getParam = () => {
+      const mode = modeSel.value;
+      if (mode === 'last-words' || mode === 'first-words') return paramN.value;
+      if (mode === 'after-first' || mode === 'before-first') return paramS.value;
+      if (mode === 'regex') return paramRe.value;
+      return '';
+    };
+
+    // Recompute split for a single row from its current `before` value.
+    const recomputeRow = (i) => {
+      const rs = rowState[i];
+      const v = rs.before || '';
+      const split = this._computeSplit(v, modeSel.value, getParam());
+      if (!v.trim() || !split) {
+        rs.splittable = false;
+        rs.sourceNew  = '';
+        rs.destNew    = '';
+        rs.keep       = false;
+      } else {
+        rs.splittable = true;
+        rs.sourceNew  = trimCb.checked ? split.left.trim()  : split.left;
+        rs.destNew    = trimCb.checked ? split.right.trim() : split.right;
+        rs.keep       = true;
+      }
+    };
+    const recompute = () => { rowState.forEach((_, i) => recomputeRow(i)); };
+
+    const renderPreview = () => {
+      const destKey   = destSel.value;
+      const destLabel = destOptions.find(c => c.key === destKey)?.label || destKey;
+      const freshDest = this._readColumnValues(tab, destKey);
+      let splittable = 0;
+      const rowsHtml = values.map((v, i) => {
+        const rs = rowState[i];
+        if (rs.splittable) splittable += 1;
+        const disabled   = !rs.splittable;
+        const checked    = rs.splittable && rs.keep;
+        const destBefore = freshDest[i] || '';
+        const note       = !v.trim() ? '(empty — skipped)' : '(no change — adjust Move)';
+        return `
+          <tr data-i="${i}" style="border-bottom:1px solid var(--ph-border)${disabled ? ';opacity:.6' : ''}">
+            <td style="padding:6px 8px;text-align:center;width:32px;vertical-align:top">
+              <input type="checkbox" class="sp-row" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''} />
+            </td>
+            <td style="padding:6px 8px;font-size:12px;word-break:break-word;max-width:0;vertical-align:top">
+              <div style="color:var(--ph-text-muted);font-size:11px">${icon('pencil')} Before (edit to re-split)</div>
+              <input type="text" class="ph-input ph-input-sm sp-edit-before" data-i="${i}"
+                value="${_escape(rs.before)}" placeholder="(empty)" style="width:100%;box-sizing:border-box;margin-top:2px" />
+              ${rs.splittable ? `
+                <div style="color:var(--ph-text-muted);font-size:11px;margin-top:6px">${icon('pencil')} After (edit inline)</div>
+                <input type="text" class="ph-input ph-input-sm sp-edit-src" data-i="${i}"
+                  value="${_escape(rs.sourceNew)}" style="width:100%;box-sizing:border-box;margin-top:2px" />
+              ` : `<div style="margin-top:4px;color:var(--ph-text-muted);font-style:italic">${note}</div>`}
+            </td>
+            <td style="padding:6px 8px;text-align:center;color:var(--ph-text-muted);width:24px;vertical-align:top;padding-top:16px">${icon('arrow-right')}</td>
+            <td style="padding:6px 8px;font-size:12px;word-break:break-word;max-width:0;vertical-align:top">
+              <div style="color:var(--ph-text-muted);font-size:11px">${_escape(destLabel)} (current)</div>
+              <div style="white-space:pre-wrap">${_escape(destBefore) || '<em style="color:var(--ph-text-muted)">(empty)</em>'}</div>
+              ${rs.splittable ? `
+                <div style="color:var(--ph-text-muted);font-size:11px;margin-top:6px">${icon('pencil')} ${_escape(destLabel)} (new — edit inline)</div>
+                <input type="text" class="ph-input ph-input-sm sp-edit-dst" data-i="${i}"
+                  value="${_escape(rs.destNew)}" style="width:100%;box-sizing:border-box;margin-top:2px" />
+              ` : ''}
+            </td>
+          </tr>`;
+      }).join('');
+
+      previewEl.innerHTML = `
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead style="background:var(--ph-surface-2);position:sticky;top:0;z-index:1">
+            <tr>
+              <th style="padding:6px 8px;text-align:center;font-weight:600">Apply</th>
+              <th style="padding:6px 8px;text-align:left;font-weight:600">${_escape(source.label)}</th>
+              <th></th>
+              <th style="padding:6px 8px;text-align:left;font-weight:600">→ ${_escape(destLabel)}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml || `<tr><td colspan="4" style="padding:16px;text-align:center;color:var(--ph-text-muted)">No rows.</td></tr>`}</tbody>
+        </table>`;
+
+      // Wire up per-row controls — checkbox + inline edit inputs.
+      previewEl.querySelectorAll('tr[data-i]').forEach((tr) => {
+        const i  = +tr.dataset.i;
+        tr.querySelector('.sp-row')?.addEventListener('change', (e) => {
+          rowState[i].keep = e.target.checked;
+          updateApplyLabel();
+        });
+        tr.querySelector('.sp-edit-src')?.addEventListener('input', (e) => {
+          rowState[i].sourceNew = e.target.value;
+        });
+        tr.querySelector('.sp-edit-dst')?.addEventListener('input', (e) => {
+          rowState[i].destNew = e.target.value;
+        });
+        // Editing Before re-runs the split for this row and updates the
+        // After inputs in place — no full re-render, so focus stays on the
+        // Before input while the user is typing. If splittability changes
+        // (e.g. value becomes empty or no longer matches), we repaint only
+        // this row's cell to show/hide the After inputs.
+        tr.querySelector('.sp-edit-before')?.addEventListener('input', (e) => {
+          rowState[i].before = e.target.value;
+          const wasSplittable = rowState[i].splittable;
+          recomputeRow(i);
+          const stillSplittable = rowState[i].splittable;
+          if (wasSplittable && stillSplittable) {
+            tr.querySelector('.sp-edit-src').value = rowState[i].sourceNew;
+            tr.querySelector('.sp-edit-dst').value = rowState[i].destNew;
+          } else if (wasSplittable !== stillSplittable) {
+            // Splittability flipped — need the row's cells to show/hide the
+            // After inputs. Save caret, re-render full preview, restore
+            // caret to the Before input.
+            const caret = e.target.selectionStart;
+            renderPreview();
+            const newInp = previewEl.querySelector(`.sp-edit-before[data-i="${i}"]`);
+            if (newInp) {
+              newInp.focus();
+              try { newInp.setSelectionRange(caret, caret); } catch (_e) { /* ignore */ }
+            }
+          }
+          updateApplyLabel();
+        });
+      });
+
+      hintEl.innerHTML = splittable
+        ? `${splittable} row${splittable === 1 ? '' : 's'} will be modified. Edit <strong>Before</strong> to fix a messy OCR row (the split re-runs instantly), or edit the <strong>After / new</strong> values directly. Uncheck a row to skip it. <em>Changing Move mode / parameters resets the After edits on untouched rows.</em>`
+        : 'No rows match this split. Edit a <strong>Before</strong> value inline or adjust the mode / parameters.';
+      updateApplyLabel();
+    };
+
+    const countToApply = () => rowState.filter(r => r.splittable && r.keep).length;
+
+    const updateApplyLabel = () => {
+      const n = countToApply();
+      applyBtn.innerHTML = `${icon('check')} Apply to ${n} row${n === 1 ? '' : 's'}`;
+      applyBtn.disabled = n === 0;
+    };
+
+    const recomputeAndRender = () => { recompute(); renderPreview(); };
+
+    modeSel.addEventListener('change',     () => { showParamFor(modeSel.value); recomputeAndRender(); });
+    paramN.addEventListener('input',       recomputeAndRender);
+    paramS.addEventListener('input',       recomputeAndRender);
+    paramRe.addEventListener('input',      recomputeAndRender);
+    destSel.addEventListener('change',     renderPreview);
+    overwriteCb.addEventListener('change', renderPreview);
+    trimCb.addEventListener('change',      recomputeAndRender);
+    dlg.querySelector('.sp-all').addEventListener('click', () => {
+      rowState.forEach((r) => { if (r.splittable) r.keep = true; });
+      renderPreview();
+    });
+    dlg.querySelector('.sp-none').addEventListener('click', () => {
+      rowState.forEach((r) => { r.keep = false; });
+      renderPreview();
+    });
+
+    const close = () => overlay.remove();
+    dlg.querySelector('.sp-close').addEventListener('click', close);
+    dlg.querySelector('.sp-cancel').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+
+    applyBtn.addEventListener('click', () => {
+      const destKey = destSel.value;
+      const destCol = destOptions.find(c => c.key === destKey);
+      const overwrite = overwriteCb.checked;
+
+      // Pull edited values straight from rowState.
+      const changes = [];
+      rowState.forEach((rs, i) => {
+        if (!rs.splittable || !rs.keep) return;
+        changes.push({ i, sourceNew: rs.sourceNew, destNew: rs.destNew });
+      });
+      if (!changes.length) { Toast.warning('Nothing to apply.', 'No change'); return; }
+
+      // Apply.
+      if (tab === 'review') {
+        const body = document.getElementById('ocrRvBody');
+        const srcInputs  = body ? body.querySelectorAll('.' + source.sel) : [];
+        const destInputs = body ? body.querySelectorAll('.' + destCol.sel) : [];
+        let applied = 0;
+        changes.forEach(({ i, sourceNew, destNew }) => {
+          const srcInp  = srcInputs[i];
+          const destInp = destInputs[i];
+          if (!srcInp || !destInp) return;
+          if (!overwrite && (destInp.value || '').trim() !== '') return;
+          srcInp.value  = sourceNew;
+          // Convert DMY→ISO is not needed — destination inputs that are
+          // date-dmy text accept the raw split string; if the user picks a
+          // date dest the value may not parse, that's OK (left blank / user
+          // sees it on screen and can fix).
+          destInp.value = destNew;
+          // Reset accepted state on both date cells.
+          const sCell = srcInp.closest('.ph-date-cell');
+          const dCell = destInp.closest('.ph-date-cell');
+          if (sCell) sCell.classList.remove('is-accepted');
+          if (dCell) dCell.classList.remove('is-accepted');
+          applied += 1;
+        });
+        Toast.success(`Split applied to ${applied} row${applied === 1 ? '' : 's'}.`, 'Done');
+      } else {
+        const matches = this._state.matches || [];
+        const destIsNum = destCol.type === 'number';
+        const destIsDate = destCol.type === 'date';
+        let applied = 0;
+        changes.forEach(({ i, sourceNew, destNew }) => {
+          const m = matches[i];
+          if (!m) return;
+          m.extracted = m.extracted || {};
+          const curDest = m.extracted[destCol.key];
+          const curDestStr = destIsNum ? (curDest ? String(curDest) : '') : String(curDest || '');
+          if (!overwrite && curDestStr.trim() !== '' && curDestStr !== '0') return;
+          m.extracted[source.key] = source.type === 'number' ? (parseFloat(sourceNew) || 0) : sourceNew;
+          if (destIsNum) {
+            const n = parseFloat(destNew);
+            m.extracted[destCol.key] = isNaN(n) ? 0 : n;
+          } else if (destIsDate) {
+            m.extracted[destCol.key] = this._dmyToIso(destNew) || destNew;
+          } else {
+            m.extracted[destCol.key] = destNew;
+          }
+          applied += 1;
+        });
+        Toast.success(`Split applied to ${applied} row${applied === 1 ? '' : 's'}.`, 'Done');
+        this._render();
+      }
+      close();
+    });
+
+    recompute();
+    renderPreview();
   },
 
   _bindReview() {
     const root = document.getElementById('ocrWizardRoot');
     const body = root.querySelector('#ocrRvBody');
 
-    // "Teach mapping" drawer toggle
-    const teachPanel = root.querySelector('#ocrTeachPanel');
-    root.querySelector('#ocrTeachBtn')?.addEventListener('click', () => {
-      if (teachPanel) teachPanel.style.display = teachPanel.style.display === 'none' ? 'block' : 'none';
+    // Column-header tool buttons: clear + split.
+    root.querySelectorAll('.ph-col-tools').forEach((host) => {
+      if (host.dataset.tab !== 'review') return;
+      host.querySelector('.ph-col-clear')?.addEventListener('click', () => this._clearColumn('review', host.dataset.key));
+      host.querySelector('.ph-col-split')?.addEventListener('click', () => this._openSplitDialog('review', host.dataset.key));
     });
 
-    // Drag-drop: chip → canonical field drop zone
-    root.querySelectorAll('.ocr-chip').forEach(chip => {
-      chip.addEventListener('dragstart', e => {
-        e.dataTransfer.effectAllowed = 'copy';
-        e.dataTransfer.setData('text/plain', chip.dataset.syn || '');
-        chip.style.opacity = '0.4';
+    // Per-row catalog link + batch picker — the ERPNext-style Link field
+    // affordance. Clicking 🔍 opens an anchored search popup; picking a
+    // medicine stores the item_code/item_name on the <tr> and reveals the
+    // green "linked" pill. 📚 opens an existing-batches popup (enabled only
+    // once the row is linked).
+    const bindRowItemTools = (tr) => {
+      tr.querySelector('.rv-link')?.addEventListener('click', (ev) => {
+        const nameInp = tr.querySelector('.rv-name');
+        this._openCatalogPopup(ev.currentTarget, {
+          initialQuery: (nameInp?.value || '').trim(),
+          onSelect: (item) => this._linkReviewRow(tr, item),
+        });
       });
-      chip.addEventListener('dragend', () => { chip.style.opacity = ''; });
-    });
-    root.querySelectorAll('.ocr-drop').forEach(zone => {
-      zone.addEventListener('dragover', e => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'copy';
-        zone.style.background = 'rgba(13,148,136,.12)';
-        zone.style.borderColor = 'var(--ph-primary,#0D9488)';
+      tr.querySelector('.rv-unlink')?.addEventListener('click', () => this._unlinkReviewRow(tr));
+      tr.querySelector('.rv-batch-pick')?.addEventListener('click', (ev) => {
+        this._openBatchPopup(ev.currentTarget, tr.dataset.itemCode || '', {
+          onSelect: ({ batch_no, expiry, mfg_date }) => {
+            const batchInp  = tr.querySelector('.rv-batch');
+            const expiryInp = tr.querySelector('.rv-expiry');
+            const mfgInp    = tr.querySelector('.rv-mfg');
+            if (batchInp && batch_no) batchInp.value = batch_no;
+            if (expiryInp && expiry)  expiryInp.value = this._isoToDmy(expiry);
+            if (mfgInp && mfg_date)   mfgInp.value    = this._isoToDmy(mfg_date);
+            [batchInp, expiryInp, mfgInp].forEach((inp) => {
+              const cell = inp?.closest('.ph-date-cell');
+              if (cell) cell.classList.remove('is-accepted');
+            });
+          },
+        });
       });
-      zone.addEventListener('dragleave', () => {
-        zone.style.background = '#fff';
-        zone.style.borderColor = 'var(--ph-border)';
-      });
-      zone.addEventListener('drop', async e => {
-        e.preventDefault();
-        zone.style.background = '#fff';
-        zone.style.borderColor = 'var(--ph-border)';
-        const syn   = (e.dataTransfer.getData('text/plain') || '').trim();
-        const field = zone.dataset.field;
-        if (!syn || !field) return;
-        const fileUrl = this._state.fileUrl;
-        if (!fileUrl) { Toast.error('Lost reference to the uploaded file — re-scan.', 'Error'); return; }
-        try {
-          Toast.info(`Mapping "${syn}" → ${field}, re-parsing…`, 'Teaching');
-          const supplier = this._state.extracted?.resolved_supplier || '';
-          const res = await API.call('pharmacy_pos.pharmacy_pos.api.ocr_purchase.add_mapping_and_reparse', {
-            synonym: syn, field, file_url: fileUrl, supplier,
-          });
-          this._state.extracted = res;
-          const scope = supplier ? ` (remembered for ${_escape(supplier)})` : '';
-          Toast.success(`Mapped "${syn}" → ${field}${scope}. ${(res.items || []).length} items now.`, 'Mapping saved');
-          this._render();
-        } catch (err) {
-          Toast.error(err.message || 'Re-parse failed', 'Teach failed');
-        }
-      });
-    });
+    };
+    body?.querySelectorAll('tr[data-i]').forEach((tr) => bindRowItemTools(tr));
+    // Store on `this` so addEmptyRow can reuse for newly-added rows.
+    this._bindReviewRowItemTools = bindRowItemTools;
 
-    // "Retry with AI" button
-    root.querySelector('#ocrRetryAiBtn')?.addEventListener('click', async (ev) => {
+    // Always-visible column-mapping panel (drag-drop + tap-select + manual input).
+    // Staged mappings are applied as a single batch — no bouncing back to step 1.
+    this._bindTeachPanel();
+    this._loadMappingsIfNeeded();
+
+    // "Refresh memory" — bypass the OCR cache and re-extract with the latest
+    // saved column-name mappings from Pharmacy Settings + Supplier. Replaces
+    // both HEADER (supplier, invoice no, date, grand total) and item rows
+    // with the fresh extracted payload so any manual edits are overridden
+    // by what the parser now sees with the current memory.
+    root.querySelector('#ocrRefreshMemBtn')?.addEventListener('click', async (ev) => {
       const btn = ev.currentTarget;
+      if (btn.disabled) return;
+      const fileUrl = this._state.fileUrl;
+      if (!fileUrl) { Toast.error('Lost reference to uploaded file — re-scan.', 'Error'); return; }
       const orig = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> AI thinking…`;
+      btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Refreshing…`;
       try {
-        const currentItems = pull();
-        const res = await API.call('pharmacy_pos.pharmacy_pos.api.ai_rectifier.rectify_now', {
-          raw_text:   this._state.extracted?.raw_text || '',
-          rule_items: JSON.stringify(currentItems),
-        });
-        if (res.ai_used) {
-          this._state.extracted = { ...this._state.extracted, items: res.items, ai_used: true, ai_info: res.info };
-          Toast.success(`AI rewrote ${res.items.length} row${res.items.length === 1 ? '' : 's'}.`, 'Rectified');
-        } else {
-          this._state.extracted = { ...this._state.extracted, ai_info: res.info };
-          Toast.warning(res.info || 'AI did not change the results.', 'No change');
-        }
+        // "Before" reflects what the user currently SEES — read live DOM values
+        // so manual edits (not yet pushed to state) show up in the diff toast.
+        const prev = this._state.extracted || {};
+        const before = {
+          supplier: (root.querySelector('#ocrRvSupplier')?.value  || '').trim(),
+          invoice:  (root.querySelector('#ocrRvInvoiceNo')?.value || '').trim(),
+          date:     (root.querySelector('#ocrRvDate')?.value      || '').trim(),
+          total:    parseFloat(root.querySelector('#ocrRvGrand')?.value) || 0,
+          count:    (prev.items || []).length,
+        };
+        const res = await API.call(
+          'pharmacy_pos.pharmacy_pos.api.ocr_purchase.extract_from_file',
+          { file_url: fileUrl, force_refresh: 1 },
+        );
+        // Refresh HEADER fields alongside items. Explicitly spread the header
+        // keys so they overwrite whatever was in state (even if res has them
+        // as empty strings — "cleared by re-extract" is still a valid update).
+        this._state.extracted = {
+          ...res,
+          supplier_name: res.supplier_name || '',
+          invoice_no:    res.invoice_no    || '',
+          invoice_date:  res.invoice_date  || '',
+          grand_total:   +(res.grand_total || 0),
+        };
+        this._state.mappingsLoaded = false;
+        await this._loadMappingsIfNeeded();
+
+        const after = {
+          supplier: (res.supplier_name || '').trim(),
+          invoice:  (res.invoice_no   || '').trim(),
+          date:     (res.invoice_date || '').trim(),
+          total:    +(res.grand_total || 0),
+          count:    (res.items || []).length,
+        };
+        const headerDiffs = [];
+        if (after.supplier !== before.supplier) headerDiffs.push(`Supplier: ${before.supplier || '—'} → ${after.supplier || '—'}`);
+        if (after.invoice  !== before.invoice ) headerDiffs.push(`Invoice: ${before.invoice  || '—'} → ${after.invoice  || '—'}`);
+        if (after.date     !== before.date    ) headerDiffs.push(`Date: ${before.date     || '—'} → ${after.date     || '—'}`);
+        if (after.total    !== before.total   ) headerDiffs.push(`Total: ${before.total.toFixed(2)} → ${after.total.toFixed(2)}`);
+        const rowDelta = after.count - before.count;
+        const rowDiff  = rowDelta === 0 ? 'no row change' : (rowDelta > 0 ? `+${rowDelta} rows` : `${rowDelta} rows`);
+        const msg = [`${after.count} row${after.count === 1 ? '' : 's'} (${rowDiff})`, ...headerDiffs].join(' · ');
+        Toast.success(msg, headerDiffs.length ? 'Header & rows refreshed' : 'Memory refreshed');
+        // _render() rebuilds the Review step from state, so the header inputs
+        // (#ocrRvSupplier, #ocrRvInvoiceNo, #ocrRvDate, #ocrRvGrand) and rows
+        // all pick up the freshly-extracted values.
         this._render();
       } catch (err) {
-        Toast.error(err.message || 'AI call failed', 'Retry failed');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = orig;
+        Toast.error(err.message || 'Could not refresh', 'Refresh failed');
+        btn.disabled = false; btn.innerHTML = orig;
       }
     });
+
+    // "Fix text with AI" — text-only rectify. Sends raw OCR text + current
+    // items to the AI, which fixes merged cells / column drift. Fast (3-15s
+    // hosted, 10-45s on small local models). No image round-trip.
+    //
+    // "Re-scan with AI vision" — passes file_url. The worker either runs the
+    // configured vision model directly on the image (bypassing OCR entirely)
+    // or re-OCRs + rectifies. Much more accurate on messy scans but slow
+    // (30-120s). Only enabled when the configured model is vision-capable.
+    const launchRetry = async (btn, mode) => {
+      if (btn.disabled) return;
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Queuing…`;
+      // Dim the sibling retry button while a job is in flight to avoid
+      // double-triggering two AI calls on the same payload.
+      const other = mode === 'text' ? root.querySelector('#ocrVisionBtn') : root.querySelector('#ocrRetryAiBtn');
+      let otherOrig = '';
+      if (other && !other.disabled) {
+        otherOrig = other.innerHTML;
+        other.disabled = true;
+      }
+      let jobId = '';
+      try {
+        const currentItems = pull();
+        const args = {
+          raw_text:   this._state.extracted?.raw_text || '',
+          rule_items: JSON.stringify(currentItems),
+        };
+        if (mode === 'vision') {
+          const fileUrl = this._state.fileUrl;
+          if (!fileUrl) { Toast.error('Lost reference to uploaded file — re-upload.', 'Error'); btn.disabled = false; btn.innerHTML = orig; return; }
+          args.file_url = fileUrl;
+        }
+        const startRes = await API.call('pharmacy_pos.pharmacy_pos.api.ai_rectifier.start_rectify', args);
+        if (!startRes.ok) {
+          Toast.warning(startRes.info || 'AI backend not configured.', 'AI unavailable');
+          btn.disabled = false; btn.innerHTML = orig;
+          if (other && otherOrig) { other.disabled = false; other.innerHTML = otherOrig; }
+          return;
+        }
+        jobId = startRes.job_id;
+      } catch (err) {
+        Toast.error(err.message || 'Failed to start AI', 'Retry failed');
+        btn.disabled = false; btn.innerHTML = orig;
+        if (other && otherOrig) { other.disabled = false; other.innerHTML = otherOrig; }
+        return;
+      }
+      this._startRectifyPoll(jobId, orig, mode, { other, otherOrig });
+    };
+
+    root.querySelector('#ocrRetryAiBtn')?.addEventListener('click', (ev) => launchRetry(ev.currentTarget, 'text'));
+    root.querySelector('#ocrVisionBtn')?.addEventListener('click',  (ev) => launchRetry(ev.currentTarget, 'vision'));
 
     const pull = () => {
       const items = [];
@@ -2631,12 +3865,16 @@ const OCRWizard = {
           name:     tr.querySelector('.rv-name')?.value.trim() || '',
           pack:     tr.querySelector('.rv-pack')?.value.trim() || '',
           batch_no: tr.querySelector('.rv-batch')?.value.trim() || '',
-          expiry:   tr.querySelector('.rv-expiry')?.value || '',
+          expiry:   this._dmyToIso(tr.querySelector('.rv-expiry')?.value || ''),
           qty,
           uom:      tr.querySelector('.rv-uom')?.value.trim() || '',
           rate,
           amount:   parseFloat(tr.querySelector('.rv-amount')?.value) || (qty * rate),
-          mfg_date: '',
+          mfg_date: this._dmyToIso(tr.querySelector('.rv-mfg')?.value || ''),
+          // Carry the user-linked catalog item forward so match_catalog_items
+          // treats this row as pre-resolved (ERPNext Link-field convention).
+          item_code: tr.dataset.itemCode || '',
+          item_name: tr.dataset.itemName || '',
           discount_pct: 0,
         });
       });
@@ -2647,17 +3885,25 @@ const OCRWizard = {
       e.target.closest('tr')?.remove();
     }));
 
+    // Inline tick-to-accept for every date cell (header + rows). Each cell
+    // renders as pending (orange); clicking the tick marks it accepted (green).
+    // Editing the date value resets to pending — a changed date is unverified
+    // by definition. UI-only state: it doesn't gate submission.
+    root.querySelectorAll('.ph-date-cell').forEach((cell) => this._bindDateCell(cell));
+
     const addEmptyRow = (prefill) => {
       const i = body.querySelectorAll('tr[data-i]').length;
       if (!body.querySelector('tr[data-i]')) body.innerHTML = '';
       const tmp = document.createElement('tbody');
       tmp.innerHTML = this._rowReviewHTML({
-        name: '', qty: 1, rate: 0, uom: '', amount: 0, batch_no: '', expiry: '', pack: '',
+        name: '', qty: 1, rate: 0, uom: '', amount: 0, batch_no: '', expiry: '', mfg_date: '', pack: '',
         ...(prefill || {}),
       }, i);
       const row = tmp.firstElementChild;
       body.appendChild(row);
       row.querySelector('.rv-remove').addEventListener('click', () => row.remove());
+      row.querySelectorAll('.ph-date-cell').forEach((cell) => this._bindDateCell(cell));
+      this._bindReviewRowItemTools?.(row);
       return row;
     };
 
@@ -2755,13 +4001,17 @@ const OCRWizard = {
           const prior = this._state.matches[idx] || {};
           const top   = m.candidates?.[0];
           const autoPick = top && top.confidence >= 0.7;
+          // Pre-created item from the Review step's "Create Item" panel
+          // outranks fuzzy match candidates — the user explicitly chose it.
+          const preCreated = (m.extracted?.item_code || '').trim();
+          const preName    = (m.extracted?.item_name || '').trim();
           return {
             extracted:  m.extracted,
             candidates: m.candidates || [],
-            item_code:  prior.item_code || (autoPick ? top.item_code : ''),
-            item_name:  prior.item_name || (autoPick ? top.item_name : ''),
-            uom:        prior.uom       || (autoPick ? top.uom       : (m.extracted?.uom || '')),
-            confidence: top?.confidence || 0,
+            item_code:  preCreated || prior.item_code || (autoPick ? top.item_code : ''),
+            item_name:  preCreated ? (preName || m.extracted.name) : (prior.item_name || (autoPick ? top.item_name : '')),
+            uom:        preCreated ? (m.extracted.uom || prior.uom || '') : (prior.uom || (autoPick ? top.uom : (m.extracted?.uom || ''))),
+            confidence: preCreated ? 1 : (top?.confidence || 0),
           };
         });
         this._state.step = 3;
@@ -2772,28 +4022,533 @@ const OCRWizard = {
         if (btn) { btn.disabled = false; btn.innerHTML = `Next: Match Items ${icon('chevron-right')}`; }
       }
     });
+
+    // Live grand-total computation from row amounts (or qty × rate if blank).
+    // Updates the bar below the items table as user edits qty / rate / amount.
+    const sym = App?.bootstrap?.settings?.currency_symbol || '₨';
+    const recomputeTotal = () => {
+      let total = 0;
+      body?.querySelectorAll('tr[data-i]').forEach(tr => {
+        const amt = parseFloat(tr.querySelector('.rv-amount')?.value);
+        if (Number.isFinite(amt) && amt > 0) { total += amt; return; }
+        const q = parseFloat(tr.querySelector('.rv-qty')?.value)  || 0;
+        const r = parseFloat(tr.querySelector('.rv-rate')?.value) || 0;
+        total += q * r;
+      });
+      const totalEl = root.querySelector('#ocrRvComputedTotal');
+      const metaEl  = root.querySelector('#ocrRvComputedMeta');
+      if (totalEl) totalEl.textContent = _formatCurrency(total, sym);
+      if (metaEl) {
+        const scanned = parseFloat(root.querySelector('#ocrRvGrand')?.value) || 0;
+        const diff = total - scanned;
+        if (!scanned) metaEl.textContent = `Computed from ${body.querySelectorAll('tr[data-i]').length} rows`;
+        else if (Math.abs(diff) < 0.01) metaEl.textContent = `Matches scanned total ✓`;
+        else metaEl.textContent = `Computed vs scanned: ${diff > 0 ? '+' : ''}${_formatCurrency(diff, sym)}`;
+      }
+    };
+    body?.addEventListener('input', ev => {
+      if (ev.target.matches('.rv-qty, .rv-rate, .rv-amount')) recomputeTotal();
+    });
+    root.querySelector('#ocrRvGrand')?.addEventListener('input', recomputeTotal);
+    recomputeTotal();
+  },
+
+  /* ── Teach-mapping panel helpers (used by Step 2) ───────────── */
+
+  // Hard-coded fallback — only used until the schema-driven list arrives
+  // from the backend. Mirrors the server's "core" field set so the panel
+  // works even if list_mappings hasn't resolved yet.
+  _coreMappingFields() {
+    return [
+      {fieldname:'name',         label:'Item Name'},
+      {fieldname:'pack',         label:'Pack / Size'},
+      {fieldname:'batch_no',     label:'Batch No.'},
+      {fieldname:'expiry',       label:'Expiry'},
+      {fieldname:'mfg_date',     label:'Mfg. Date'},
+      {fieldname:'qty',          label:'Qty'},
+      {fieldname:'uom',          label:'UOM'},
+      {fieldname:'rate',         label:'Rate'},
+      {fieldname:'discount_pct', label:'Discount %'},
+      {fieldname:'amount',       label:'Amount'},
+    ];
+  },
+
+  // Schema-driven list returned by the backend (list_mappings → target_fields).
+  // Keeps whatever is currently on Purchase <Doctype> Item, so adding a
+  // custom field makes it instantly appear as a drop zone.
+  _mappingFields() {
+    const dyn = this._state?.targetFields;
+    if (Array.isArray(dyn) && dyn.length) return dyn;
+    return this._coreMappingFields();
+  },
+
+  _fieldLabel(k) {
+    const f = this._mappingFields().find(x => (x.fieldname || x.k) === k);
+    return f ? (f.label || k) : k;
+  },
+
+  async _loadMappingsIfNeeded() {
+    if (this._state?.mappingsLoaded) return;
+    try {
+      const supplier = this._state.extracted?.resolved_supplier || '';
+      const parent_doctype = this._state.doctype || '';
+      const res = await API.call(
+        'pharmacy_pos.pharmacy_pos.api.ocr_purchase.list_mappings',
+        { supplier, parent_doctype },
+      );
+      if (!this._state || this._state.step !== 2) return;
+      this._state.mappingsGlobal   = res.global   || [];
+      this._state.mappingsSupplier = res.supplier || [];
+      this._state.targetFields     = res.target_fields || [];
+      this._state.mappingsLoaded   = true;
+      this._refreshTeachPanel();
+    } catch (_err) {
+      // Non-fatal — panel still works with hardcoded core fields
+      this._state.mappingsLoaded = true;
+    }
+  },
+
+  _refreshTeachPanel() {
+    const panel = document.getElementById('ocrTeachPanel');
+    if (!panel) return;
+    // Preserve any in-flight manual input values before re-render
+    const draftWord = panel.querySelector('#ocrManualWord')?.value;
+    if (typeof draftWord === 'string') this._state.manualDraftWord = draftWord;
+    panel.innerHTML = this._teachPanelHTML();
+    this._bindTeachPanel();
+  },
+
+  // Returns the saved mappings that target a given field, as [{synonym, scope}].
+  _savedForField(field) {
+    const out = [];
+    for (const m of (this._state.mappingsSupplier || [])) {
+      if (m.field === field) out.push({ synonym: m.synonym, scope: 'supplier' });
+    }
+    for (const m of (this._state.mappingsGlobal || [])) {
+      if (m.field === field) out.push({ synonym: m.synonym, scope: 'global' });
+    }
+    return out;
+  },
+
+  _teachPanelHTML() {
+    const d = this._state.extracted || {};
+    const resolved = d.resolved_supplier || '';
+    const scopeHint = resolved
+      ? `<span class="ph-pill" style="background:rgba(99,102,241,.12);color:#6366f1;font-size:10px">Saves to: ${_escape(resolved)}</span>`
+      : `<span class="ph-pill" style="background:rgba(100,116,139,.12);color:#64748b;font-size:10px">Saves to: Global</span>`;
+
+    const chips = (d.header_words || []).map(w => {
+      const t = w.text || '';
+      const active  = this._state.selectedChip === t;
+      const matched = !!w.matched_field;
+      // Visual states:
+      //   active  → teal outline + ring (user tapped it)
+      //   matched → green pill (already being used by the parser)
+      //   neither → white chip (word OCR saw but parser ignored)
+      const bg = active ? 'rgba(13,148,136,.12)'
+               : matched ? 'rgba(34,197,94,.1)'
+               : '#fff';
+      const border = active ? 'var(--ph-primary,#0D9488)'
+                   : matched ? '#22c55e'
+                   : 'var(--ph-border)';
+      const isCandidate = w.matched_source === 'candidate';
+      const title = matched
+        ? `Already mapped to "${w.matched_field}" (${w.matched_source || 'built-in'})`
+        : isCandidate
+          ? 'Possible column header surfaced from the invoice body — drag onto a field to teach and remember'
+          : 'OCR saw this word but no field maps to it — drag onto a field to teach';
+      return `
+        <span class="ocr-chip" draggable="true" data-syn="${_escape(t)}"
+          title="${_escape(title)}"
+          style="padding:4px 10px;border:1px solid ${border};
+                 border-radius:14px;background:${bg};
+                 cursor:grab;font-family:var(--ph-font-mono);font-size:12px;user-select:none;
+                 box-shadow:${active ? '0 0 0 2px rgba(13,148,136,.25)' : 'none'}">
+          ${_escape(t)}${matched ? ` <span style="font-size:9px;opacity:.7">→${_escape(w.matched_field)}</span>` : ''}
+        </span>`;
+    }).join('');
+
+    const manualField = this._state.manualDraftField || 'name';
+    const fieldOptions = this._mappingFields()
+      .map(f => {
+        const fn = f.fieldname || f.k;
+        return `<option value="${fn}" ${fn === manualField ? 'selected' : ''}>${_escape(f.label || fn)} (${fn})</option>`;
+      }).join('');
+
+    const dropZones = this._mappingFields().map(f => {
+      const fn = f.fieldname || f.k;
+      const isCustom = f.source && f.source !== 'core';
+      const saved  = this._savedForField(fn);
+      const staged = (this._state.stagedMappings || []).filter(m => m.field === fn);
+      const savedTags = saved.map(s => `
+        <span class="ocr-saved-tag" data-syn="${_escape(s.synonym)}" data-field="${fn}" data-scope="${s.scope}"
+          style="display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:10px;
+                 background:${s.scope === 'supplier' ? 'rgba(13,148,136,.12)' : 'rgba(100,116,139,.12)'};
+                 color:${s.scope === 'supplier' ? '#0D9488' : '#64748b'};font-size:10px;font-family:var(--ph-font-mono)">
+          ${_escape(s.synonym)}
+          <button class="ocr-saved-x" title="Remove this mapping"
+            style="background:none;border:0;color:inherit;font-size:12px;line-height:1;cursor:pointer;padding:0 2px">×</button>
+        </span>`).join('');
+      const stagedTags = staged.map(s => `
+        <span class="ocr-staged-tag" data-syn="${_escape(s.synonym)}"
+          style="display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:10px;
+                 background:rgba(234,179,8,.15);color:#a16207;font-size:10px;font-family:var(--ph-font-mono);border:1px dashed #a16207">
+          ${_escape(s.synonym)}
+          <button class="ocr-staged-x" title="Remove from batch"
+            style="background:none;border:0;color:inherit;font-size:12px;line-height:1;cursor:pointer;padding:0 2px">×</button>
+        </span>`).join('');
+      return `
+        <div class="ocr-drop" data-field="${fn}"
+          style="padding:6px 8px;border:1px dashed ${isCustom ? '#6366f1' : 'var(--ph-border)'};border-radius:6px;
+                 background:${isCustom ? 'rgba(99,102,241,.03)' : '#fff'};transition:all .15s;cursor:pointer;min-height:58px;display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <div style="font-weight:600;font-size:12px">${_escape(f.label || fn)}${isCustom ? ` <span style="font-size:9px;color:#6366f1;font-weight:500">· custom</span>` : ''}</div>
+            <div style="font-size:9px;color:var(--ph-text-muted);font-family:var(--ph-font-mono)">${fn}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:3px">${savedTags}${stagedTags}</div>
+        </div>`;
+    }).join('');
+
+    const stagedCount = (this._state.stagedMappings || []).length;
+    const stagedSummary = stagedCount ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+                  margin-top:8px;padding:6px 10px;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.3);border-radius:6px">
+        <span style="font-size:12px"><strong>${stagedCount}</strong> mapping${stagedCount === 1 ? '' : 's'} staged — not applied yet</span>
+        <div style="display:flex;gap:6px">
+          <button class="ph-btn ph-btn-ghost ph-btn-sm" id="ocrClearStaged">Clear</button>
+          <button class="ph-btn ph-btn-primary ph-btn-sm" id="ocrApplyMappings">${icon('check')} Apply ${stagedCount} &amp; re-parse</button>
+        </div>
+      </div>` : '';
+
+    // Diagnostic banner — what the parser saw on *this* invoice
+    const headerDetected  = !!d.header_detected;
+    const matchedFields   = d.header_matched_fields || [];
+    const headerWords     = d.header_words || [];
+    const matchedWordCount = headerWords.filter(w => w.matched_field).length;
+    const candidateCount  = headerWords.filter(w => w.matched_source === 'candidate').length;
+    const diag = headerDetected
+      ? `<div class="ph-pill ph-pill-success" style="font-size:10px">
+           ${icon('check-circle')} Header detected · ${matchedFields.length} column${matchedFields.length === 1 ? '' : 's'} identified
+         </div>`
+      : candidateCount
+        ? `<div class="ph-pill ph-pill-warning" style="font-size:10px">
+             ${icon('alert-triangle')} Header row NOT detected — ${candidateCount} candidate word${candidateCount === 1 ? '' : 's'} surfaced below. Drag any onto a field to teach + remember.
+           </div>`
+        : `<div class="ph-pill ph-pill-warning" style="font-size:10px">
+             ${icon('alert-triangle')} Header row NOT detected and no candidate words found. Use <strong>Raw text</strong> below + <strong>Parse selection</strong> to rebuild rows manually.
+           </div>`;
+
+    return `
+      <div style="border:1px dashed var(--ph-primary,#0D9488);border-radius:8px;padding:12px;margin-bottom:10px;background:rgba(13,148,136,.04)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">
+            ${icon('info')} Drag a chip onto a field — <em>or</em> tap a chip then tap a field (works on touch).
+            Changes stage below; click <strong>Apply</strong> to commit.
+          </div>
+          ${scopeHint}
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          ${diag}
+          ${matchedWordCount > 0 ? `<span class="ph-pill" style="background:rgba(13,148,136,.1);color:#0D9488;font-size:10px">${icon('layers')} ${matchedWordCount} header word${matchedWordCount === 1 ? '' : 's'} matched</span>` : ''}
+        </div>
+
+        <div style="margin-bottom:8px">
+          <div style="font-size:11px;color:var(--ph-text-muted);margin-bottom:4px">OCR'd header words</div>
+          <div id="ocrHeaderChips" style="display:flex;flex-wrap:wrap;gap:6px;min-height:32px">
+            ${chips || `<span style="font-size:11px;color:var(--ph-text-muted)">No header words detected — use manual input below.</span>`}
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <label style="font-size:11px;color:var(--ph-text-muted)">Or add manually:</label>
+          <input id="ocrManualWord" class="ph-input ph-input-sm" placeholder="e.g. 8atch (misread OCR)"
+                 value="${_escape(this._state.manualDraftWord || '')}"
+                 style="flex:1 1 180px;min-width:140px;font-family:var(--ph-font-mono);font-size:12px" />
+          <select id="ocrManualField" class="ph-input ph-input-sm" style="font-size:12px;max-width:180px">
+            ${fieldOptions}
+          </select>
+          <button class="ph-btn ph-btn-secondary ph-btn-sm" id="ocrManualAdd">${icon('plus')} Stage</button>
+        </div>
+
+        <div style="font-size:11px;color:var(--ph-text-muted);margin-bottom:4px">Fields — tap (or drop) to stage a mapping</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px">
+          ${dropZones}
+        </div>
+
+        ${stagedSummary}
+      </div>`;
+  },
+
+  _stageMapping(synonym, field) {
+    synonym = (synonym || '').trim();
+    field = (field || '').trim();
+    if (!synonym || !field) return;
+    // Dedup against already-saved mappings in the active scope
+    const existsSaved =
+      (this._state.mappingsSupplier || []).some(m => m.synonym.toLowerCase() === synonym.toLowerCase() && m.field === field) ||
+      (this._state.mappingsGlobal   || []).some(m => m.synonym.toLowerCase() === synonym.toLowerCase() && m.field === field);
+    if (existsSaved) {
+      Toast.info(`"${synonym}" → ${this._fieldLabel(field)} is already saved.`, 'Already mapped');
+      return;
+    }
+    const existsStaged = (this._state.stagedMappings || []).some(
+      m => m.synonym.toLowerCase() === synonym.toLowerCase() && m.field === field,
+    );
+    if (existsStaged) return;
+    this._state.stagedMappings = [...(this._state.stagedMappings || []), { synonym, field }];
+    this._state.selectedChip = '';
+    this._refreshTeachPanel();
+  },
+
+  _bindTeachPanel() {
+    const panel = document.getElementById('ocrTeachPanel');
+    if (!panel) return;
+
+    // ── Drag source: OCR header chips ────────────────────────────
+    panel.querySelectorAll('.ocr-chip').forEach(chip => {
+      chip.addEventListener('dragstart', e => {
+        e.dataTransfer.effectAllowed = 'copy';
+        e.dataTransfer.setData('text/plain', chip.dataset.syn || '');
+        chip.style.opacity = '0.4';
+      });
+      chip.addEventListener('dragend', () => { chip.style.opacity = ''; });
+
+      // Tap-to-select for touch devices (also works on mouse). Tapping the
+      // same chip again deselects. Tapping a drop zone commits the mapping.
+      chip.addEventListener('click', () => {
+        const syn = chip.dataset.syn || '';
+        this._state.selectedChip = (this._state.selectedChip === syn) ? '' : syn;
+        this._refreshTeachPanel();
+      });
+    });
+
+    // ── Drop target: field zones ─────────────────────────────────
+    panel.querySelectorAll('.ocr-drop').forEach(zone => {
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        zone.style.background = 'rgba(13,148,136,.12)';
+        zone.style.borderColor = 'var(--ph-primary,#0D9488)';
+      });
+      zone.addEventListener('dragleave', () => {
+        zone.style.background = '#fff';
+        zone.style.borderColor = 'var(--ph-border)';
+      });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        const syn   = (e.dataTransfer.getData('text/plain') || '').trim();
+        const field = zone.dataset.field;
+        this._stageMapping(syn, field);
+      });
+      zone.addEventListener('click', e => {
+        // Tap-to-commit for touch. Guard against clicks that originated on an
+        // × button inside the zone (those have their own handlers).
+        if (e.target.closest('.ocr-saved-x, .ocr-staged-x')) return;
+        const syn = this._state.selectedChip;
+        if (!syn) return;
+        this._stageMapping(syn, zone.dataset.field);
+      });
+    });
+
+    // ── Remove a persisted mapping (× on green/grey tag) ─────────
+    panel.querySelectorAll('.ocr-saved-x').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const tag   = btn.closest('.ocr-saved-tag');
+        const syn   = tag?.dataset.syn;
+        const field = tag?.dataset.field;
+        const scope = tag?.dataset.scope || '';
+        if (!syn || !field) return;
+        try {
+          const supplier = this._state.extracted?.resolved_supplier || '';
+          const res = await API.call(
+            'pharmacy_pos.pharmacy_pos.api.ocr_purchase.remove_mapping',
+            { synonym: syn, field, supplier, scope },
+          );
+          this._state.mappingsGlobal   = res.global   || [];
+          this._state.mappingsSupplier = res.supplier || [];
+          Toast.success(`Removed "${syn}" → ${this._fieldLabel(field)}.`, 'Mapping removed');
+          this._refreshTeachPanel();
+        } catch (err) {
+          Toast.error(err.message || 'Failed to remove', 'Error');
+        }
+      });
+    });
+
+    // ── Remove a staged mapping (× on yellow tag) ────────────────
+    panel.querySelectorAll('.ocr-staged-x').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tag  = btn.closest('.ocr-staged-tag');
+        const zone = btn.closest('.ocr-drop');
+        const syn  = tag?.dataset.syn;
+        const field = zone?.dataset.field;
+        if (!syn || !field) return;
+        this._state.stagedMappings = (this._state.stagedMappings || []).filter(
+          m => !(m.synonym === syn && m.field === field),
+        );
+        this._refreshTeachPanel();
+      });
+    });
+
+    // ── Manual input: free-text word + field dropdown + Stage ────
+    const wordEl  = panel.querySelector('#ocrManualWord');
+    const fieldEl = panel.querySelector('#ocrManualField');
+    const addBtn  = panel.querySelector('#ocrManualAdd');
+    const stageManual = () => {
+      const w = (wordEl?.value || '').trim();
+      const f = (fieldEl?.value || '').trim();
+      if (!w) { Toast.warning('Type a header word first.', 'Empty'); wordEl?.focus(); return; }
+      this._state.manualDraftField = f;
+      this._state.manualDraftWord = '';
+      this._stageMapping(w, f);
+      // _refreshTeachPanel is triggered inside _stageMapping; input is cleared above
+    };
+    addBtn?.addEventListener('click', stageManual);
+    wordEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); stageManual(); }
+    });
+    fieldEl?.addEventListener('change', () => {
+      this._state.manualDraftField = fieldEl.value;
+    });
+
+    // ── Clear / Apply ────────────────────────────────────────────
+    panel.querySelector('#ocrClearStaged')?.addEventListener('click', () => {
+      this._state.stagedMappings = [];
+      this._refreshTeachPanel();
+    });
+    panel.querySelector('#ocrApplyMappings')?.addEventListener('click', () => this._applyStagedMappings());
+  },
+
+  async _applyStagedMappings() {
+    const staged = this._state.stagedMappings || [];
+    if (!staged.length) return;
+    const fileUrl = this._state.fileUrl;
+    if (!fileUrl) { Toast.error('Lost reference to uploaded file — re-scan.', 'Error'); return; }
+
+    const btn = document.getElementById('ocrApplyMappings');
+    const orig = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Applying…`; }
+
+    // Snapshot before so we can tell the user if Apply actually changed anything
+    const before = {
+      itemCount:       (this._state.extracted?.items || []).length,
+      headerDetected:  !!this._state.extracted?.header_detected,
+      matchedFields:   [...(this._state.extracted?.header_matched_fields || [])],
+    };
+
+    try {
+      const supplier = this._state.extracted?.resolved_supplier || '';
+      const res = await API.call(
+        'pharmacy_pos.pharmacy_pos.api.ocr_purchase.save_mappings_batch',
+        {
+          mappings:       JSON.stringify(staged),
+          file_url:       fileUrl,
+          supplier,
+          parent_doctype: this._state.doctype || '',
+        },
+      );
+      this._state.extracted = res;
+      this._state.stagedMappings = [];
+      this._state.mappingsLoaded = false;        // force re-fetch
+      await this._loadMappingsIfNeeded();
+
+      // Diagnose: compare before/after so the user understands whether the
+      // mapping actually helped. Three outcomes we distinguish:
+      //   (a) items went up and header was detected → clear win
+      //   (b) items same/down → mapping didn't take effect; explain why
+      //   (c) header newly detected → partial win
+      const after = {
+        itemCount:      (res.items || []).length,
+        headerDetected: !!res.header_detected,
+        matchedFields:  res.header_matched_fields || [],
+      };
+      const stagedWords = staged.map(m => (m.synonym || '').toLowerCase());
+      const matchedWords = (res.header_words || [])
+        .filter(w => w.matched_field)
+        .map(w => (w.text || '').toLowerCase());
+      const stagedMatched = stagedWords.filter(s => matchedWords.some(m => m.includes(s) || s.includes(m)));
+
+      const scopeTxt = res.mapping_scope === 'supplier' && supplier
+        ? ` for ${_escape(supplier)}`
+        : ' globally';
+      const scopeShort = res.mapping_scope === 'supplier' ? supplier : 'global settings';
+
+      if (after.itemCount > before.itemCount) {
+        Toast.success(
+          `Applied ${staged.length} mapping${staged.length === 1 ? '' : 's'}${scopeTxt}. Items: ${before.itemCount} → ${after.itemCount}.`,
+          'Mapping worked',
+        );
+      } else if (!after.headerDetected) {
+        Toast.warning(
+          `Saved to ${scopeShort}, but the header row still isn't being detected. Map at least 2 header columns — including one of Qty/Rate/Amount — so the parser can anchor the table.`,
+          'Need more mappings',
+        );
+      } else if (stagedMatched.length === 0) {
+        Toast.warning(
+          `Saved to ${scopeShort}, but none of your words matched the detected header. Make sure the text you typed/dragged EXACTLY matches what OCR read (check the chips above — "8atch" ≠ "Batch").`,
+          'No match on header',
+        );
+      } else {
+        Toast.info(
+          `Saved to ${scopeShort}. Header row already had enough columns; your mappings will apply to future scans of this layout.`,
+          'Saved for next time',
+        );
+      }
+      this._render();
+    } catch (err) {
+      Toast.error(err.message || 'Apply failed', 'Error');
+      if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+    }
   },
 
   /* ── Step 3: Match items to catalog ─────────────────────────── */
   _stepMatch() {
     const rows = this._state.matches || [];
     const unresolved = rows.filter(r => !r.item_code).length;
+    // Single-table layout: column headers appear ONCE in the sticky thead,
+    // every item is a single <tr>, and the inline create form opens as a
+    // second <tr> with colspan directly under the clicked row.
     return `
       <div style="margin-bottom:12px;padding:10px 14px;background:var(--ph-surface-2);border-radius:8px;font-size:var(--ph-text-sm);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <span>
-          ${icon('info')} <strong>${rows.length - unresolved}</strong> of <strong>${rows.length}</strong> items matched automatically.
+          ${icon('info')} <strong>${rows.length - unresolved}</strong> of <strong>${rows.length}</strong> items matched.
           ${unresolved ? `<span style="color:var(--ph-warning)"> ${unresolved} need${unresolved === 1 ? 's' : ''} your attention.</span>` : ''}
         </span>
-        <span style="font-size:11px;color:var(--ph-text-muted)">Each row shows both options together — <strong>pick an existing item</strong> from the search, or <strong>Create new</strong> in one click. Rows without either will be skipped at Finalize.</span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:11px;color:var(--ph-text-muted);margin-right:4px">Missed by OCR?</span>
+          <button class="ph-btn ph-btn-secondary ph-btn-sm" id="mtAddRowBtn" title="Add an item that wasn't picked up by the scan">${icon('plus')} Add row</button>
+        </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:8px;max-height:460px;overflow-y:auto;padding-right:4px">
-        ${rows.map((r, i) => this._rowMatchHTML(r, i)).join('') ||
-          `<div class="ph-empty" style="padding:24px"><p class="ph-empty-title">No items</p></div>`}
+      <div id="mtRowsWrap" style="max-height:480px;overflow-y:auto;overflow-x:auto;border:1px solid var(--ph-border);border-radius:8px">
+        <table class="ph-table ph-table-sm mt-table" style="width:100%;min-width:1050px;font-size:var(--ph-text-sm);border-collapse:separate;border-spacing:0">
+          <thead style="position:sticky;top:0;z-index:5;background:var(--ph-surface-2);box-shadow:0 1px 0 var(--ph-border)">
+            <tr>
+              <th style="min-width:200px;padding:8px 10px;text-align:left">Item (scanned)${this._colToolsHTML('match', 'name', 'Item', true)}</th>
+              <th style="min-width:70px;padding:8px 10px;text-align:right">Qty${this._colToolsHTML('match', 'qty', 'Qty', false)}</th>
+              <th style="min-width:70px;padding:8px 10px;text-align:left">UOM${this._colToolsHTML('match', 'uom', 'UOM', true)}</th>
+              <th style="min-width:80px;padding:8px 10px;text-align:right">Rate${this._colToolsHTML('match', 'rate', 'Rate', false)}</th>
+              <th style="min-width:100px;padding:8px 10px;text-align:left">Batch${this._colToolsHTML('match', 'batch_no', 'Batch', true)}</th>
+              <th style="min-width:130px;padding:8px 10px;text-align:left">Expiry Date${this._colToolsHTML('match', 'expiry', 'Expiry Date', false)}</th>
+              <th style="min-width:130px;padding:8px 10px;text-align:left">MFG Date${this._colToolsHTML('match', 'mfg_date', 'MFG Date', false)}</th>
+              <th style="min-width:220px;padding:8px 10px;text-align:left">Catalog match</th>
+              <th style="min-width:90px;padding:8px 10px;text-align:center">Status</th>
+              <th style="min-width:40px;padding:8px 6px;text-align:center"></th>
+            </tr>
+          </thead>
+          <tbody id="mtTableBody">
+            ${rows.map((r, i) => this._rowMatchHTML(r, i)).join('') ||
+              `<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--ph-text-muted)">
+                 No items. Use <strong>Add row</strong> above to add items manually.
+               </td></tr>`}
+          </tbody>
+        </table>
       </div>
 
       <div style="display:flex;justify-content:space-between;margin-top:16px;gap:8px">
-        <button class="ph-btn ph-btn-ghost" id="ocrBackBtn">${icon('chevron-left')} Back</button>
+        <button class="ph-btn ph-btn-slate" id="ocrBackBtn">${icon('chevron-left')} Back</button>
         <button class="ph-btn ph-btn-primary" id="ocrNextBtn">Next: Finalize ${icon('chevron-right')}</button>
       </div>`;
   },
@@ -2804,56 +4559,248 @@ const OCRWizard = {
     const resolved = !!r.item_code;
     const colour   = resolved ? 'var(--ph-success)' : conf > 0 ? 'var(--ph-warning)' : 'var(--ph-danger)';
     const label    = resolved ? 'Matched' : conf > 0 ? `Weak (${confPct}%)` : 'No match';
+    const ex = r.extracted || {};
+    // One <tr> per match, inputs inline, no repeated labels. Suggestions
+    // are no longer surfaced as a separate row — the "Search catalog…" input
+    // in the Catalog match cell serves the same purpose with a dropdown.
     return `
-      <div class="ocr-match-row" data-i="${i}" style="border:1px solid var(--ph-border);border-radius:10px;overflow:hidden">
-        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--ph-surface-2);border-bottom:1px solid var(--ph-border)">
-          <div style="flex:1;min-width:0">
-            <div style="font-weight:600">${_escape(r.extracted.name || '-')}</div>
-            <div style="font-size:11px;color:var(--ph-text-muted)">
-              Qty ${r.extracted.qty || 0} ${_escape(r.extracted.uom || '')} · Rate ${(r.extracted.rate || 0).toFixed(2)}
-              ${r.extracted.batch_no ? ` · Batch ${_escape(r.extracted.batch_no)}` : ''}
-              ${r.extracted.expiry ? ` · Exp ${_escape(r.extracted.expiry)}` : ''}
-            </div>
+      <tr class="ocr-match-row" data-i="${i}" style="border-bottom:1px solid var(--ph-border)">
+        <td style="padding:6px 10px">
+          <input class="ph-input ph-input-sm mt-ex-name" data-i="${i}"
+            value="${_escape(ex.name || '')}" placeholder="Medicine name"
+            style="width:100%;box-sizing:border-box" />
+        </td>
+        <td style="padding:6px 10px">
+          <input class="ph-input ph-input-sm mt-ex-qty" data-i="${i}" type="number" step="0.01"
+            value="${ex.qty || 0}" style="width:100%;box-sizing:border-box;text-align:right" />
+        </td>
+        <td style="padding:6px 10px">
+          <input class="ph-input ph-input-sm mt-ex-uom" data-i="${i}"
+            value="${_escape(ex.uom || '')}" style="width:100%;box-sizing:border-box" />
+        </td>
+        <td style="padding:6px 10px">
+          <input class="ph-input ph-input-sm mt-ex-rate" data-i="${i}" type="number" step="0.01"
+            value="${(ex.rate || 0).toFixed(2)}" style="width:100%;box-sizing:border-box;text-align:right" />
+        </td>
+        <td style="padding:6px 10px">
+          <div style="display:flex;gap:4px;align-items:center">
+            <input class="ph-input ph-input-sm mt-ex-batch" data-i="${i}"
+              value="${_escape(ex.batch_no || '')}" placeholder="batch no"
+              style="flex:1;min-width:0;box-sizing:border-box" />
+            <button type="button" class="ph-btn ph-btn-slate ph-btn-sm mt-batch-pick" data-i="${i}"
+              title="${resolved ? 'Pick existing batch for this medicine' : 'Resolve the catalog match first to pick existing batches'}"
+              ${resolved ? '' : 'disabled'} style="padding:4px 6px;flex-shrink:0">${icon('layers')}</button>
           </div>
-          <span class="ph-pill" style="background:${colour};color:#fff;font-size:10px">${label}</span>
-        </div>
-        <div style="padding:10px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative">
-          <div style="flex:1;min-width:200px;position:relative">
+        </td>
+        <td style="padding:6px 10px">
+          <input class="ph-input ph-input-sm mt-ex-expiry" data-i="${i}" type="text"
+            placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}"
+            value="${_escape(this._isoToDmy(ex.expiry || ''))}" style="width:100%;box-sizing:border-box" />
+        </td>
+        <td style="padding:6px 10px">
+          <input class="ph-input ph-input-sm mt-ex-mfg" data-i="${i}" type="text"
+            placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}"
+            value="${_escape(this._isoToDmy(ex.mfg_date || ''))}" style="width:100%;box-sizing:border-box" />
+        </td>
+        <td style="padding:6px 10px">
+          <div style="display:flex;gap:4px;align-items:center">
             <input class="ph-input ph-input-sm mt-search" data-i="${i}"
-              placeholder="${resolved ? 'Replace with another catalog item…' : 'Search existing catalog item…'}"
+              placeholder="${resolved ? 'Replace…' : 'Search catalog…'}"
               value="${resolved ? _escape(r.item_name) + ' (' + _escape(r.item_code) + ')' : ''}"
-              style="width:100%" />
+              style="flex:1;min-width:120px;box-sizing:border-box" />
+            <button class="ph-btn ${resolved ? 'ph-btn-secondary' : 'ph-btn-success'} ph-btn-sm mt-create"
+              data-i="${i}"
+              title="${resolved ? 'Create a new catalog item anyway' : 'Create this medicine in the catalog (with batch/expiry/mfg date)'}"
+              style="padding:4px 8px;white-space:nowrap;flex-shrink:0">
+              ${icon('plus')} ${resolved ? 'Create anyway' : 'Create'}
+            </button>
+            ${resolved ? `<button class="ph-btn ph-btn-danger ph-btn-sm mt-clear" data-i="${i}" title="Clear match" style="padding:4px 8px">${icon('x')} Clear</button>` : ''}
           </div>
-          <button class="ph-btn ${resolved ? 'ph-btn-ghost' : 'ph-btn-success'} ph-btn-sm mt-create" data-i="${i}" title="${resolved ? 'Create a new item anyway (ignore existing match)' : 'One-click create — new item uses the scanned name and UOM'}">
-            ${icon('plus')} ${resolved ? 'Create anyway' : 'Create new'}
-          </button>
-          ${resolved ? `<button class="ph-btn ph-btn-ghost ph-btn-sm mt-clear" data-i="${i}" title="Clear">${icon('x')}</button>` : ''}
+        </td>
+        <td style="padding:6px 10px;text-align:center">
+          <span class="ph-pill mt-status" data-i="${i}" style="background:${colour};color:#fff;font-size:9px;padding:3px 8px;white-space:nowrap">${label}</span>
+        </td>
+        <td style="padding:6px;text-align:center">
+          <button type="button" class="ph-row-remove mt-row-remove" data-i="${i}"
+            title="Remove this row entirely" aria-label="Remove row">${icon('x')}</button>
+        </td>
+      </tr>`;
+  },
+
+  // Full create-item panel (name, pack, uom, rate, manufacturer autocomplete,
+  // batch tracking toggle with batch/mfg/expiry). Appended as a sibling div
+  // below the clicked match row. On submit calls create_item_full() which
+  // creates both the Item and the Batch (when batch tracking is on) in one
+  // API round-trip.
+  _openMatchCreatePanel(matchRow, i) {
+    // Toggle an existing panel attached to this row.
+    const next = matchRow.nextElementSibling;
+    if (next && next.classList.contains('ph-match-create-panel')) {
+      next.remove();
+      return;
+    }
+    // Only one panel at a time.
+    document.querySelectorAll('.ph-match-create-panel').forEach(n => n.remove());
+
+    const m  = this._state.matches[i] || {};
+    const ex = m.extracted || {};
+    const trackBatch = !!(ex.batch_no || ex.expiry || ex.mfg_date);
+
+    const panel = document.createElement('tr');
+    panel.className = 'ph-match-create-panel';
+    panel.dataset.i = i;
+    panel.innerHTML = `
+      <td colspan="10" style="padding:14px 16px;background:var(--ph-surface-2);border-top:2px solid #6366f1;border-bottom:2px solid #6366f1">
+      <div style="font-weight:600;margin-bottom:10px;font-size:var(--ph-text-sm);color:#6366f1">
+        ${icon('plus')} Create new catalog item
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+        <div style="grid-column:1/-1">
+          <label class="ph-label" style="font-size:11px">Item Name <span style="color:var(--ph-danger)">*</span></label>
+          <input class="ph-input ph-input-sm ci-name" value="${_escape(ex.name || '')}" placeholder="e.g. PARACETAMOL 500MG TABLET" style="width:100%;box-sizing:border-box" />
         </div>
-        ${!resolved && (r.candidates || []).length ? `
-          <div style="padding:0 14px 10px;font-size:11px;color:var(--ph-text-muted)">
-            Suggestions:
-            ${r.candidates.slice(0, 3).map(c => `
-              <button class="ph-btn ph-btn-ghost ph-btn-sm mt-pick" data-i="${i}" data-code="${_escape(c.item_code)}" data-name="${_escape(c.item_name)}" data-uom="${_escape(c.uom || '')}"
-                style="margin:2px 2px 0 0;padding:2px 8px;border:1px solid var(--ph-border);font-size:11px">
-                ${_escape(c.item_name)} <span style="color:var(--ph-text-muted)">· ${Math.round((c.confidence||0)*100)}%</span>
-              </button>`).join('')}
-          </div>` : ''}
-      </div>`;
+        <div>
+          <label class="ph-label" style="font-size:11px">Pack</label>
+          <input class="ph-input ph-input-sm ci-pack" value="${_escape(ex.pack || '')}" placeholder="10x10, 200ml…" style="width:100%;box-sizing:border-box" />
+        </div>
+        <div>
+          <label class="ph-label" style="font-size:11px">Stock UOM</label>
+          <input class="ph-input ph-input-sm ci-uom" value="${_escape(ex.uom || 'Nos')}" placeholder="Nos, Strip, Bottle…" style="width:100%;box-sizing:border-box" />
+        </div>
+        <div>
+          <label class="ph-label" style="font-size:11px">Purchase Rate</label>
+          <input class="ph-input ph-input-sm ci-rate" type="number" step="0.01" value="${(ex.rate || 0).toFixed(2)}" style="width:100%;box-sizing:border-box;text-align:right" />
+        </div>
+        <div style="position:relative">
+          <label class="ph-label" style="font-size:11px">Manufacturer</label>
+          <input class="ph-input ph-input-sm ci-mfr" value="" placeholder="Start typing…" autocomplete="off" style="width:100%;box-sizing:border-box" />
+          <div class="ci-mfr-dd" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:9999;background:var(--ph-surface);border:1px solid var(--ph-border);border-radius:var(--ph-radius-sm);max-height:160px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.1);font-size:12px"></div>
+        </div>
+        <div style="grid-column:1/-1;border-top:1px dashed var(--ph-border);padding-top:10px;margin-top:4px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:var(--ph-text-sm)">
+            <input type="checkbox" class="ci-track" ${trackBatch ? 'checked' : ''} />
+            <strong>Track by batch</strong>
+            <span style="color:var(--ph-text-muted);font-size:11px">— enable if this medicine has batch numbers / expiry dates</span>
+          </label>
+        </div>
+        <div class="ci-batch-wrap" style="display:${trackBatch ? 'contents' : 'none'}">
+          <div>
+            <label class="ph-label" style="font-size:11px">Batch No</label>
+            <input class="ph-input ph-input-sm ci-batch" value="${_escape(ex.batch_no || '')}" placeholder="From this invoice" style="width:100%;box-sizing:border-box" />
+          </div>
+          <div>
+            <label class="ph-label" style="font-size:11px">MFG Date</label>
+            <input class="ph-input ph-input-sm ci-mfg" type="text" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}" value="${_escape(this._isoToDmy(ex.mfg_date || ''))}" style="width:100%;box-sizing:border-box" />
+          </div>
+          <div>
+            <label class="ph-label" style="font-size:11px">Expiry Date</label>
+            <input class="ph-input ph-input-sm ci-exp" type="text" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" pattern="\\d{2}/\\d{2}/\\d{4}" value="${_escape(this._isoToDmy(ex.expiry || ''))}" style="width:100%;box-sizing:border-box" />
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button type="button" class="ph-btn ph-btn-slate ph-btn-sm ci-cancel">${icon('x')} Cancel</button>
+        <button type="button" class="ph-btn ph-btn-primary ph-btn-sm ci-submit">${icon('plus')} Create Item</button>
+      </div>
+      <div class="ci-error" style="color:var(--ph-danger);font-size:11px;margin-top:6px;min-height:14px"></div>
+      </td>`;
+    matchRow.parentNode.insertBefore(panel, matchRow.nextSibling);
+
+    const trackCb   = panel.querySelector('.ci-track');
+    const batchWrap = panel.querySelector('.ci-batch-wrap');
+    trackCb.addEventListener('change', () => {
+      batchWrap.style.display = trackCb.checked ? 'contents' : 'none';
+    });
+
+    // Manufacturer autocomplete
+    const mfrInp = panel.querySelector('.ci-mfr');
+    const mfrDD  = panel.querySelector('.ci-mfr-dd');
+    let mfrTimer = null;
+    mfrInp.addEventListener('input', () => {
+      clearTimeout(mfrTimer);
+      const q = mfrInp.value.trim();
+      mfrTimer = setTimeout(async () => {
+        try {
+          const res = await API.call('pharmacy_pos.pharmacy_pos.api.ocr_purchase.list_manufacturers', { search: q, limit: 15 });
+          const list = res.manufacturers || [];
+          if (!list.length) { mfrDD.style.display = 'none'; return; }
+          mfrDD.innerHTML = list.map(n => `<div class="ci-mfr-opt" data-name="${_escape(n)}" style="padding:6px 10px;cursor:pointer;border-bottom:1px solid var(--ph-border)">${_escape(n)}</div>`).join('');
+          mfrDD.style.display = 'block';
+          mfrDD.querySelectorAll('.ci-mfr-opt').forEach(opt => opt.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            mfrInp.value = opt.dataset.name;
+            mfrDD.style.display = 'none';
+          }));
+        } catch (_err) { /* ignore */ }
+      }, 220);
+    });
+    mfrInp.addEventListener('blur', () => setTimeout(() => { mfrDD.style.display = 'none'; }, 180));
+
+    panel.querySelector('.ci-cancel').addEventListener('click', () => panel.remove());
+
+    panel.querySelector('.ci-submit').addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
+      const errEl = panel.querySelector('.ci-error');
+      errEl.textContent = '';
+      const payload = {
+        item_name:    panel.querySelector('.ci-name').value.trim(),
+        pack:         panel.querySelector('.ci-pack').value.trim(),
+        uom:          panel.querySelector('.ci-uom').value.trim(),
+        rate:         parseFloat(panel.querySelector('.ci-rate').value) || 0,
+        manufacturer: panel.querySelector('.ci-mfr').value.trim(),
+        has_batch_no: trackCb.checked ? 1 : 0,
+        batch_no:     trackCb.checked ? panel.querySelector('.ci-batch').value.trim() : '',
+        expiry:       trackCb.checked ? this._dmyToIso(panel.querySelector('.ci-exp').value) : '',
+        mfg_date:     trackCb.checked ? this._dmyToIso(panel.querySelector('.ci-mfg').value) : '',
+      };
+      if (!payload.item_name) { errEl.textContent = 'Item name is required.'; return; }
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Creating…`;
+      try {
+        const res = await API.call('pharmacy_pos.pharmacy_pos.api.ocr_purchase.create_item_full', payload);
+        const match = this._state.matches[i];
+        if (match) {
+          match.item_code  = res.item_code;
+          match.item_name  = res.item_name || payload.item_name;
+          match.uom        = res.uom || payload.uom || 'Nos';
+          match.confidence = 1;
+          // Reflect the authoritative batch/expiry/mfg from the panel back
+          // onto the extracted row so Finalize uses them.
+          match.extracted = {
+            ...match.extracted,
+            uom:      match.uom,
+            rate:     payload.rate || match.extracted.rate,
+            batch_no: payload.batch_no || match.extracted.batch_no,
+            expiry:   payload.expiry   || match.extracted.expiry,
+            mfg_date: payload.mfg_date || match.extracted.mfg_date,
+            pack:     payload.pack     || match.extracted.pack,
+          };
+        }
+        const parts = [];
+        parts.push(res.created ? 'new item' : 'item existed');
+        if (res.batch_created) parts.push('batch created');
+        else if (payload.has_batch_no && payload.batch_no) parts.push('batch existed');
+        Toast.success(`${res.item_code} — ${parts.join(' · ')}`, 'Catalog updated');
+        panel.remove();
+        this._render();
+      } catch (err) {
+        errEl.textContent = err.message || 'Create failed';
+        btn.disabled = false; btn.innerHTML = orig;
+      }
+    });
   },
 
   _bindMatch() {
     const root = document.getElementById('ocrWizardRoot');
     const matches = this._state.matches;
 
-    // Suggestion pick buttons
-    root.querySelectorAll('.mt-pick').forEach(btn => btn.addEventListener('click', () => {
-      const i = +btn.dataset.i;
-      matches[i].item_code  = btn.dataset.code;
-      matches[i].item_name  = btn.dataset.name;
-      matches[i].uom        = btn.dataset.uom || matches[i].uom;
-      matches[i].confidence = 1;
-      this._render();
-    }));
+    // Column-header tool buttons: clear + split.
+    root.querySelectorAll('.ph-col-tools').forEach((host) => {
+      if (host.dataset.tab !== 'match') return;
+      host.querySelector('.ph-col-clear')?.addEventListener('click', () => this._clearColumn('match', host.dataset.key));
+      host.querySelector('.ph-col-split')?.addEventListener('click', () => this._openSplitDialog('match', host.dataset.key));
+    });
 
     // Clear
     root.querySelectorAll('.mt-clear').forEach(btn => btn.addEventListener('click', () => {
@@ -2908,33 +4855,92 @@ const OCRWizard = {
       });
       inp.addEventListener('blur', () => setTimeout(() => { dd.style.display = 'none'; }, 180));
       document.addEventListener('scroll', place, { passive: true });
+      // The rows wrap has its own vertical scroll (max-height:460px). If the
+      // user scrolls that container while a dropdown is open, the floating
+      // dropdown stays frozen on screen while the input slides away under it.
+      // Hide the dropdown on inner scroll so it doesn't hover over the wrong
+      // row.
+      const innerScrollHost = inp.closest('#mtRowsWrap');
+      if (innerScrollHost) {
+        innerScrollHost.addEventListener('scroll', () => { dd.style.display = 'none'; }, { passive: true });
+      }
     });
 
-    // Quick-create new item — one click, no confirm. Toast confirms success / failure.
-    root.querySelectorAll('.mt-create').forEach(btn => btn.addEventListener('click', async (ev) => {
-      const i  = +btn.dataset.i;
-      const ex = matches[i].extracted;
-      if (!ex?.name) return;
-      const target = ev.currentTarget;
-      const origHTML = target.innerHTML;
-      target.disabled = true;
-      target.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Creating…`;
-      try {
-        const res = await API.call('pharmacy_pos.pharmacy_pos.api.ocr_purchase.quick_create_item', {
-          item_name: ex.name, uom: ex.uom || 'Nos', rate: ex.rate || 0,
-        });
-        matches[i].item_code  = res.item_code;
-        matches[i].item_name  = ex.name;
-        matches[i].uom        = ex.uom || 'Nos';
-        matches[i].confidence = 1;
-        Toast.success(`Created "${ex.name}" (${res.item_code}).`, 'Added to catalog');
-        this._render();
-      } catch (err) {
-        target.disabled = false;
-        target.innerHTML = origHTML;
-        Toast.error(err.message || 'Create failed', 'Error');
-      }
+    // "Create new" — opens the inline comprehensive create panel instead of
+    // the old one-click. User gets full control over name/pack/uom/rate/
+    // manufacturer + batch tracking with batch no, mfg date, expiry date.
+    root.querySelectorAll('.mt-create').forEach(btn => btn.addEventListener('click', (ev) => {
+      const i = +ev.currentTarget.dataset.i;
+      const row = ev.currentTarget.closest('.ocr-match-row');
+      if (row) this._openMatchCreatePanel(row, i);
     }));
+
+    // Editable extracted fields — syncing into matches[i].extracted lets
+    // Finalize use the user's final values (important for manually-added
+    // rows and for correcting OCR mistakes that slipped past Review).
+    const bindExField = (sel, prop, cast) => {
+      root.querySelectorAll(sel).forEach(inp => {
+        inp.addEventListener('input', () => {
+          const i = +inp.dataset.i;
+          if (!matches[i]) return;
+          matches[i].extracted = matches[i].extracted || {};
+          matches[i].extracted[prop] = cast ? cast(inp.value) : inp.value;
+        });
+      });
+    };
+    bindExField('.mt-ex-name',   'name');
+    bindExField('.mt-ex-qty',    'qty',    v => parseFloat(v) || 0);
+    bindExField('.mt-ex-uom',    'uom');
+    bindExField('.mt-ex-rate',   'rate',   v => parseFloat(v) || 0);
+    bindExField('.mt-ex-batch',  'batch_no');
+    bindExField('.mt-ex-expiry', 'expiry',   v => this._dmyToIso(v));
+    bindExField('.mt-ex-mfg',    'mfg_date', v => this._dmyToIso(v));
+
+    // Batch picker — enabled once the row is resolved to a catalog item.
+    // Picking a batch stamps batch_no / expiry / mfg_date on the row and
+    // re-renders so the inputs reflect the authoritative values.
+    root.querySelectorAll('.mt-batch-pick').forEach((btn) => btn.addEventListener('click', (ev) => {
+      const i = +ev.currentTarget.dataset.i;
+      const m = matches[i];
+      if (!m || !m.item_code) { Toast.warning('Resolve the catalog match first.', 'No item'); return; }
+      this._openBatchPopup(ev.currentTarget, m.item_code, {
+        onSelect: ({ batch_no, expiry, mfg_date }) => {
+          m.extracted = m.extracted || {};
+          if (batch_no) m.extracted.batch_no = batch_no;
+          if (expiry)   m.extracted.expiry   = expiry;
+          if (mfg_date) m.extracted.mfg_date = mfg_date;
+          this._render();
+        },
+      });
+    }));
+
+    // Remove a row entirely — handy for removing phantom extractions or
+    // undoing an "Add row" mistake. Also kills any attached create panel.
+    root.querySelectorAll('.mt-row-remove').forEach(btn => btn.addEventListener('click', (ev) => {
+      const i = +ev.currentTarget.dataset.i;
+      this._state.matches.splice(i, 1);
+      dds.forEach(d => d.remove());
+      this._render();
+    }));
+
+    // Add row — append a blank match entry and re-render. Default qty=1 and
+    // uom="Nos" so the user only has to type a name to start.
+    root.querySelector('#mtAddRowBtn')?.addEventListener('click', () => {
+      this._state.matches.push({
+        extracted:  { name: '', pack: '', batch_no: '', expiry: '', mfg_date: '', qty: 1, uom: 'Nos', rate: 0, amount: 0, discount_pct: 0 },
+        candidates: [],
+        item_code:  '',
+        item_name:  '',
+        uom:        'Nos',
+        confidence: 0,
+      });
+      dds.forEach(d => d.remove());
+      this._render();
+      // Focus the new row's name input so the user can start typing.
+      const rows = document.querySelectorAll('.mt-ex-name');
+      const last = rows[rows.length - 1];
+      if (last) last.focus();
+    });
 
     root.querySelector('#ocrBackBtn')?.addEventListener('click', () => {
       dds.forEach(d => d.remove());
@@ -2943,8 +4949,11 @@ const OCRWizard = {
     });
 
     root.querySelector('#ocrNextBtn')?.addEventListener('click', () => {
-      const resolved = matches.filter(m => m.item_code).length;
-      if (!resolved) { Toast.warning('Match at least one item to a catalog entry.', 'No matches'); return; }
+      // A row needs a catalog item_code AND a non-zero qty to be useful at
+      // Finalize. Anything missing either is skipped silently (the Finalize
+      // step shows the user what's being skipped).
+      const usable = matches.filter(m => m.item_code && (m.extracted?.qty || 0) > 0).length;
+      if (!usable) { Toast.warning('At least one row needs a catalog item and a qty > 0.', 'No matches'); return; }
       dds.forEach(d => d.remove());
       this._state.step = 4;
       this._render();
@@ -2987,6 +4996,13 @@ const OCRWizard = {
           </select>
         </div>
         <div>
+          <label class="ph-label">Warehouse <span style="color:var(--ph-danger)">*</span></label>
+          <select id="ocrFzWarehouse" class="ph-input ph-input-sm">
+            <option value="">— Select warehouse —</option>
+          </select>
+          <div style="font-size:10px;color:var(--ph-text-muted);margin-top:2px">Required for stock items. Defaults to Pharmacy Settings.</div>
+        </div>
+        <div>
           <label class="ph-label">Posting / Transaction Date</label>
           <input type="date" id="ocrFzDate" class="ph-input ph-input-sm" value="${_escape(d.invoice_date || new Date().toISOString().slice(0,10))}" />
         </div>
@@ -3025,7 +5041,7 @@ const OCRWizard = {
       </div>
 
       <div style="display:flex;justify-content:space-between;margin-top:16px;gap:8px">
-        <button class="ph-btn ph-btn-ghost" id="ocrBackBtn">${icon('chevron-left')} Back</button>
+        <button class="ph-btn ph-btn-slate" id="ocrBackBtn">${icon('chevron-left')} Back</button>
         <button class="ph-btn ph-btn-success" id="ocrSubmitBtn">${icon('check-circle')} Create Draft</button>
       </div>`;
   },
@@ -3037,12 +5053,29 @@ const OCRWizard = {
     root.querySelector('#ocrFzDoctype')?.addEventListener('change', e => { s.doctype = e.target.value; });
     root.querySelector('#ocrFzSupplier')?.addEventListener('change', e => { s.supplier = e.target.value; });
 
+    // Populate warehouse dropdown from the Pharmacy warehouses endpoint, with
+    // the configured default pre-selected. Required when any line is a stock
+    // item (ERPNext rejects PI/PR/PO inserts otherwise).
+    const whSel = root.querySelector('#ocrFzWarehouse');
+    if (whSel) {
+      API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_warehouses').then((res) => {
+        const wh = res?.warehouses || [];
+        const defaultWh = s.warehouse || res?.default || '';
+        whSel.innerHTML = '<option value="">— Select warehouse —</option>' +
+          wh.map(w => `<option value="${_escape(w.name)}" ${w.name === defaultWh ? 'selected' : ''}>${_escape(w.name)}</option>`).join('');
+        if (defaultWh) { s.warehouse = defaultWh; }
+      }).catch(() => { /* keep placeholder */ });
+      whSel.addEventListener('change', e => { s.warehouse = e.target.value; });
+    }
+
     root.querySelector('#ocrBackBtn')?.addEventListener('click', () => { s.step = 3; this._render(); });
 
     root.querySelector('#ocrSubmitBtn')?.addEventListener('click', async () => {
       const btn = root.querySelector('#ocrSubmitBtn');
       const supplier = root.querySelector('#ocrFzSupplier')?.value || '';
       if (!supplier) { Toast.warning('Pick a supplier.', 'Required'); return; }
+      const warehouse = root.querySelector('#ocrFzWarehouse')?.value || s.warehouse || '';
+      if (!warehouse) { Toast.warning('Pick a warehouse — required for stock items.', 'Required'); return; }
       const doctype     = root.querySelector('#ocrFzDoctype')?.value || 'Purchase Invoice';
       const date        = root.querySelector('#ocrFzDate')?.value || '';
       const invoice_no  = root.querySelector('#ocrFzInvoiceNo')?.value || '';
@@ -3063,6 +5096,7 @@ const OCRWizard = {
         doctype,
         header: JSON.stringify({ supplier, invoice_no, invoice_date: date, remarks: `OCR import from ${s.extracted?.supplier_name || 'scanned invoice'}` }),
         items:  JSON.stringify(items),
+        warehouse,
         allow_duplicate: allowDuplicate,
       });
       try {
@@ -3116,6 +5150,328 @@ const OCRWizard = {
         btn.disabled = false; btn.innerHTML = `${icon('check-circle')} Create Draft`;
       }
     });
+  },
+};
+
+/* ================================================================
+   Purchase-form helpers — shared by PO / PR / PI new/edit forms
+   ---------------------------------------------------------------
+   Keeps the three forms consistent and makes advanced ERPNext fields
+   (batch / mfg / expiry / discount / taxes template / cost center / …)
+   reachable with a collapsible "More options" row-expander so the
+   default view stays compact.
+   ================================================================ */
+const PurchaseForm = {
+  _lookupsPromise: null,
+  _lookups: null,
+
+  loadLookups(force = false) {
+    if (force) { this._lookupsPromise = null; this._lookups = null; }
+    if (this._lookupsPromise) return this._lookupsPromise;
+    this._lookupsPromise = API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_purchase_form_lookups')
+      .then(res => { this._lookups = res || {}; return this._lookups; })
+      .catch(() => { this._lookups = {}; return {}; });
+    return this._lookupsPromise;
+  },
+
+  _opt(sel, val, lbl, extra = '') {
+    return `<option value="${_escape(val)}" ${sel === val ? 'selected' : ''} ${extra}>${_escape(lbl ?? val)}</option>`;
+  },
+
+  /** Renders the collapsible header "More options" block for PO / PR / PI.
+   *  `kind` ∈ 'po' | 'pr' | 'pi'.  Fields are read back via readHeaderExtras().
+   */
+  headerMoreHTML(kind, lookups) {
+    const L = lookups || this._lookups || {};
+    const taxes   = (L.taxes_templates     || []).map(x => this._opt('', x.name, x.title || x.name)).join('');
+    const ccs     = (L.cost_centers        || []).map(x => this._opt('', x.name, x.cost_center_name || x.name)).join('');
+    const prjs    = (L.projects            || []).map(x => this._opt('', x.name, x.project_name || x.name)).join('');
+    const lhs     = (L.letter_heads        || []).map(x => this._opt('', x.name)).join('');
+    const terms   = (L.terms               || []).map(x => this._opt('', x.name, x.title || x.name)).join('');
+    const pts     = (L.payment_terms_templates || []).map(x => this._opt('', x.name)).join('');
+
+    // Bill fields are only meaningful for PR / PI
+    const billRow = (kind === 'pr' || kind === 'pi') ? `
+      <div class="pf-more-field">
+        <label class="ph-label">Supplier Bill No</label>
+        <input type="text" class="ph-input ph-input-sm pf-bill-no" placeholder="e.g. INV-2024-001" />
+      </div>
+      <div class="pf-more-field">
+        <label class="ph-label">Bill Date</label>
+        <input type="date" class="ph-input ph-input-sm pf-bill-date" />
+      </div>` : '';
+
+    // Due date + payment terms only on PI
+    const piRow = (kind === 'pi') ? `
+      <div class="pf-more-field">
+        <label class="ph-label">Due Date</label>
+        <input type="date" class="ph-input ph-input-sm pf-due-date" />
+      </div>
+      <div class="pf-more-field">
+        <label class="ph-label">Payment Terms</label>
+        <select class="ph-input ph-input-sm pf-payment-terms">
+          <option value="">— Default —</option>${pts}
+        </select>
+      </div>
+      <div class="pf-more-field" style="display:flex;align-items:flex-end;gap:12px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:var(--ph-text-sm);user-select:none">
+          <input type="checkbox" class="pf-update-stock" /> Update Stock (post stock ledger with this invoice)
+        </label>
+      </div>` : '';
+
+    return `
+      <details class="pf-more">
+        <summary style="cursor:pointer;font-size:var(--ph-text-sm);color:var(--ph-primary);user-select:none;padding:6px 2px">
+          ${icon('settings-2')} More options (taxes, discount, bill no, cost center…)
+        </summary>
+        <div class="pf-more-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px;padding:12px;background:var(--ph-surface-2);border-radius:8px">
+          ${billRow}
+          ${piRow}
+          <div class="pf-more-field">
+            <label class="ph-label">Taxes &amp; Charges Template</label>
+            <select class="ph-input ph-input-sm pf-taxes-template">
+              <option value="">— None —</option>${taxes}
+            </select>
+          </div>
+          <div class="pf-more-field">
+            <label class="ph-label">Additional Discount %</label>
+            <input type="number" class="ph-input ph-input-sm pf-add-disc-pct" min="0" max="100" step="0.01" placeholder="0" />
+          </div>
+          <div class="pf-more-field">
+            <label class="ph-label">Additional Discount Amount</label>
+            <input type="number" class="ph-input ph-input-sm pf-add-disc-amt" min="0" step="0.01" placeholder="0" />
+          </div>
+          <div class="pf-more-field">
+            <label class="ph-label">Apply Discount On</label>
+            <select class="ph-input ph-input-sm pf-apply-disc-on">
+              <option value="">— Default —</option>
+              <option value="Grand Total">Grand Total</option>
+              <option value="Net Total">Net Total</option>
+            </select>
+          </div>
+          <div class="pf-more-field">
+            <label class="ph-label">Cost Center</label>
+            <select class="ph-input ph-input-sm pf-cost-center">
+              <option value="">— Default —</option>${ccs}
+            </select>
+          </div>
+          <div class="pf-more-field">
+            <label class="ph-label">Project</label>
+            <select class="ph-input ph-input-sm pf-project">
+              <option value="">— None —</option>${prjs}
+            </select>
+          </div>
+          <div class="pf-more-field">
+            <label class="ph-label">Letter Head</label>
+            <select class="ph-input ph-input-sm pf-letter-head">
+              <option value="">— Default —</option>${lhs}
+            </select>
+          </div>
+          <div class="pf-more-field">
+            <label class="ph-label">Terms Template</label>
+            <select class="ph-input ph-input-sm pf-terms-template">
+              <option value="">— None —</option>${terms}
+            </select>
+          </div>
+          <div class="pf-more-field" style="grid-column:1 / -1">
+            <label class="ph-label">Remarks / Notes</label>
+            <textarea class="ph-input pf-remarks" rows="2" style="width:100%;resize:vertical;min-height:50px" placeholder="Optional internal notes…"></textarea>
+          </div>
+        </div>
+      </details>`;
+  },
+
+  /** Serialize the header "More options" fields into an extras dict suitable
+   *  for the backend payload.  `scopeEl` is the container that owns the
+   *  elements (pass the modal body or the specific form card).
+   */
+  readHeaderExtras(scopeEl, kind) {
+    if (!scopeEl) return {};
+    const val = sel => (scopeEl.querySelector(sel)?.value || '').trim();
+    const num = sel => {
+      const v = parseFloat(scopeEl.querySelector(sel)?.value);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    };
+    const extras = {};
+    const put = (k, v) => { if (v) extras[k] = v; };
+
+    put('taxes_and_charges',              val('.pf-taxes-template'));
+    put('cost_center',                    val('.pf-cost-center'));
+    put('project',                        val('.pf-project'));
+    put('letter_head',                    val('.pf-letter-head'));
+    put('tc_name',                        val('.pf-terms-template'));
+    put('apply_discount_on',              val('.pf-apply-disc-on'));
+    put('additional_discount_percentage', num('.pf-add-disc-pct') || null);
+    put('discount_amount',                num('.pf-add-disc-amt') || null);
+    const rem = val('.pf-remarks'); if (rem) extras.remarks = rem;
+
+    if (kind === 'pr' || kind === 'pi') {
+      put('bill_no',   val('.pf-bill-no'));
+      put('bill_date', val('.pf-bill-date'));
+    }
+    if (kind === 'pi') {
+      put('due_date',               val('.pf-due-date'));
+      put('payment_terms_template', val('.pf-payment-terms'));
+      if (scopeEl.querySelector('.pf-update-stock')?.checked) extras.update_stock = 1;
+    }
+    return extras;
+  },
+
+  /** HTML for a row's advanced-fields drawer (per-item details).
+   *  `opts`: { kind, idx, sym, isBatched, warehouses, itemTaxTemplates, costCenters, projects }
+   */
+  rowAdvancedHTML(opts) {
+    const { kind, idx, sym = '₨', isBatched = false } = opts;
+    const L = this._lookups || {};
+    const whs    = (opts.warehouses       || L.warehouses       || []);
+    const itts   = (opts.itemTaxTemplates || L.item_tax_templates || []);
+    const ccs    = (opts.costCenters      || L.cost_centers     || []);
+    const prjs   = (opts.projects         || L.projects         || []);
+
+    const whOpts  = whs.map(w  => this._opt('', w.name)).join('');
+    const ittOpts = itts.map(t => this._opt('', t.name, t.title || t.name)).join('');
+    const ccOpts  = ccs.map(c  => this._opt('', c.name, c.cost_center_name || c.name)).join('');
+    const prjOpts = prjs.map(p => this._opt('', p.name, p.project_name || p.name)).join('');
+
+    const batchCard = isBatched ? `
+      <div class="pf-batch-card">
+        <div class="pf-batch-card-head">
+          ${icon('layers')} <span>Batch Details</span>
+          <span class="pf-batch-hint">ERPNext convention: one batch = one row. Split the item to add another batch.</span>
+        </div>
+        <div class="pf-batch-grid">
+          <div class="pf-row-field">
+            <label class="ph-label">Batch / Lot No ${kind !== 'po' ? '<span style="color:var(--ph-danger)">*</span>' : ''}</label>
+            <input type="text" class="ph-input ph-input-sm pf-row-batch" data-idx="${idx}"
+              placeholder="e.g. LOT-${new Date().getFullYear()}-001"
+              style="font-family:var(--ph-font-mono)" />
+          </div>
+          <div class="pf-row-field">
+            <label class="ph-label">Mfg Date</label>
+            <input type="date" class="ph-input ph-input-sm pf-row-mfg" data-idx="${idx}" />
+          </div>
+          <div class="pf-row-field">
+            <label class="ph-label">Expiry Date</label>
+            <input type="date" class="ph-input ph-input-sm pf-row-exp" data-idx="${idx}" />
+          </div>
+        </div>
+      </div>` : '';
+
+    return `
+      <tr class="pf-row-adv" data-idx="${idx}" style="display:none">
+        <td colspan="99" class="pf-row-adv-td">
+          <div class="pf-row-adv-inner">
+            ${batchCard}
+            <div class="pf-adv-section-label">${icon('settings-2')} Line Options <span style="color:var(--ph-text-muted);font-weight:400">(optional)</span></div>
+            <div class="pf-adv-grid">
+              <div class="pf-row-field">
+                <label class="ph-label">Warehouse</label>
+                <select class="ph-input ph-input-sm pf-row-warehouse" data-idx="${idx}">
+                  <option value="">— Default —</option>${whOpts}
+                </select>
+              </div>
+              <div class="pf-row-field">
+                <label class="ph-label">Discount %</label>
+                <input type="number" class="ph-input ph-input-sm pf-row-disc-pct" data-idx="${idx}"
+                  min="0" max="100" step="0.01" placeholder="0" />
+              </div>
+              <div class="pf-row-field">
+                <label class="ph-label">Item Tax Template</label>
+                <select class="ph-input ph-input-sm pf-row-itt" data-idx="${idx}">
+                  <option value="">— Default —</option>${ittOpts}
+                </select>
+              </div>
+              <div class="pf-row-field">
+                <label class="ph-label">Cost Center</label>
+                <select class="ph-input ph-input-sm pf-row-cc" data-idx="${idx}">
+                  <option value="">— Default —</option>${ccOpts}
+                </select>
+              </div>
+              <div class="pf-row-field">
+                <label class="ph-label">Project</label>
+                <select class="ph-input ph-input-sm pf-row-prj" data-idx="${idx}">
+                  <option value="">— None —</option>${prjOpts}
+                </select>
+              </div>
+              <div class="pf-row-field" style="grid-column:1 / -1">
+                <label class="ph-label">Description / Note</label>
+                <input type="text" class="ph-input ph-input-sm pf-row-desc" data-idx="${idx}"
+                  placeholder="Optional line-level note…" />
+              </div>
+            </div>
+          </div>
+        </td>
+      </tr>`;
+  },
+
+  /** Read the advanced per-row fields from `scopeEl` for row `idx` and merge
+   *  them onto the item dict.  Returns the item dict unchanged if the drawer
+   *  was never opened. */
+  readRowAdvanced(scopeEl, idx, item) {
+    if (!scopeEl) return item;
+    const q = sel => scopeEl.querySelector(`${sel}[data-idx="${idx}"]`);
+    const v = sel => (q(sel)?.value || '').trim();
+    const n = sel => {
+      const x = parseFloat(q(sel)?.value);
+      return Number.isFinite(x) && x > 0 ? x : 0;
+    };
+    const wh   = v('.pf-row-warehouse'); if (wh)   item.warehouse        = wh;
+    const dpct = n('.pf-row-disc-pct');  if (dpct) item.discount_percentage = dpct;
+    const itt  = v('.pf-row-itt');       if (itt)  item.item_tax_template = itt;
+    const cc   = v('.pf-row-cc');        if (cc)   item.cost_center      = cc;
+    const prj  = v('.pf-row-prj');       if (prj)  item.project          = prj;
+    const dsc  = v('.pf-row-desc');      if (dsc)  item.description      = dsc;
+    const bid  = v('.pf-row-batch');     if (bid)  item.batch_no         = bid;
+    const mfg  = v('.pf-row-mfg');       if (mfg)  item.mfg_date         = mfg;
+    const exp  = v('.pf-row-exp');       if (exp)  item.expiry_date      = exp;
+    return item;
+  },
+
+  /** Attach a toggle button inside a table cell that shows/hides the
+   *  associated advanced-row.  `btn` is the toggle element, `advRow` is
+   *  the <tr> rendered via rowAdvancedHTML. */
+  wireRowToggle(btn, advRow) {
+    if (!btn || !advRow) return;
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      const open = advRow.style.display !== 'none';
+      advRow.style.display = open ? 'none' : '';
+      btn.classList.toggle('is-open', !open);
+      btn.innerHTML = open ? icon('chevron-down') : icon('chevron-up');
+    });
+  },
+
+  /** HTML for the grand-total bar shown below an items table. */
+  grandTotalBarHTML(sym = '₨', opts = {}) {
+    const label = opts.label || 'Grand Total';
+    return `
+      <div class="pf-grand-total-bar">
+        <div>
+          <div class="pf-gt-label">${label}</div>
+          <div class="pf-gt-meta pf-gt-count">0 items</div>
+        </div>
+        <div class="pf-gt-value">${_formatCurrency(0, sym)}</div>
+      </div>`;
+  },
+
+  /** Compute grand total from items[] (qty × rate, minus per-line discount %)
+   *  and render into the .pf-grand-total-bar inside `scopeEl`. */
+  updateGrandTotal(scopeEl, items, sym = '₨') {
+    if (!scopeEl) return 0;
+    const bar = scopeEl.querySelector('.pf-grand-total-bar');
+    if (!bar) return 0;
+    const valid = (items || []).filter(it => it && it.item_code && (parseFloat(it.qty) || 0) > 0);
+    const total = valid.reduce((sum, it) => {
+      const qty  = parseFloat(it.qty)  || 0;
+      const rate = parseFloat(it.rate) || 0;
+      const dpct = parseFloat(it.discount_percentage) || 0;
+      const net  = rate * (1 - dpct / 100);
+      return sum + qty * net;
+    }, 0);
+    bar.querySelector('.pf-gt-value').textContent = _formatCurrency(total, sym);
+    const countEl = bar.querySelector('.pf-gt-count');
+    if (countEl) countEl.textContent = `${valid.length} item${valid.length === 1 ? '' : 's'}`;
+    return total;
   },
 };
 
@@ -3194,7 +5550,9 @@ const Pages = {
                 { label:'Suppliers',         icon:'users',            path:'/pharmacy/suppliers',          show: App.access?.suppliers },
                 { label:'Customers',         icon:'user',             path:'/pharmacy/customers',          show: App.access?.customers },
                 { label:'Credit',            icon:'credit-card',      path:'/pharmacy/credit',             show: App.access?.credit },
-                { label:'Cash Mgmt',         icon:'wallet',           path:'/pharmacy/cash',               show: App.access?.cash },
+                { label:'Shift & Cash',      icon:'clock',            path:'/pharmacy/shifts',             show: App.access?.shifts },
+                { label:'Shift Management',  icon:'calendar-clock',   path:'/pharmacy/shift-management',   show: App.access?.['shift-management'] },
+                { label:'Employees',         icon:'users-round',      path:'/pharmacy/employees',          show: App.access?.employees },
                 { label:'Payments',          icon:'banknote',         path:'/pharmacy/payments',           show: App.access?.payments },
                 { label:'Reports',           icon:'bar-chart',        path:'/pharmacy/reports/sales',      show: App.access?.reports },
                 { label:'Users',             icon:'user-cog',         path:'/pharmacy/users',              show: App.access?.users },
@@ -3608,7 +5966,7 @@ const Pages = {
           <div class="ph-med-stock-bar"><div class="ph-med-stock-fill ph-med-sf-${sc}" style="width:${pct}%"></div></div>
         </div>
         <div class="ph-med-card-actions">
-          <button class="ph-btn ph-btn-ghost ph-btn-sm ph-med-edit-btn" data-edit-med="${_escape(item.item_code)}" title="Edit">${icon('edit-2')}</button>
+          <button class="ph-btn ph-btn-ghost ph-btn-sm ph-med-edit-btn" data-edit-med="${_escape(item.item_code)}" title="Edit" style="color:#8B5CF6">${icon('pencil')}</button>
         </div>
       </div>`;
     },
@@ -3639,8 +5997,8 @@ const Pages = {
           <td>${item.standard_rate ? _formatCurrency(item.standard_rate) : '—'}</td>
           <td><span class="ph-pill ph-pill-${sc}">${qty.toLocaleString()}</span></td>
           <td style="white-space:nowrap">
-            <button class="ph-btn ph-btn-ghost ph-btn-sm ph-med-view-row" data-view-med="${_escape(item.item_code)}">View</button>
-            <button class="ph-btn ph-btn-secondary ph-btn-sm" data-edit-med="${_escape(item.item_code)}">${icon('edit-2')} Edit</button>
+            <button class="ph-btn ph-btn-view ph-btn-sm ph-med-view-row" data-view-med="${_escape(item.item_code)}">${icon('eye')} View</button>
+            <button class="ph-btn ph-btn-edit ph-btn-sm" data-edit-med="${_escape(item.item_code)}">${icon('pencil')} Edit</button>
           </td></tr>`;
       }).join('');
       return `<table class="ph-table"><thead><tr>
@@ -4252,11 +6610,25 @@ const Pages = {
       { label: 'Medicines',   path: '/pharmacy/medicines' },
       { label: 'Categories',  path: '/pharmacy/categories' },
     ],
+    // State
+    _nodes: new Map(),
+    _childrenOf: new Map(),       // parent name ('' = root) -> [names]
+    _loadedChildren: new Set(),   // parents whose children are fetched
+    _expanded: new Set(),
+    _selected: null,
+    _view: 'tree',                // 'tree' | 'cards' | 'flat'
+    _itemSearch: '',
 
     render(container, path, boot) {
       this._container = container;
       this._boot = boot;
-      this._all = [];
+      this._nodes = new Map();
+      this._childrenOf = new Map();
+      this._loadedChildren = new Set();
+      this._expanded = new Set();
+      this._selected = null;
+      this._view = this._view || 'tree';
+      this._itemSearch = '';
 
       container.innerHTML = `
         <div class="ph-page-header">
@@ -4265,96 +6637,876 @@ const Pages = {
             <p class="ph-page-subtitle" id="catSubtitle">Loading…</p>
           </div>
           <div class="ph-page-actions">
-            <button class="ph-btn ph-btn-info ph-btn-sm" id="catRefresh">${icon('refresh-cw')} Refresh</button>
+            <button class="ph-btn ph-btn-primary ph-btn-sm" id="catNewRootBtn">${icon('plus')} New Category</button>
           </div>
         </div>
 
-        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
-          <div class="ph-card-body" style="padding:var(--ph-space-3)">
-            <div style="position:relative;max-width:400px">
-              <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
-              <input type="search" id="catSearch" class="ph-input" placeholder="Filter categories…" style="padding-left:36px" />
+        <div class="ph-subtoolbar">
+          <div class="ph-view-toggle" role="tablist" aria-label="View">
+            <button class="ph-view-btn is-active" data-view="tree"  type="button">${icon('git-branch')} Tree</button>
+            <button class="ph-view-btn"           data-view="cards" type="button">${icon('grid')} Cards</button>
+            <button class="ph-view-btn"           data-view="flat"  type="button">${icon('list')} Flat</button>
+          </div>
+          <div class="ph-subtoolbar-right">
+            <button class="ph-btn ph-btn-ghost ph-btn-sm" id="catRefresh" title="Reload">${icon('refresh-cw')} Refresh</button>
+            <button class="ph-btn ph-btn-ghost ph-btn-sm" id="catExpandAll" title="Expand all (Tree view)">${icon('chevron-down')} Expand</button>
+            <button class="ph-btn ph-btn-ghost ph-btn-sm" id="catCollapseAll" title="Collapse all">${icon('chevron-up')} Collapse</button>
+          </div>
+        </div>
+
+        <div id="catViewHost"></div>`;
+
+      container.querySelector('#catRefresh').addEventListener('click', () => this._reload());
+      container.querySelector('#catExpandAll').addEventListener('click', () => this._expandAll());
+      container.querySelector('#catCollapseAll').addEventListener('click', () => this._collapseAll());
+      container.querySelector('#catNewRootBtn').addEventListener('click', () => this._openCrudModal({ parent: '' }));
+      container.querySelectorAll('.ph-view-btn').forEach(btn =>
+        btn.addEventListener('click', () => this._switchView(btn.dataset.view))
+      );
+
+      this._mountView();
+      this._loadChildren('').then(() => {
+        // Lazily preload the whole set when switching to flat/cards view
+        this._renderActive();
+      });
+    },
+
+    _mountView() {
+      const host = this._container.querySelector('#catViewHost');
+      if (!host) return;
+      if (this._view === 'tree') {
+        host.innerHTML = `
+          <div class="ph-cat-split">
+            <div class="ph-cat-left ph-card">
+              <div class="ph-card-body" style="padding:10px 12px">
+                <div style="position:relative;margin-bottom:10px">
+                  <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                  <input type="search" id="catFilter" class="ph-input ph-input-sm" placeholder="Filter by name…" style="padding-left:36px;width:100%;box-sizing:border-box" />
+                </div>
+                <div class="ph-cat-tree-head">
+                  <span style="flex:1">Category</span>
+                  <span class="ph-cat-col ph-cat-col-sm" title="Direct + descendant items">Items</span>
+                  <span class="ph-cat-col"              title="Sum of actual_qty across all items in subtree">Stock</span>
+                  <span class="ph-cat-col"              title="Sum of stock_value across items in subtree">Value</span>
+                  <span class="ph-cat-col ph-cat-col-sm" title="Items at or below their safety-stock level">Low</span>
+                  <span class="ph-cat-col-actions"></span>
+                </div>
+                <div id="catTreeRoot" style="max-height:72vh;overflow:auto">
+                  <div style="display:grid;place-items:center;height:140px"><div class="ph-spinner ph-spinner-lg"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="ph-cat-right ph-card">
+              <div class="ph-card-body" id="catDetail" style="min-height:400px">
+                ${this._emptyDetailHTML()}
+              </div>
+            </div>
+          </div>`;
+        host.querySelector('#catFilter').addEventListener('input',
+          _debounce(e => this._applyFilter(e.target.value), 250));
+      } else if (this._view === 'cards') {
+        host.innerHTML = `
+          <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+            <div class="ph-card-body" style="padding:var(--ph-space-3);display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+              <div style="position:relative;flex:1;max-width:400px">
+                <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                <input type="search" id="catFilter" class="ph-input" placeholder="Filter by name…" style="padding-left:36px;width:100%;box-sizing:border-box" />
+              </div>
+              <span style="font-size:11px;color:var(--ph-text-muted)">Click a card to open its full detail.</span>
             </div>
           </div>
-        </div>
-
-        <div id="catGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--ph-space-4)">
-          ${[1,2,3,4,5,6].map(() => `
-            <div class="ph-card" style="cursor:pointer">
-              <div class="ph-card-body">
-                <div class="ph-skeleton ph-skeleton-title" style="width:70%;margin-bottom:8px"></div>
-                <div class="ph-skeleton ph-skeleton-text" style="width:50%"></div>
+          <div id="catCardGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--ph-space-4)"></div>`;
+        host.querySelector('#catFilter').addEventListener('input',
+          _debounce(e => this._applyFilter(e.target.value), 250));
+      } else {
+        host.innerHTML = `
+          <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+            <div class="ph-card-body" style="padding:var(--ph-space-3);display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+              <div style="position:relative;flex:1;max-width:400px">
+                <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                <input type="search" id="catFilter" class="ph-input" placeholder="Filter by name…" style="padding-left:36px;width:100%;box-sizing:border-box" />
               </div>
-            </div>`).join('')}
-        </div>`;
-
-      const searchInput = container.querySelector('#catSearch');
-      searchInput.addEventListener('input', _debounce(() => this._filter(searchInput.value), 250));
-      container.querySelector('#catRefresh').addEventListener('click', () => this._load());
-      this._load();
-    },
-
-    async _load() {
-      const c    = this._container;
-      const grid = c.querySelector('#catGrid');
-      const sub  = c.querySelector('#catSubtitle');
-      grid.innerHTML = `${[1,2,3,4,5,6].map(() => `<div class="ph-card"><div class="ph-card-body"><div class="ph-skeleton ph-skeleton-title" style="width:70%;margin-bottom:8px"></div><div class="ph-skeleton ph-skeleton-text" style="width:50%"></div></div></div>`).join('')}`;
-
-      try {
-        const result = await API.call('pharmacy_pos.pharmacy_pos.api.catalog.get_categories', {});
-        this._all = Array.isArray(result) ? result : (result.categories || result.items || []);
-        if (sub) sub.textContent = `${this._all.length} categor${this._all.length !== 1 ? 'ies' : 'y'}`;
-        this._render(this._all);
-      } catch (err) {
-        grid.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+            </div>
+          </div>
+          <div class="ph-card"><div class="ph-card-body" style="padding:0">
+            <div class="ph-table-wrap">
+              <table class="ph-table ph-table-sm">
+                <thead><tr>
+                  <th>Category</th>
+                  <th>Parent</th>
+                  <th style="text-align:right">Items</th>
+                  <th style="text-align:right">Stock</th>
+                  <th style="text-align:right">Value</th>
+                  <th style="text-align:right">Low Stock</th>
+                  <th style="width:120px"></th>
+                </tr></thead>
+                <tbody id="catFlatBody"></tbody>
+              </table>
+            </div>
+          </div></div>`;
+        host.querySelector('#catFilter').addEventListener('input',
+          _debounce(e => this._applyFilter(e.target.value), 250));
       }
     },
 
-    _filter(query) {
-      const q = (query || '').toLowerCase();
-      const filtered = q ? this._all.filter(c =>
-        (c.name || '').toLowerCase().includes(q) ||
-        (c.parent_item_group || '').toLowerCase().includes(q)
-      ) : this._all;
-      this._render(filtered);
+    _switchView(view) {
+      if (this._view === view) return;
+      this._view = view;
+      this._container.querySelectorAll('.ph-view-btn').forEach(b =>
+        b.classList.toggle('is-active', b.dataset.view === view));
+      this._mountView();
+      // Non-tree views need the full catalog of groups loaded
+      if (view !== 'tree') {
+        this._loadAllNodes().then(() => this._renderActive());
+      } else {
+        this._renderActive();
+      }
     },
 
-    _render(cats) {
-      const grid = this._container.querySelector('#catGrid');
-      if (!cats.length) {
-        grid.innerHTML = `
-          <div style="grid-column:1/-1" class="ph-empty">
-            ${icon('layers','ph-empty-icon')}
-            <p class="ph-empty-title">No categories found</p>
-            <p class="ph-empty-desc">Try a different search.</p>
-          </div>`;
+    async _loadAllNodes() {
+      // Walk the tree and fetch every node once so cards/flat have full data
+      const pending = [''];
+      const visited = new Set();
+      while (pending.length) {
+        const p = pending.shift();
+        if (visited.has(p)) continue;
+        visited.add(p);
+        if (!this._loadedChildren.has(p)) {
+          await this._loadChildren(p);
+        }
+        (this._childrenOf.get(p) || []).forEach(n => {
+          const nd = this._nodes.get(n);
+          if (nd && nd.is_group) pending.push(n);
+        });
+      }
+    },
+
+    _renderActive() {
+      if (this._view === 'tree')  this._renderTree();
+      else if (this._view === 'cards') this._renderCards();
+      else this._renderFlat();
+    },
+
+    _emptyDetailHTML() {
+      return `
+        <div class="ph-empty" style="padding:48px 16px">
+          ${icon('layers','ph-empty-icon')}
+          <p class="ph-empty-title">Select a category</p>
+          <p class="ph-empty-desc">Pick a node from the tree on the left to see its full detail, items and nested stats.</p>
+        </div>`;
+    },
+
+    async _loadChildren(parent) {
+      try {
+        const rows = await API.call('pharmacy_pos.pharmacy_pos.api.catalog.get_item_group_tree', { parent });
+        (rows || []).forEach(n => this._nodes.set(n.name, n));
+        this._childrenOf.set(parent, (rows || []).map(n => n.name));
+        this._loadedChildren.add(parent);
+        return rows || [];
+      } catch (err) {
+        Toast.error(err.message, 'Load failed');
+        return [];
+      }
+    },
+
+    async _ensureChildrenLoaded(parent) {
+      if (this._loadedChildren.has(parent)) return;
+      await this._loadChildren(parent);
+    },
+
+    _nodeStatsSummary() {
+      let totalGroups = this._nodes.size;
+      let totalItems  = 0;
+      this._nodes.forEach(n => { if (!n.parent_item_group) totalItems += (n.total_items || 0); });
+      return { totalGroups, totalItems };
+    },
+
+    _renderTree() {
+      const sub = this._container.querySelector('#catSubtitle');
+      const root = this._container.querySelector('#catTreeRoot');
+      const topNames = this._childrenOf.get('') || [];
+      if (!topNames.length) {
+        root.innerHTML = `<div class="ph-empty" style="padding:32px 16px"><p class="ph-empty-title">No categories</p><p class="ph-empty-desc">Create your first root category to get started.</p></div>`;
+        if (sub) sub.textContent = '0 categories';
         return;
       }
-      grid.innerHTML = cats.map(cat => {
-        const count = cat.item_count || cat.medicine_count || 0;
+      const html = topNames.map(name => this._renderNode(name, 0)).join('');
+      root.innerHTML = html;
+      const { totalGroups, totalItems } = this._nodeStatsSummary();
+      if (sub) sub.textContent = `${totalGroups} categor${totalGroups === 1 ? 'y' : 'ies'} · ${totalItems} top-level items`;
+      this._wireTreeEvents(root);
+    },
+
+    _renderNode(name, depth) {
+      const n = this._nodes.get(name);
+      if (!n) return '';
+      const isGroup  = !!n.is_group;
+      const isOpen   = this._expanded.has(name);
+      const selected = this._selected === name;
+      const sym      = this._boot?.settings?.currency_symbol || '₨';
+
+      const chevron = isGroup
+        ? `<button class="ph-cat-chev" data-name="${_escape(name)}" title="${isOpen ? 'Collapse' : 'Expand'}">${icon(isOpen ? 'chevron-down' : 'chevron-right')}</button>`
+        : `<span class="ph-cat-chev-placeholder"></span>`;
+
+      let childrenHTML = '';
+      if (isGroup && isOpen) {
+        const kids = this._childrenOf.get(name) || [];
+        childrenHTML = kids.length
+          ? kids.map(k => this._renderNode(k, depth + 1)).join('')
+          : `<div class="ph-cat-empty-child" style="padding-left:${(depth + 1) * 22 + 20}px">No sub-categories.</div>`;
+      }
+
+      return `
+        <div class="ph-cat-node${selected ? ' is-selected' : ''}" data-name="${_escape(name)}">
+          <div class="ph-cat-row" data-name="${_escape(name)}" style="padding-left:${depth * 22 + 6}px">
+            ${chevron}
+            <span class="ph-cat-icon ${isGroup ? (isOpen ? 'is-group is-open' : 'is-group') : 'is-leaf'}">${icon(isGroup ? (isOpen ? 'folder-open' : 'folder') : 'tag')}</span>
+            <span class="ph-cat-label" title="${_escape(name)}">
+              ${_escape(n.item_group_name || name)}
+              ${isGroup ? '<span class="ph-pill ph-pill-info" style="font-size:9px;margin-left:6px">Group</span>' : ''}
+            </span>
+            <span class="ph-cat-col ph-cat-col-sm">${(n.total_items || 0).toLocaleString()}${(n.direct_items ?? 0) !== (n.total_items ?? 0) ? `<span class="ph-cat-col-sub">${n.direct_items || 0} direct</span>` : ''}</span>
+            <span class="ph-cat-col">${Number(n.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            <span class="ph-cat-col">${_formatCurrency(n.stock_value || 0, sym)}</span>
+            <span class="ph-cat-col ph-cat-col-sm">
+              ${(n.low_stock || 0) > 0
+                ? `<span class="ph-pill ph-pill-warning" style="font-size:10px">${n.low_stock}</span>`
+                : `<span style="color:var(--ph-text-muted)">—</span>`}
+            </span>
+            <span class="ph-cat-col-actions">
+              <button class="ph-icon-btn cat-add" data-name="${_escape(name)}" title="Add child">${icon('plus')}</button>
+              <button class="ph-icon-btn cat-edit" data-name="${_escape(name)}" title="Edit" style="color:#8B5CF6">${icon('pencil')}</button>
+              <button class="ph-icon-btn cat-del" data-name="${_escape(name)}" title="Delete" style="color:#DC2626">${icon('trash-2')}</button>
+            </span>
+          </div>
+          ${childrenHTML}
+        </div>`;
+    },
+
+    _wireTreeEvents(scope) {
+      scope.querySelectorAll('.ph-cat-chev').forEach(btn => {
+        btn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          this._toggleNode(btn.dataset.name);
+        });
+      });
+      scope.querySelectorAll('.ph-cat-row').forEach(row => {
+        row.addEventListener('click', ev => {
+          if (ev.target.closest('.ph-cat-chev, .cat-add, .cat-edit, .cat-del')) return;
+          this._selectNode(row.dataset.name);
+        });
+      });
+      scope.querySelectorAll('.cat-add').forEach(btn =>
+        btn.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ parent: btn.dataset.name }); }));
+      scope.querySelectorAll('.cat-edit').forEach(btn =>
+        btn.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ edit: btn.dataset.name }); }));
+      scope.querySelectorAll('.cat-del').forEach(btn =>
+        btn.addEventListener('click', ev => { ev.stopPropagation(); this._deleteNode(btn.dataset.name); }));
+    },
+
+    async _toggleNode(name) {
+      if (this._expanded.has(name)) {
+        this._expanded.delete(name);
+        this._renderTree();
+        return;
+      }
+      await this._ensureChildrenLoaded(name);
+      this._expanded.add(name);
+      this._renderTree();
+    },
+
+    async _expandAll() {
+      // Iteratively load+expand every known group.  Capped to avoid runaway
+      // loads on huge trees — if there are more than 200 groups loaded we
+      // stop and let the user drill in manually.
+      const MAX = 200;
+      let safety = 0, added = true;
+      while (added && safety++ < MAX) {
+        added = false;
+        const groups = [];
+        this._nodes.forEach(n => { if (n.is_group && !this._loadedChildren.has(n.name)) groups.push(n.name); });
+        if (!groups.length) break;
+        await Promise.all(groups.map(g => this._loadChildren(g)));
+        added = true;
+      }
+      this._nodes.forEach(n => { if (n.is_group) this._expanded.add(n.name); });
+      this._renderTree();
+    },
+
+    _collapseAll() {
+      this._expanded.clear();
+      this._renderTree();
+    },
+
+    _applyFilter(q) {
+      if (this._view === 'tree') {
+        const qq = (q || '').trim().toLowerCase();
+        const root = this._container.querySelector('#catTreeRoot');
+        if (!root) return;
+        if (!qq) { root.querySelectorAll('.ph-cat-row').forEach(r => r.style.display = ''); return; }
+        root.querySelectorAll('.ph-cat-row').forEach(r => {
+          const label = (r.querySelector('.ph-cat-label')?.textContent || '').toLowerCase();
+          r.style.display = label.includes(qq) ? '' : 'none';
+        });
+      } else if (this._view === 'cards') {
+        this._renderCards();
+      } else {
+        this._renderFlat();
+      }
+    },
+
+    async _selectNode(name, { preserveSearch = false } = {}) {
+      this._selected = name;
+      if (!preserveSearch) this._itemSearch = '';
+      if (this._view === 'tree') this._renderTree();
+      const panel = this._container.querySelector('#catDetail');
+      if (!panel) {
+        // Not in tree view — open detail inline in a modal instead
+        this._openDetailModal(name);
+        return;
+      }
+      panel.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
+      try {
+        const d = await API.call('pharmacy_pos.pharmacy_pos.api.catalog.get_item_group_detail',
+          { name, item_search: this._itemSearch });
+        this._renderDetail(d, panel);
+      } catch (err) {
+        panel.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    async _openDetailModal(name) {
+      Modal.open({
+        title: `${icon('layers')} Category — ${_escape(name)}`,
+        body: `<div style="display:grid;place-items:center;height:160px"><div class="ph-spinner ph-spinner-lg"></div></div>`,
+        size: 'xxl',
+      });
+      try {
+        const d = await API.call('pharmacy_pos.pharmacy_pos.api.catalog.get_item_group_detail',
+          { name, item_search: this._itemSearch });
+        const body = document.getElementById('phModalBody');
+        this._renderDetail(d, body);
+      } catch (err) {
+        document.getElementById('phModalBody').innerHTML =
+          `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    _renderDetail(d, panel) {
+      panel = panel || this._container.querySelector('#catDetail');
+      if (!panel) return;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const crumb = (d.breadcrumb || []).map((p, i, arr) =>
+        `<span>${_escape(p)}</span>${i < arr.length - 1 ? `<span style="color:var(--ph-text-muted);margin:0 6px">›</span>` : ''}`
+      ).join('');
+
+      const statCard = (label, value, meta = '') => `
+        <div class="ph-info-card">
+          <span class="ph-info-card-label">${label}</span>
+          <span class="ph-info-card-value">${value}</span>
+          ${meta ? `<span style="font-size:11px;color:var(--ph-text-muted);margin-top:2px">${meta}</span>` : ''}
+        </div>`;
+
+      const items     = d.direct_items_sample || [];
+      const buyingPl  = d.buying_price_list  || '';
+      const sellingPl = d.selling_price_list || '';
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+          <div>
+            <div style="font-size:11px;color:var(--ph-text-muted);display:flex;flex-wrap:wrap;gap:4px;align-items:center">${crumb}</div>
+            <h2 style="margin:4px 0 0;font-size:var(--ph-text-xl);font-weight:700">
+              ${icon(d.is_group ? 'folder' : 'tag')} ${_escape(d.item_group_name || d.name)}
+              ${d.is_group ? '<span class="ph-pill ph-pill-info" style="font-size:10px;margin-left:8px">Group</span>' : ''}
+            </h2>
+          </div>
+          <div class="ph-detail-actions">
+            <button class="ph-btn ph-btn-new ph-btn-sm cat-add" data-name="${_escape(d.name)}">${icon('plus')} Add Child</button>
+            <button class="ph-btn ph-btn-edit ph-btn-sm cat-edit" data-name="${_escape(d.name)}">${icon('pencil')} Edit</button>
+            <button class="ph-btn ph-btn-delete ph-btn-sm cat-del" data-name="${_escape(d.name)}">${icon('trash-2')} Delete</button>
+          </div>
+        </div>
+
+        <div class="ph-info-cards" style="margin-bottom:16px">
+          ${statCard('Total items (subtree)',  (d.total_items || 0).toLocaleString(), `${d.direct_items || 0} directly in this node`)}
+          ${statCard('Stock on hand',          Number(d.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 }))}
+          ${statCard('Stock value',            _formatCurrency(d.stock_value || 0, sym))}
+          ${statCard('Low-stock items',        (d.low_stock || 0).toLocaleString(), (d.low_stock || 0) > 0 ? 'At or below safety stock' : 'All healthy')}
+          ${statCard('Child groups',           (d.children || 0).toLocaleString())}
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <div style="font-weight:600;font-size:var(--ph-text-sm)">
+            ${icon('package')} Direct items
+            <span style="color:var(--ph-text-muted);font-weight:400">${items.length >= 100 ? '(first 100 shown — refine with search)' : `(${items.length})`}</span>
+          </div>
+          <div style="position:relative;max-width:300px;flex:1;min-width:200px">
+            <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+            <input type="search" id="catItemSearch" class="ph-input ph-input-sm"
+              placeholder="Search item, code, barcode…"
+              value="${_escape(this._itemSearch || '')}"
+              style="padding-left:34px;width:100%;box-sizing:border-box" />
+          </div>
+        </div>
+
+        ${items.length ? `
+          <div class="ph-table-wrap" style="max-height:420px;overflow:auto">
+            <table class="ph-table ph-table-sm">
+              <thead><tr>
+                <th>Item</th>
+                <th style="text-align:right;width:110px">Stock</th>
+                <th style="text-align:right;width:110px" title="${_escape(buyingPl || 'Standard Rate')}">Buy${buyingPl ? '' : '*'}</th>
+                <th style="text-align:right;width:110px" title="${_escape(sellingPl || 'Standard Rate')}">Sell${sellingPl ? '' : '*'}</th>
+                <th style="text-align:right;width:90px">Safety</th>
+                <th style="width:60px"></th>
+              </tr></thead>
+              <tbody>
+                ${items.map(it => {
+                  const low = (it.safety_stock || 0) > 0 && (it.stock_qty || 0) <= it.safety_stock;
+                  const disabled = !!it.disabled;
+                  const buyR = it.buying_rate != null && it.buying_rate !== '' ? Number(it.buying_rate) : null;
+                  const sellR = it.selling_rate != null && it.selling_rate !== '' ? Number(it.selling_rate) : null;
+                  const stdR = Number(it.standard_rate || 0);
+                  return `<tr class="cat-item-row" data-code="${_escape(it.item_code)}" style="cursor:pointer${disabled ? ';opacity:.5' : ''}">
+                    <td>
+                      <div style="font-weight:500;display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+                        ${_escape(it.item_name || it.item_code)}
+                        ${it.has_batch_no ? `<span class="ph-pill ph-pill-info" style="font-size:9px">${icon('layers')} Batch · ${it.batch_count || 0}</span>` : ''}
+                        ${disabled ? '<span class="ph-pill ph-pill-danger" style="font-size:9px">Disabled</span>' : ''}
+                      </div>
+                      <div style="font-size:11px;color:var(--ph-text-muted);display:flex;flex-wrap:wrap;gap:6px">
+                        <span>${_escape(it.item_code)}</span>
+                        ${it.primary_barcode ? `<span style="font-family:var(--ph-font-mono)">${icon('barcode')} ${_escape(it.primary_barcode)}</span>` : ''}
+                        ${it.uom ? `<span>UOM: ${_escape(it.uom)}</span>` : ''}
+                      </div>
+                    </td>
+                    <td style="text-align:right;${low ? 'color:var(--ph-warning);font-weight:600' : ''}">${Number(it.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                    <td style="text-align:right">${buyR != null ? _formatCurrency(buyR, sym) : `<span style="color:var(--ph-text-muted)">${_formatCurrency(stdR, sym)}</span>`}</td>
+                    <td style="text-align:right">${sellR != null ? _formatCurrency(sellR, sym) : `<span style="color:var(--ph-text-muted)">${_formatCurrency(stdR, sym)}</span>`}</td>
+                    <td style="text-align:right">${it.safety_stock || 0}</td>
+                    <td style="text-align:right"><button class="ph-icon-btn cat-item-edit" data-code="${_escape(it.item_code)}" title="Edit item + prices">${icon('edit-2')}</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          ${(!buyingPl || !sellingPl) ? `<div style="font-size:11px;color:var(--ph-text-muted);margin-top:6px">* Fallback to Standard Rate — no ${!buyingPl ? 'buying' : ''}${(!buyingPl && !sellingPl) ? ' / ' : ''}${!sellingPl ? 'selling' : ''} price list configured.</div>` : ''}
+        ` : `<div class="ph-empty" style="padding:24px">${icon('package','ph-empty-icon')}<p class="ph-empty-title">${this._itemSearch ? 'No matching items' : 'No direct items'}</p><p class="ph-empty-desc">${d.is_group ? 'Items in child groups are counted in the subtree totals above.' : (this._itemSearch ? 'Clear the search to see all items.' : 'Add items under this category from the Medicines page.')}</p></div>`}`;
+
+      panel.querySelector('.cat-add')?.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ parent: ev.currentTarget.dataset.name }); });
+      panel.querySelector('.cat-edit')?.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ edit: ev.currentTarget.dataset.name }); });
+      panel.querySelector('.cat-del')?.addEventListener('click',  ev => { ev.stopPropagation(); this._deleteNode(ev.currentTarget.dataset.name); });
+
+      panel.querySelector('#catItemSearch')?.addEventListener('input',
+        _debounce(e => { this._itemSearch = e.target.value || ''; this._selectNode(d.name, { preserveSearch: true }); }, 280));
+
+      panel.querySelectorAll('.cat-item-row').forEach(row => {
+        row.addEventListener('click', ev => {
+          if (ev.target.closest('.cat-item-edit')) return; // handled below
+          this._openItemModal(row.dataset.code);
+        });
+      });
+      panel.querySelectorAll('.cat-item-edit').forEach(btn =>
+        btn.addEventListener('click', ev => { ev.stopPropagation(); this._openItemModal(btn.dataset.code); }));
+    },
+
+    _renderCards() {
+      const host = this._container.querySelector('#catCardGrid');
+      if (!host) return;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const q = (this._container.querySelector('#catFilter')?.value || '').toLowerCase().trim();
+      const sub = this._container.querySelector('#catSubtitle');
+      const nodes = Array.from(this._nodes.values())
+        .filter(n => !q || (n.item_group_name || n.name || '').toLowerCase().includes(q))
+        .sort((a, b) => (a.item_group_name || '').localeCompare(b.item_group_name || ''));
+
+      if (sub) sub.textContent = `${nodes.length} categor${nodes.length === 1 ? 'y' : 'ies'}`;
+      if (!nodes.length) {
+        host.innerHTML = `<div style="grid-column:1/-1" class="ph-empty" style="padding:32px">${icon('layers','ph-empty-icon')}<p class="ph-empty-title">No categories match</p></div>`;
+        return;
+      }
+
+      host.innerHTML = nodes.map(n => {
+        const parent = n.parent_item_group ? `<div style="font-size:11px;color:var(--ph-text-muted)">${icon('corner-up-left')} ${_escape(n.parent_item_group)}</div>` : '';
         return `
-          <div class="ph-card ph-cat-card" style="cursor:pointer;transition:box-shadow .15s"
-            data-path="/pharmacy/medicines" role="button" tabindex="0"
-            onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.1)'"
-            onmouseout="this.style.boxShadow=''">
-            <div class="ph-card-body">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
-                <div style="width:36px;height:36px;border-radius:8px;background:rgba(13,148,136,.1);color:var(--ph-primary);display:grid;place-items:center">
-                  ${icon('layers')}
-                </div>
-                <span class="ph-pill ${count > 0 ? 'ph-pill-success' : 'ph-pill-neutral'}">${count} med${count !== 1 ? 's' : ''}</span>
+          <div class="ph-cat-card2" data-name="${_escape(n.name)}" role="button" tabindex="0">
+            <div class="ph-cat-card2-top">
+              <div class="ph-cat-card2-icon ${n.is_group ? 'is-group' : ''}">${icon(n.is_group ? 'folder' : 'tag')}</div>
+              <div>
+                <div class="ph-cat-card2-title">${_escape(n.item_group_name || n.name)}</div>
+                ${parent}
               </div>
-              <div style="font-size:var(--ph-text-base);font-weight:700;margin-bottom:4px">${_escape(cat.name)}</div>
-              ${cat.parent_item_group ? `<div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">${_escape(cat.parent_item_group)}</div>` : ''}
+            </div>
+            <div class="ph-cat-card2-stats">
+              <div><span>Items</span><strong>${(n.total_items || 0).toLocaleString()}</strong></div>
+              <div><span>Stock</span><strong>${Number(n.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>
+              <div><span>Value</span><strong>${_formatCurrency(n.stock_value || 0, sym)}</strong></div>
+              <div><span>Low</span><strong style="color:${(n.low_stock || 0) > 0 ? 'var(--ph-warning)' : 'var(--ph-text)'}">${n.low_stock || 0}</strong></div>
+            </div>
+            <div class="ph-cat-card2-actions">
+              <button class="ph-icon-btn cat-add" data-name="${_escape(n.name)}" title="Add child">${icon('plus')}</button>
+              <button class="ph-icon-btn cat-edit" data-name="${_escape(n.name)}" title="Edit" style="color:#8B5CF6">${icon('pencil')}</button>
+              <button class="ph-icon-btn cat-del" data-name="${_escape(n.name)}" title="Delete" style="color:#DC2626">${icon('trash-2')}</button>
             </div>
           </div>`;
       }).join('');
-
-      grid.querySelectorAll('.ph-cat-card').forEach(card => {
-        const navigate = () => App.router.navigate(card.dataset.path);
-        card.addEventListener('click', navigate);
-        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') navigate(); });
+      host.querySelectorAll('.ph-cat-card2').forEach(card => {
+        const open = () => this._openDetailModal(card.dataset.name);
+        card.addEventListener('click', ev => {
+          if (ev.target.closest('.cat-add,.cat-edit,.cat-del')) return;
+          open();
+        });
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(); });
       });
+      host.querySelectorAll('.cat-add').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ parent: b.dataset.name }); }));
+      host.querySelectorAll('.cat-edit').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ edit: b.dataset.name }); }));
+      host.querySelectorAll('.cat-del').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._deleteNode(b.dataset.name); }));
+    },
+
+    _renderFlat() {
+      const body = this._container.querySelector('#catFlatBody');
+      if (!body) return;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const q = (this._container.querySelector('#catFilter')?.value || '').toLowerCase().trim();
+      const sub = this._container.querySelector('#catSubtitle');
+      const nodes = Array.from(this._nodes.values())
+        .filter(n => !q || (n.item_group_name || n.name || '').toLowerCase().includes(q) || (n.parent_item_group || '').toLowerCase().includes(q))
+        .sort((a, b) => (a.item_group_name || '').localeCompare(b.item_group_name || ''));
+
+      if (sub) sub.textContent = `${nodes.length} categor${nodes.length === 1 ? 'y' : 'ies'}`;
+      if (!nodes.length) {
+        body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--ph-text-muted)">No categories match</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = nodes.map(n => `
+        <tr class="cat-flat-row" data-name="${_escape(n.name)}" style="cursor:pointer">
+          <td>
+            <div style="font-weight:500">${icon(n.is_group ? 'folder' : 'tag')} ${_escape(n.item_group_name || n.name)}
+              ${n.is_group ? '<span class="ph-pill ph-pill-info" style="font-size:9px;margin-left:4px">Group</span>' : ''}
+            </div>
+            <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(n.name)}</div>
+          </td>
+          <td style="color:var(--ph-text-muted)">${_escape(n.parent_item_group || '—')}</td>
+          <td style="text-align:right">${(n.total_items || 0).toLocaleString()}</td>
+          <td style="text-align:right">${Number(n.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+          <td style="text-align:right">${_formatCurrency(n.stock_value || 0, sym)}</td>
+          <td style="text-align:right">${(n.low_stock || 0) > 0 ? `<span class="ph-pill ph-pill-warning" style="font-size:10px">${n.low_stock}</span>` : '<span style="color:var(--ph-text-muted)">—</span>'}</td>
+          <td style="text-align:right">
+            <button class="ph-icon-btn cat-add" data-name="${_escape(n.name)}" title="Add child">${icon('plus')}</button>
+            <button class="ph-icon-btn cat-edit" data-name="${_escape(n.name)}" title="Edit" style="color:#8B5CF6">${icon('pencil')}</button>
+            <button class="ph-icon-btn cat-del" data-name="${_escape(n.name)}" title="Delete" style="color:#DC2626">${icon('trash-2')}</button>
+          </td>
+        </tr>`).join('');
+
+      body.querySelectorAll('.cat-flat-row').forEach(row => {
+        row.addEventListener('click', ev => {
+          if (ev.target.closest('.cat-add,.cat-edit,.cat-del')) return;
+          this._openDetailModal(row.dataset.name);
+        });
+      });
+      body.querySelectorAll('.cat-add').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ parent: b.dataset.name }); }));
+      body.querySelectorAll('.cat-edit').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ edit: b.dataset.name }); }));
+      body.querySelectorAll('.cat-del').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._deleteNode(b.dataset.name); }));
+    },
+
+    async _openItemModal(itemCode) {
+      Modal.open({
+        title: `${icon('package')} Edit Item — ${_escape(itemCode)}`,
+        body: `<div style="display:grid;place-items:center;height:160px"><div class="ph-spinner ph-spinner-lg"></div></div>`,
+        size: 'xl',
+      });
+      let data;
+      try {
+        data = await API.call('pharmacy_pos.pharmacy_pos.api.catalog.get_item_full', { item_code: itemCode });
+      } catch (err) {
+        document.getElementById('phModalBody').innerHTML =
+          `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+        return;
+      }
+      this._renderItemModal(data);
+    },
+
+    _renderItemModal(d) {
+      const mb = document.getElementById('phModalBody');
+      if (!mb) return;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const batches = d.batches || [];
+
+      mb.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+          <div>
+            <label class="ph-label">Item Name</label>
+            <input type="text" id="imItemName" class="ph-input ph-input-sm" value="${_escape(d.item_name || '')}" />
+          </div>
+          <div>
+            <label class="ph-label">Stock UOM</label>
+            <input type="text" id="imStockUom" class="ph-input ph-input-sm" value="${_escape(d.stock_uom || '')}" />
+          </div>
+          <div>
+            <label class="ph-label" title="Default rate used when no price list applies">Standard Rate (${sym})</label>
+            <input type="number" id="imStdRate" step="0.01" min="0" class="ph-input ph-input-sm" value="${Number(d.standard_rate || 0).toFixed(2)}" />
+          </div>
+          <div>
+            <label class="ph-label">Safety Stock</label>
+            <input type="number" id="imSafety" step="1" min="0" class="ph-input ph-input-sm" value="${Number(d.safety_stock || 0)}" />
+          </div>
+        </div>
+
+        <div class="pf-batch-card" style="margin-top:14px">
+          <div class="pf-batch-card-head">
+            ${icon('dollar-sign')} <span>Price-list rates</span>
+            <span class="pf-batch-hint">Saving updates <strong>Item Price</strong> rows for the active lists. Set to 0 to clear.</span>
+          </div>
+          <div class="pf-batch-grid" style="grid-template-columns:1fr 1fr">
+            <div>
+              <label class="ph-label">Buying rate${d.buying_price_list ? ` — <span style="color:var(--ph-text-muted);font-weight:400">${_escape(d.buying_price_list)}</span>` : ' <span style="color:var(--ph-warning)">(no buying list configured)</span>'}</label>
+              <input type="number" id="imBuyRate" step="0.01" min="0" class="ph-input ph-input-sm"
+                value="${Number(d.buying_rate || 0).toFixed(2)}" ${d.buying_price_list ? '' : 'disabled'} />
+            </div>
+            <div>
+              <label class="ph-label">Selling rate${d.selling_price_list ? ` — <span style="color:var(--ph-text-muted);font-weight:400">${_escape(d.selling_price_list)}</span>` : ' <span style="color:var(--ph-warning)">(no selling list configured)</span>'}</label>
+              <input type="number" id="imSellRate" step="0.01" min="0" class="ph-input ph-input-sm"
+                value="${Number(d.selling_rate || 0).toFixed(2)}" ${d.selling_price_list ? '' : 'disabled'} />
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <label class="ph-label">Description / Note</label>
+          <textarea id="imDesc" rows="2" class="ph-input" style="width:100%;resize:vertical;min-height:50px">${_escape(d.description || '')}</textarea>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:var(--ph-text-sm);user-select:none">
+          <input type="checkbox" id="imDisabled" ${d.disabled ? 'checked' : ''} />
+          <span>Disabled (hide from pickers)</span>
+        </label>
+
+        <div style="margin-top:16px">
+          <div style="font-weight:600;font-size:var(--ph-text-sm);margin-bottom:6px;display:flex;align-items:center;gap:6px">
+            ${icon('info')} Stock & identifiers
+          </div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:var(--ph-text-sm);color:var(--ph-text-muted);padding:10px 12px;background:var(--ph-surface-2);border-radius:8px">
+            <span><strong style="color:var(--ph-text)">${Number(d.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong> on hand</span>
+            <span>${d.has_batch_no ? `${batches.length} batches` : 'Not batch-tracked'}</span>
+            <span>${(d.barcodes || []).length} barcode${(d.barcodes || []).length === 1 ? '' : 's'}</span>
+          </div>
+        </div>
+
+        ${(d.barcodes || []).length ? `
+          <div style="margin-top:10px">
+            <div style="font-size:11px;color:var(--ph-text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em;font-weight:600">${icon('barcode')} Barcodes</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${d.barcodes.map(b => `<span class="ph-pill ph-pill-neutral" style="font-family:var(--ph-font-mono)">${_escape(b.barcode)}${b.barcode_type ? ` · ${_escape(b.barcode_type)}` : ''}</span>`).join('')}
+            </div>
+          </div>` : ''}
+
+        ${d.has_batch_no ? `
+          <div style="margin-top:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <div style="font-weight:600;font-size:var(--ph-text-sm)">${icon('layers')} Batches <span style="color:var(--ph-text-muted);font-weight:400">(${batches.length})</span></div>
+            </div>
+            ${batches.length ? `
+              <div class="ph-table-wrap" style="max-height:260px;overflow:auto">
+                <table class="ph-table ph-table-sm">
+                  <thead><tr>
+                    <th>Batch ID</th>
+                    <th>Mfg Date</th>
+                    <th>Expiry</th>
+                    <th style="text-align:right">On hand</th>
+                    <th>Status</th>
+                  </tr></thead>
+                  <tbody>
+                    ${batches.map(b => {
+                      const exp = b.expiry_date || '';
+                      const today = new Date().toISOString().slice(0, 10);
+                      const expired = exp && exp < today;
+                      const expiringSoon = exp && !expired && (new Date(exp) - Date.now() < 90 * 86400 * 1000);
+                      return `<tr>
+                        <td style="font-family:var(--ph-font-mono)">${_escape(b.batch_id || b.name)}</td>
+                        <td>${_formatDate(b.manufacturing_date)}</td>
+                        <td style="${expired ? 'color:var(--ph-danger);font-weight:600' : expiringSoon ? 'color:var(--ph-warning)' : ''}">${_formatDate(exp)}</td>
+                        <td style="text-align:right">${Number(b.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                        <td>${expired ? '<span class="ph-pill ph-pill-danger" style="font-size:10px">Expired</span>' : expiringSoon ? '<span class="ph-pill ph-pill-warning" style="font-size:10px">Expiring soon</span>' : b.disabled ? '<span class="ph-pill ph-pill-neutral" style="font-size:10px">Disabled</span>' : '<span class="ph-pill ph-pill-success" style="font-size:10px">Active</span>'}</td>
+                      </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted);padding:10px 12px;background:var(--ph-surface-2);border-radius:8px">No batches yet. They're created at Purchase Receipt time.</div>`}
+          </div>
+        ` : ''}
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:12px;border-top:1px solid var(--ph-border)">
+          <button class="ph-btn ph-btn-secondary" onclick="Modal.close()">Cancel</button>
+          <button class="ph-btn ph-btn-primary" id="imSaveBtn">${icon('save')} Save Item + Prices</button>
+        </div>`;
+
+      mb.querySelector('#imSaveBtn').addEventListener('click', async () => {
+        const btn = mb.querySelector('#imSaveBtn');
+        const payload = {
+          item_code: d.item_code,
+          fields: JSON.stringify({
+            item_name:     mb.querySelector('#imItemName').value.trim(),
+            stock_uom:     mb.querySelector('#imStockUom').value.trim() || d.stock_uom,
+            standard_rate: parseFloat(mb.querySelector('#imStdRate').value) || 0,
+            safety_stock:  parseInt(mb.querySelector('#imSafety').value) || 0,
+            description:   mb.querySelector('#imDesc').value,
+            disabled:      mb.querySelector('#imDisabled').checked ? 1 : 0,
+          }),
+        };
+        const buyEl = mb.querySelector('#imBuyRate');
+        const sellEl = mb.querySelector('#imSellRate');
+        if (buyEl && !buyEl.disabled)  payload.buying_rate  = parseFloat(buyEl.value) || 0;
+        if (sellEl && !sellEl.disabled) payload.selling_rate = parseFloat(sellEl.value) || 0;
+        btn.disabled = true;
+        btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Saving…`;
+        try {
+          await API.call('pharmacy_pos.pharmacy_pos.api.catalog.update_item_with_prices', payload);
+          Toast.success(`Updated ${d.item_name}`, 'Item saved');
+          Modal.close();
+          // Refresh the current detail view so new numbers show through
+          if (this._selected) {
+            if (this._container.querySelector('#catDetail')) {
+              this._selectNode(this._selected, { preserveSearch: true });
+            }
+          }
+        } catch (err) {
+          Toast.error(err.message, 'Save failed');
+          btn.disabled = false;
+          btn.innerHTML = `${icon('save')} Save Item + Prices`;
+        }
+      });
+    },
+
+    _openCrudModal({ parent = '', edit = '' } = {}) {
+      const isEdit = !!edit;
+      const target = isEdit ? this._nodes.get(edit) : null;
+      // Flat list of all known groups for the parent selector
+      const parentOpts = [];
+      this._nodes.forEach(n => {
+        if (!n.is_group) return;
+        if (isEdit && n.name === edit) return; // can't be own parent
+        parentOpts.push(n);
+      });
+      parentOpts.sort((a, b) => (a.item_group_name || '').localeCompare(b.item_group_name || ''));
+
+      const bodyHTML = `
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <label class="ph-label">Category Name <span style="color:var(--ph-danger)">*</span></label>
+            <input type="text" id="catFmName" class="ph-input"
+              value="${_escape(target?.item_group_name || '')}"
+              placeholder="e.g. Antibiotics" />
+          </div>
+          <div>
+            <label class="ph-label">Parent Category</label>
+            <select id="catFmParent" class="ph-input">
+              <option value="">— Root (no parent) —</option>
+              ${parentOpts.map(n => {
+                const sel = isEdit
+                  ? (target?.parent_item_group === n.name ? 'selected' : '')
+                  : (parent === n.name ? 'selected' : '');
+                return `<option value="${_escape(n.name)}" ${sel}>${_escape(n.item_group_name || n.name)}</option>`;
+              }).join('')}
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:var(--ph-text-sm);user-select:none">
+            <input type="checkbox" id="catFmIsGroup" ${(target?.is_group) ? 'checked' : ''} />
+            <span><strong>Is a group</strong> — can contain child categories (uncheck for a leaf category that holds items)</span>
+          </label>
+        </div>`;
+
+      const footer = document.createElement('div');
+      footer.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;width:100%';
+      footer.innerHTML = `
+        <button class="ph-btn ph-btn-secondary" id="catFmCancel">Cancel</button>
+        <button class="ph-btn ph-btn-primary" id="catFmSave">${icon('save')} ${isEdit ? 'Save Changes' : 'Create Category'}</button>`;
+
+      Modal.open({
+        title: `${icon(isEdit ? 'edit-2' : 'plus')} ${isEdit ? 'Edit Category' : 'New Category'}${parent ? ` under ${_escape(this._nodes.get(parent)?.item_group_name || parent)}` : ''}`,
+        body: bodyHTML, footer, size: 'md',
+      });
+
+      footer.querySelector('#catFmCancel').addEventListener('click', () => Modal.close());
+      footer.querySelector('#catFmSave').addEventListener('click', async () => {
+        const name     = document.getElementById('catFmName').value.trim();
+        const parentVal= document.getElementById('catFmParent').value;
+        const isGroup  = document.getElementById('catFmIsGroup').checked ? 1 : 0;
+        if (!name) { Toast.warning('Category name is required', 'Required'); return; }
+
+        const saveBtn = footer.querySelector('#catFmSave');
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Saving…`;
+        try {
+          if (isEdit) {
+            await API.call('pharmacy_pos.pharmacy_pos.api.catalog.update_item_group', {
+              name: edit, item_group_name: name,
+              parent_item_group: parentVal, is_group: isGroup,
+            });
+            Toast.success(`Updated ${name}`, 'Category');
+          } else {
+            await API.call('pharmacy_pos.pharmacy_pos.api.catalog.create_item_group', {
+              item_group_name: name,
+              parent_item_group: parentVal,
+              is_group: isGroup,
+            });
+            Toast.success(`Created ${name}`, 'Category');
+            if (parentVal) this._expanded.add(parentVal);
+          }
+          Modal.close();
+          await this._reload({ preserveExpansion: true });
+        } catch (err) {
+          Toast.error(err.message, 'Save failed');
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = `${icon('save')} ${isEdit ? 'Save Changes' : 'Create Category'}`;
+        }
+      });
+    },
+
+    async _deleteNode(name) {
+      const n = this._nodes.get(name);
+      if (!n) return;
+      const ok = await Modal.confirm({
+        title: 'Delete category',
+        message: `Delete “${n.item_group_name || name}”? This cannot be undone. Groups with child categories or items cannot be deleted.`,
+        confirmLabel: 'Delete',
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        await API.call('pharmacy_pos.pharmacy_pos.api.catalog.delete_item_group', { name });
+        Toast.success(`Deleted ${n.item_group_name || name}`, 'Category');
+        if (this._selected === name) this._selected = null;
+        await this._reload({ preserveExpansion: true });
+      } catch (err) {
+        Toast.error(err.message, 'Delete failed');
+      }
+    },
+
+    async _reload({ preserveExpansion = false } = {}) {
+      const prevExpanded = preserveExpansion ? new Set(this._expanded) : new Set();
+      this._nodes.clear();
+      this._childrenOf.clear();
+      this._loadedChildren.clear();
+      this._expanded.clear();
+      await this._loadChildren('');
+      for (const name of prevExpanded) {
+        if (this._nodes.has(name)) {
+          await this._loadChildren(name);
+          this._expanded.add(name);
+        }
+      }
+      if (this._view !== 'tree') await this._loadAllNodes();
+      this._renderActive();
+      if (this._selected && this._nodes.has(this._selected)) {
+        this._selectNode(this._selected);
+      } else {
+        this._selected = null;
+        const panel = this._container.querySelector('#catDetail');
+        if (panel) panel.innerHTML = this._emptyDetailHTML();
+      }
     },
   },
 
@@ -4367,12 +7519,15 @@ const Pages = {
       { label: 'Suppliers',  path: '/pharmacy/suppliers' },
     ],
     _page: 1,
-    _pageSize: 50,
+    _pageSize: 25,
+    _filters: { search: '', group: '', supplier_type: '', status: 'active', sort_by: 'name_asc' },
+    _options: { groups: [], types: [] },
 
-    render(container, path, boot) {
+    async render(container, path, boot) {
       this._container = container;
       this._boot = boot;
       this._page = 1;
+      this._filters = { search: '', group: '', supplier_type: '', status: 'active', sort_by: 'name_asc' };
 
       container.innerHTML = `
         <div class="ph-page-header">
@@ -4381,22 +7536,57 @@ const Pages = {
             <p class="ph-page-subtitle" id="supSubtitle">Loading…</p>
           </div>
           <div class="ph-page-actions">
-            <button class="ph-btn ph-btn-info ph-btn-sm" id="supRefresh">${icon('refresh-cw')} Refresh</button>
+            <button class="ph-btn ph-btn-info ph-btn-sm" id="supRefresh" title="Refresh">${icon('refresh-cw')} Refresh</button>
             <button class="ph-btn ph-btn-primary ph-btn-sm" id="supAddBtn">${icon('plus-circle')} Add Supplier</button>
           </div>
         </div>
 
         <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
           <div class="ph-card-body" style="padding:var(--ph-space-3)">
-            <div style="display:flex;gap:var(--ph-space-3);align-items:flex-end">
-              <div style="flex:1">
-                <label class="ph-label" style="font-size:var(--ph-text-xs)">Search Suppliers</label>
+            <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:flex-end">
+              <div style="flex:2;min-width:220px">
+                <label class="ph-label" style="font-size:var(--ph-text-xs)">Search</label>
                 <div style="position:relative">
-                  <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
-                  <input type="search" id="supSearch" class="ph-input ph-input-sm" placeholder="Name, group, or country…" style="padding-left:32px" />
+                  <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                  <input type="search" id="supSearch" class="ph-input ph-input-sm" placeholder="Name, mobile, email, ID…" style="padding-left:34px;width:100%;box-sizing:border-box" />
                 </div>
               </div>
-              <div><label class="ph-label" style="font-size:var(--ph-text-xs)">&nbsp;</label><button class="ph-btn ph-btn-primary ph-btn-sm" id="supApply" style="display:block">${icon('search')} Search</button></div>
+              <div style="min-width:160px">
+                <label class="ph-label" style="font-size:var(--ph-text-xs)">Group</label>
+                <select id="supGroup" class="ph-input ph-input-sm" style="width:100%;box-sizing:border-box">
+                  <option value="">All Groups</option>
+                </select>
+              </div>
+              <div style="min-width:140px">
+                <label class="ph-label" style="font-size:var(--ph-text-xs)">Type</label>
+                <select id="supType" class="ph-input ph-input-sm" style="width:100%;box-sizing:border-box">
+                  <option value="">All Types</option>
+                </select>
+              </div>
+              <div style="min-width:130px">
+                <label class="ph-label" style="font-size:var(--ph-text-xs)">Status</label>
+                <select id="supStatus" class="ph-input ph-input-sm" style="width:100%;box-sizing:border-box">
+                  <option value="active">Active</option>
+                  <option value="disabled">Disabled</option>
+                  <option value="all">All</option>
+                </select>
+              </div>
+              <div style="min-width:160px">
+                <label class="ph-label" style="font-size:var(--ph-text-xs)">Sort By</label>
+                <select id="supSort" class="ph-input ph-input-sm" style="width:100%;box-sizing:border-box">
+                  <option value="name_asc">Name (A–Z)</option>
+                  <option value="name_desc">Name (Z–A)</option>
+                  <option value="balance_desc">Highest Balance</option>
+                  <option value="balance_asc">Lowest Balance</option>
+                  <option value="po_desc">Most Purchase Orders</option>
+                  <option value="recent">Most Recent PO</option>
+                  <option value="created_desc">Newest Added</option>
+                </select>
+              </div>
+              <div>
+                <label class="ph-label" style="font-size:var(--ph-text-xs)">&nbsp;</label>
+                <button class="ph-btn ph-btn-ghost ph-btn-sm" id="supReset" style="display:block" title="Reset filters">${icon('x-circle')} Reset</button>
+              </div>
             </div>
           </div>
         </div>
@@ -4410,34 +7600,96 @@ const Pages = {
         </div>
         <div class="ph-pagination" id="supPagination"></div>`;
 
-      container.querySelector('#supApply').addEventListener('click', () => { this._page = 1; this._load(); });
-      container.querySelector('#supSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { this._page = 1; this._load(); } });
-      container.querySelector('#supRefresh').addEventListener('click', () => { this._page = 1; this._load(); });
+      container.querySelector('#supRefresh').addEventListener('click', () => this._refreshAll());
       container.querySelector('#supAddBtn').addEventListener('click', () => this._openFormSupplier(null));
+      container.querySelector('#supReset').addEventListener('click', () => this._resetFilters());
+
+      const search = container.querySelector('#supSearch');
+      search.addEventListener('input', () => {
+        clearTimeout(this._searchT);
+        this._searchT = setTimeout(() => {
+          this._filters.search = search.value;
+          this._page = 1;
+          this._load();
+        }, 300);
+      });
+
+      container.querySelector('#supGroup').addEventListener('change', e => {
+        this._filters.group = e.target.value; this._page = 1; this._load();
+      });
+      container.querySelector('#supType').addEventListener('change', e => {
+        this._filters.supplier_type = e.target.value; this._page = 1; this._load();
+      });
+      container.querySelector('#supStatus').addEventListener('change', e => {
+        this._filters.status = e.target.value; this._page = 1; this._load();
+      });
+      container.querySelector('#supSort').addEventListener('change', e => {
+        this._filters.sort_by = e.target.value; this._page = 1; this._load();
+      });
+
+      await Promise.all([this._loadFilterOptions(), this._load()]);
+    },
+
+    _resetFilters() {
+      this._filters = { search: '', group: '', supplier_type: '', status: 'active', sort_by: 'name_asc' };
+      this._page = 1;
+      const c = this._container;
+      c.querySelector('#supSearch').value = '';
+      c.querySelector('#supGroup').value  = '';
+      c.querySelector('#supType').value   = '';
+      c.querySelector('#supStatus').value = 'active';
+      c.querySelector('#supSort').value   = 'name_asc';
       this._load();
+    },
+
+    _refreshAll() {
+      this._loadFilterOptions();
+      this._load();
+    },
+
+    async _loadFilterOptions() {
+      try {
+        const opt = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_supplier_filter_options', {});
+        this._options = opt || { groups: [], types: [] };
+        const gSel = this._container.querySelector('#supGroup');
+        const tSel = this._container.querySelector('#supType');
+        if (gSel) {
+          const cur = this._filters.group;
+          gSel.innerHTML = `<option value="">All Groups</option>` +
+            (opt.groups || []).map(g => `<option value="${_escape(g.name)}" ${g.name===cur?'selected':''}>${_escape(g.name)} (${g.cnt || 0})</option>`).join('');
+        }
+        if (tSel) {
+          const cur = this._filters.supplier_type;
+          tSel.innerHTML = `<option value="">All Types</option>` +
+            (opt.types || []).map(t => `<option value="${_escape(t)}" ${t===cur?'selected':''}>${_escape(t)}</option>`).join('');
+        }
+      } catch (_e) { /* non-fatal */ }
     },
 
     async _load() {
       const c    = this._container;
       const wrap = c.querySelector('#supTableWrap');
       const sub  = c.querySelector('#supSubtitle');
-      const search = c.querySelector('#supSearch')?.value || '';
       wrap.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
 
       try {
         const result = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_suppliers', {
-          search, page: this._page, page_size: this._pageSize,
+          ...this._filters,
+          page: this._page,
+          page_size: this._pageSize,
         });
         const suppliers = Array.isArray(result) ? result : (result.suppliers || result.items || []);
         const total     = result.total || suppliers.length;
-        if (sub) sub.textContent = `${total.toLocaleString()} supplier${total !== 1 ? 's' : ''}`;
+        const sumTxt    = `${total.toLocaleString()} supplier${total !== 1 ? 's' : ''}`;
+        const filtered  = this._filters.search || this._filters.group || this._filters.supplier_type || this._filters.status !== 'active';
+        if (sub) sub.textContent = filtered ? `${sumTxt} · filtered` : sumTxt;
 
         if (!suppliers.length) {
           wrap.innerHTML = `
             <div class="ph-empty" style="padding:var(--ph-space-8)">
               ${icon('truck','ph-empty-icon')}
               <p class="ph-empty-title">No suppliers found</p>
-              <p class="ph-empty-desc">Add suppliers through Frappe desk or try a different search.</p>
+              <p class="ph-empty-desc">${filtered ? 'Try adjusting filters or clear the search.' : 'Click <strong>Add Supplier</strong> to create your first supplier.'}</p>
             </div>`;
           c.querySelector('#supPagination').innerHTML = '';
           return;
@@ -4447,37 +7699,65 @@ const Pages = {
           <div class="ph-table-wrap">
             <table class="ph-table">
               <thead><tr>
-                <th>Supplier Name</th><th>Group</th><th>Country</th>
-                <th>Type</th><th style="text-align:right">PO Count</th><th style="text-align:right">Balance</th><th></th>
+                <th>Supplier</th>
+                <th>Contact</th>
+                <th>Group / Type</th>
+                <th style="text-align:right">POs</th>
+                <th style="text-align:right">Last PO</th>
+                <th style="text-align:right">Outstanding</th>
+                <th style="text-align:right;width:140px"></th>
               </tr></thead>
               <tbody>
-                ${suppliers.map(s => `
-                  <tr>
-                    <td><strong>${_escape(s.supplier_name || s.name)}</strong></td>
-                    <td>${_escape(s.supplier_group || '-')}</td>
-                    <td>${_escape(s.country || '-')}</td>
-                    <td>${_escape(s.supplier_type || '-')}</td>
-                    <td style="text-align:right">${(s.po_count || 0).toLocaleString()}</td>
-                    <td style="text-align:right;font-weight:500;color:${(s.balance || 0) > 0 ? 'var(--ph-danger,#EF4444)' : 'var(--ph-text-muted)'}">${_formatCurrency(s.balance || 0)}</td>
-                    <td style="white-space:nowrap">
-                      <button class="ph-btn ph-btn-secondary ph-btn-sm sup-edit-btn"
-                        data-name="${_escape(s.name || s.supplier_name)}"
-                        data-sname="${_escape(s.supplier_name || s.name)}"
-                        data-mobile="${_escape(s.mobile_no || '')}"
-                        data-email="${_escape(s.email_id || '')}"
-                        data-country="${_escape(s.country || '')}">
-                        ${icon('edit-2')} Edit
-                      </button>
-                    </td>
-                  </tr>`).join('')}
+                ${suppliers.map(s => this._rowHTML(s)).join('')}
               </tbody>
             </table>
           </div>`;
 
+        wrap.querySelectorAll('tr[data-sup]').forEach(tr => {
+          tr.addEventListener('click', e => {
+            if (e.target.closest('button, a')) return;
+            this._openDetail(tr.dataset.sup);
+          });
+        });
+        wrap.querySelectorAll('.sup-view-btn').forEach(btn => {
+          btn.addEventListener('click', e => { e.stopPropagation(); this._openDetail(btn.dataset.name); });
+        });
         wrap.querySelectorAll('.sup-edit-btn').forEach(btn => {
-          btn.addEventListener('click', () =>
-            this._openFormSupplier(btn.dataset.name, btn.dataset.sname, btn.dataset.mobile, btn.dataset.email, btn.dataset.country)
-          );
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            this._openFormSupplier(btn.dataset.name, {
+              supplier_name:  btn.dataset.sname,
+              supplier_group: btn.dataset.sgroup,
+              supplier_type:  btn.dataset.stype,
+              mobile_no:      btn.dataset.mobile,
+              email_id:       btn.dataset.email,
+              country:        btn.dataset.country,
+            });
+          });
+        });
+        wrap.querySelectorAll('.sup-toggle-btn').forEach(btn => {
+          btn.addEventListener('click', async e => {
+            e.stopPropagation();
+            const name     = btn.dataset.name;
+            const toDisable = btn.dataset.disabled === '0';
+            const ok = await Modal.confirm({
+              title: toDisable ? 'Disable Supplier?' : 'Enable Supplier?',
+              message: toDisable
+                ? `"${name}" will be hidden from new POs and purchase invoices. You can re-enable any time.`
+                : `"${name}" will become available for new POs again.`,
+              confirmLabel: toDisable ? 'Disable' : 'Enable',
+              danger: toDisable,
+            });
+            if (!ok) return;
+            try {
+              await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.toggle_supplier_disabled',
+                { name, disabled: toDisable ? 1 : 0 });
+              Toast.success(toDisable ? 'Supplier disabled.' : 'Supplier enabled.');
+              this._refreshAll();
+            } catch (err) {
+              Toast.error(err.message, 'Action Failed');
+            }
+          });
         });
 
         const pages = Math.ceil(total / this._pageSize);
@@ -4491,54 +7771,352 @@ const Pages = {
       }
     },
 
-    _openFormSupplier(name, sname='', mobile='', email='', country='') {
-      const isEdit = !!name;
+    _rowHTML(s) {
+      const disabled = !!s.disabled;
+      const bal = Number(s.balance || 0);
+      const balColor = bal > 0 ? 'var(--ph-danger)' : 'var(--ph-text-muted)';
+      const initials = ((s.supplier_name || s.name || '?').trim()[0] || '?').toUpperCase();
+      const contact = [
+        s.mobile_no ? `<div style="display:flex;align-items:center;gap:4px">${icon('phone')}<span>${_escape(s.mobile_no)}</span></div>` : '',
+        s.email_id  ? `<div style="display:flex;align-items:center;gap:4px;color:var(--ph-text-muted);font-size:11px">${icon('mail')}<span>${_escape(s.email_id)}</span></div>` : '',
+      ].filter(Boolean).join('');
+      return `
+        <tr data-sup="${_escape(s.name)}" style="cursor:pointer${disabled ? ';opacity:.55' : ''}">
+          <td>
+            <div style="display:flex;gap:10px;align-items:center">
+              <div style="width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:var(--ph-primary-muted);color:var(--ph-primary-darker);display:grid;place-items:center;font-weight:700;font-size:13px">${_escape(initials)}</div>
+              <div>
+                <div style="font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                  ${_escape(s.supplier_name || s.name)}
+                  ${disabled ? `<span class="ph-pill ph-pill-danger" style="font-size:9px">Disabled</span>` : ''}
+                </div>
+                <div style="font-size:11px;color:var(--ph-text-muted);font-family:var(--ph-font-mono)">${_escape(s.name)}${s.country ? ` · ${_escape(s.country)}` : ''}</div>
+              </div>
+            </div>
+          </td>
+          <td>${contact || `<span style="color:var(--ph-text-muted);font-style:italic">No contact info</span>`}</td>
+          <td>
+            <div>${s.supplier_group ? `<span class="ph-pill ph-pill-neutral" style="font-size:10px">${_escape(s.supplier_group)}</span>` : '<span style="color:var(--ph-text-muted)">—</span>'}</div>
+            <div style="font-size:11px;color:var(--ph-text-muted);margin-top:2px">${_escape(s.supplier_type || '')}</div>
+          </td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums">${(s.po_count || 0).toLocaleString()}</td>
+          <td style="text-align:right;color:var(--ph-text-muted);font-size:11px">${s.last_po_date ? _escape(s.last_po_date) : '—'}</td>
+          <td style="text-align:right;font-weight:600;color:${balColor};font-variant-numeric:tabular-nums">${_formatCurrency(bal)}</td>
+          <td style="text-align:right;white-space:nowrap">
+            <div style="display:inline-flex;gap:4px">
+              <button class="ph-btn ph-btn-ghost ph-btn-sm sup-view-btn"
+                data-name="${_escape(s.name)}" title="View details"
+                style="color:var(--ph-info)">${icon('eye')}</button>
+              <button class="ph-btn ph-btn-ghost ph-btn-sm sup-edit-btn"
+                data-name="${_escape(s.name)}"
+                data-sname="${_escape(s.supplier_name || s.name)}"
+                data-sgroup="${_escape(s.supplier_group || '')}"
+                data-stype="${_escape(s.supplier_type || '')}"
+                data-mobile="${_escape(s.mobile_no || '')}"
+                data-email="${_escape(s.email_id || '')}"
+                data-country="${_escape(s.country || '')}"
+                title="Edit"
+                style="color:var(--ph-warning)">${icon('edit-2')}</button>
+              <button class="ph-btn ph-btn-ghost ph-btn-sm sup-toggle-btn"
+                data-name="${_escape(s.name)}" data-disabled="${disabled ? 1 : 0}"
+                title="${disabled ? 'Enable supplier' : 'Disable supplier'}"
+                style="color:var(--ph-${disabled ? 'success' : 'danger'})">
+                ${disabled ? icon('check-circle') : icon('slash')}
+              </button>
+            </div>
+          </td>
+        </tr>`;
+    },
+
+    async _openDetail(name) {
       Modal.open({
-        title: isEdit ? 'Edit Supplier' : 'Add Supplier',
+        title: `${icon('truck')} ${_escape(name)}`,
+        body:  `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`,
+        size:  'xl',
+      });
+      try {
+        const d = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_supplier_detail', { name });
+        this._renderDetail(d);
+      } catch (err) {
+        document.getElementById('phModalBody').innerHTML =
+          `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    _renderDetail(d) {
+      const t = d.totals || {};
+      const body = document.getElementById('phModalBody');
+      const title = document.getElementById('phModalTitle');
+      if (title) title.innerHTML =
+        `${icon('truck')} ${_escape(d.supplier_name || d.name)}${d.disabled ? ` <span class="ph-pill ph-pill-danger" style="font-size:10px;margin-left:8px">Disabled</span>` : ''}`;
+
+      const infoRow = (label, value, mono=false) =>
+        value ? `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ph-border)">
+          <span style="color:var(--ph-text-muted);font-size:var(--ph-text-xs);text-transform:uppercase;letter-spacing:.04em">${label}</span>
+          <span style="font-weight:500;${mono ? 'font-family:var(--ph-font-mono);font-size:12px' : ''}">${_escape(value)}</span>
+        </div>` : '';
+
+      const poRows = (d.recent_pos || []).map(po => `
+        <tr>
+          <td><strong>${_escape(po.name)}</strong></td>
+          <td>${_escape(po.transaction_date || '')}</td>
+          <td><span class="ph-pill ph-pill-${this._poPill(po.status)}" style="font-size:10px">${_escape(po.status || '-')}</span></td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums">${_formatCurrency(po.grand_total || 0)}</td>
+        </tr>`).join('') ||
+        `<tr><td colspan="4" style="text-align:center;color:var(--ph-text-muted);padding:16px">No purchase orders yet</td></tr>`;
+
+      const piRows = (d.recent_pis || []).map(pi => {
+        const overdue = pi.due_date && (pi.outstanding_amount || 0) > 0 && new Date(pi.due_date) < new Date();
+        return `
+        <tr>
+          <td><strong>${_escape(pi.name)}</strong>${pi.bill_no ? `<div style="font-size:11px;color:var(--ph-text-muted)">${_escape(pi.bill_no)}</div>` : ''}</td>
+          <td>${_escape(pi.posting_date || '')}${pi.due_date ? `<div style="font-size:11px;color:${overdue ? 'var(--ph-danger)' : 'var(--ph-text-muted)'}">due ${_escape(pi.due_date)}</div>` : ''}</td>
+          <td><span class="ph-pill ph-pill-${this._piPill(pi.status)}" style="font-size:10px">${_escape(pi.status || '-')}</span></td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums">${_formatCurrency(pi.grand_total || 0)}</td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums;color:${(pi.outstanding_amount||0) > 0 ? 'var(--ph-danger)' : 'var(--ph-text-muted)'}">${_formatCurrency(pi.outstanding_amount || 0)}</td>
+        </tr>`;
+      }).join('') ||
+        `<tr><td colspan="5" style="text-align:center;color:var(--ph-text-muted);padding:16px">No invoices yet</td></tr>`;
+
+      const payRows = (d.recent_payments || []).map(p => `
+        <tr>
+          <td><strong>${_escape(p.name)}</strong></td>
+          <td>${_escape(p.posting_date || '')}</td>
+          <td>${_escape(p.mode_of_payment || '-')}</td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums;color:var(--ph-success)">${_formatCurrency(p.paid_amount || 0)}</td>
+        </tr>`).join('') ||
+        `<tr><td colspan="4" style="text-align:center;color:var(--ph-text-muted);padding:16px">No payments yet</td></tr>`;
+
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-4)">
+            <div class="ph-card">
+              <div class="ph-card-header" style="padding:10px 14px">
+                <strong style="font-size:var(--ph-text-sm)">${icon('user')} Contact</strong>
+              </div>
+              <div class="ph-card-body" style="padding:0 14px 10px">
+                ${infoRow('Supplier ID', d.name, true)}
+                ${infoRow('Group',       d.supplier_group)}
+                ${infoRow('Type',        d.supplier_type)}
+                ${infoRow('Mobile',      d.mobile_no)}
+                ${infoRow('Email',       d.email_id)}
+                ${infoRow('Country',     d.country)}
+                ${infoRow('Tax ID',      d.tax_id, true)}
+                ${infoRow('Currency',    d.default_currency)}
+                ${infoRow('Created',     d.creation)}
+              </div>
+            </div>
+
+            <div class="ph-card">
+              <div class="ph-card-header" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+                <strong style="font-size:var(--ph-text-sm)">${icon('credit-card')} Recent Payments</strong>
+                <span style="font-size:11px;color:var(--ph-text-muted)">${(d.recent_payments || []).length} shown</span>
+              </div>
+              <div class="ph-card-body" style="padding:0">
+                <div class="ph-table-wrap" style="border:none;box-shadow:none;max-height:260px;overflow:auto">
+                  <table class="ph-table ph-table-sm">
+                    <thead><tr><th>Payment</th><th>Date</th><th>Mode</th><th style="text-align:right">Amount</th></tr></thead>
+                    <tbody>${payRows}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ph-card">
+            <div class="ph-card-header" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:var(--ph-text-sm)">${icon('file-text')} Recent Purchase Invoices</strong>
+              <span style="font-size:11px;color:var(--ph-text-muted)">${(d.recent_pis || []).length} shown</span>
+            </div>
+            <div class="ph-card-body" style="padding:0">
+              <div class="ph-table-wrap" style="border:none;box-shadow:none">
+                <table class="ph-table ph-table-sm">
+                  <thead><tr>
+                    <th>Invoice</th><th>Date</th><th>Status</th>
+                    <th style="text-align:right">Total</th><th style="text-align:right">Outstanding</th>
+                  </tr></thead>
+                  <tbody>${piRows}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="ph-card">
+            <div class="ph-card-header" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:var(--ph-text-sm)">${icon('shopping-cart')} Recent Purchase Orders</strong>
+              <span style="font-size:11px;color:var(--ph-text-muted)">${(d.recent_pos || []).length} shown</span>
+            </div>
+            <div class="ph-card-body" style="padding:0">
+              <div class="ph-table-wrap" style="border:none;box-shadow:none">
+                <table class="ph-table ph-table-sm">
+                  <thead><tr><th>PO</th><th>Date</th><th>Status</th><th style="text-align:right">Total</th></tr></thead>
+                  <tbody>${poRows}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      const footer = document.getElementById('phModalFooter');
+      if (footer) {
+        footer.innerHTML = `
+          <button class="ph-btn ph-btn-secondary" id="supDetailClose">Close</button>
+          <button class="ph-btn ph-btn-${d.disabled ? 'success' : 'warning'}" id="supDetailToggle">
+            ${d.disabled ? icon('check-circle') + ' Enable' : icon('slash') + ' Disable'}
+          </button>
+          <button class="ph-btn ph-btn-info" id="supDetailPay" ${(t.outstanding||0) > 0 ? '' : 'disabled'}>
+            ${icon('send')} Pay Supplier
+          </button>
+          <button class="ph-btn ph-btn-edit" id="supDetailEdit">${icon('pencil')} Edit</button>`;
+        footer.querySelector('#supDetailClose').addEventListener('click', () => Modal.close());
+        footer.querySelector('#supDetailEdit').addEventListener('click', () => {
+          Modal.close();
+          this._openFormSupplier(d.name, {
+            supplier_name:  d.supplier_name,
+            supplier_group: d.supplier_group,
+            supplier_type:  d.supplier_type,
+            mobile_no:      d.mobile_no,
+            email_id:       d.email_id,
+            country:        d.country,
+            tax_id:         d.tax_id,
+          });
+        });
+        footer.querySelector('#supDetailPay').addEventListener('click', () => {
+          Modal.close();
+          App.router.navigate(`/pharmacy/supplier-payments?supplier=${encodeURIComponent(d.name)}`);
+        });
+        footer.querySelector('#supDetailToggle').addEventListener('click', async () => {
+          const toDisable = !d.disabled;
+          const ok = await Modal.confirm({
+            title: toDisable ? 'Disable Supplier?' : 'Enable Supplier?',
+            message: toDisable
+              ? `"${d.name}" will be hidden from new POs and purchase invoices.`
+              : `"${d.name}" will become available for new POs again.`,
+            confirmLabel: toDisable ? 'Disable' : 'Enable',
+            danger: toDisable,
+          });
+          if (!ok) { this._openDetail(d.name); return; }
+          try {
+            await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.toggle_supplier_disabled',
+              { name: d.name, disabled: toDisable ? 1 : 0 });
+            Toast.success(toDisable ? 'Supplier disabled.' : 'Supplier enabled.');
+            this._refreshAll();
+            this._openDetail(d.name);
+          } catch (err) {
+            Toast.error(err.message, 'Action Failed');
+          }
+        });
+      }
+    },
+
+    _poPill(status) {
+      const s = (status || '').toLowerCase();
+      if (s === 'completed') return 'success';
+      if (s === 'cancelled' || s === 'closed') return 'danger';
+      if (s === 'draft') return 'neutral';
+      return 'info';
+    },
+
+    _piPill(status) {
+      const s = (status || '').toLowerCase();
+      if (s === 'paid')          return 'success';
+      if (s === 'overdue')       return 'danger';
+      if (s === 'unpaid')        return 'warning';
+      if (s === 'partly paid')   return 'info';
+      if (s === 'draft')         return 'neutral';
+      if (s === 'return')        return 'info';
+      return 'neutral';
+    },
+
+    _openFormSupplier(name, data = {}) {
+      const isEdit = !!name;
+      const d = {
+        supplier_name:  data.supplier_name  || '',
+        supplier_group: data.supplier_group || '',
+        supplier_type:  data.supplier_type  || '',
+        mobile_no:      data.mobile_no      || '',
+        email_id:       data.email_id       || '',
+        country:        data.country        || '',
+        tax_id:         data.tax_id         || '',
+      };
+      const groupOpts = (this._options.groups || []).map(g =>
+        `<option value="${_escape(g.name)}" ${g.name === d.supplier_group ? 'selected' : ''}>${_escape(g.name)}</option>`
+      ).join('');
+      const typeOpts = ['Company', 'Individual'].map(t =>
+        `<option value="${t}" ${t === d.supplier_type ? 'selected' : ''}>${t}</option>`
+      ).join('');
+
+      Modal.open({
+        title: isEdit ? `${icon('edit-2')} Edit Supplier` : `${icon('plus-circle')} Add Supplier`,
         body: `
           <form id="supForm" autocomplete="off">
-            <div style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
-              <div class="ph-form-group">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-3)">
+              <div class="ph-form-group" style="grid-column:1 / -1">
                 <label class="ph-label">Supplier Name <span style="color:var(--ph-danger)">*</span></label>
-                <input class="ph-input" name="supplier_name" value="${_escape(sname)}" placeholder="Company / person name" required style="width:100%;box-sizing:border-box" />
+                <input class="ph-input" name="supplier_name" value="${_escape(d.supplier_name)}" placeholder="Company / person name" required style="width:100%;box-sizing:border-box" />
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">Group</label>
+                <select class="ph-input" name="supplier_group" style="width:100%;box-sizing:border-box">
+                  <option value="">— Select Group —</option>
+                  ${groupOpts}
+                </select>
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">Type</label>
+                <select class="ph-input" name="supplier_type" style="width:100%;box-sizing:border-box">
+                  <option value="">— Select Type —</option>
+                  ${typeOpts}
+                </select>
               </div>
               <div class="ph-form-group">
                 <label class="ph-label">Mobile / Phone</label>
-                <input class="ph-input" name="mobile_no" value="${_escape(mobile)}" placeholder="+92 300 1234567" style="width:100%;box-sizing:border-box" />
+                <input class="ph-input" name="mobile_no" value="${_escape(d.mobile_no)}" placeholder="+92 300 1234567" style="width:100%;box-sizing:border-box" />
               </div>
               <div class="ph-form-group">
                 <label class="ph-label">Email</label>
-                <input class="ph-input" type="email" name="email_id" value="${_escape(email)}" placeholder="email@example.com" style="width:100%;box-sizing:border-box" />
+                <input class="ph-input" type="email" name="email_id" value="${_escape(d.email_id)}" placeholder="email@example.com" style="width:100%;box-sizing:border-box" />
               </div>
               <div class="ph-form-group">
                 <label class="ph-label">Country</label>
-                <input class="ph-input" name="country" value="${_escape(country)}" placeholder="Pakistan" style="width:100%;box-sizing:border-box" />
+                <input class="ph-input" name="country" value="${_escape(d.country)}" placeholder="Pakistan" style="width:100%;box-sizing:border-box" />
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">Tax ID / NTN</label>
+                <input class="ph-input" name="tax_id" value="${_escape(d.tax_id)}" placeholder="NTN / STRN" style="width:100%;box-sizing:border-box" />
               </div>
             </div>
           </form>`,
         footer: `
-          <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
+          <button class="ph-btn ph-btn-secondary" id="supCancelBtn">Cancel</button>
           <button class="ph-btn ph-btn-primary" id="supSaveBtn">${icon('check-circle')} ${isEdit ? 'Update' : 'Add'} Supplier</button>`,
-        size: 'sm',
+        size: 'md',
       });
 
-      document.getElementById('supSaveBtn')?.addEventListener('click', async () => {
+      document.getElementById('supCancelBtn')?.addEventListener('click', () => Modal.close());
+      const saveBtn = document.getElementById('supSaveBtn');
+      saveBtn?.addEventListener('click', async () => {
         const form = document.getElementById('supForm');
-        const data = Object.fromEntries(new FormData(form));
-        if (!(data.supplier_name || '').trim()) { Toast.warning('Supplier name is required', 'Validation'); return; }
-        const btn = document.getElementById('supSaveBtn');
-        btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`;
+        const payload = Object.fromEntries(new FormData(form));
+        if (!(payload.supplier_name || '').trim()) {
+          Toast.warning('Supplier name is required', 'Validation');
+          return;
+        }
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`;
         try {
           const method = isEdit
             ? 'pharmacy_pos.pharmacy_pos.api.purchasing.update_supplier'
             : 'pharmacy_pos.pharmacy_pos.api.purchasing.create_supplier';
-          await API.call(method, isEdit ? { name, ...data } : data);
+          await API.call(method, isEdit ? { name, ...payload } : payload);
           Toast.success(isEdit ? 'Supplier updated.' : 'Supplier added.');
           Modal.close();
-          this._load();
+          this._refreshAll();
         } catch (err) {
           Toast.error(err.message, 'Save Failed');
-          btn.disabled = false; btn.innerHTML = `${icon('check-circle')} ${isEdit ? 'Update' : 'Add'} Supplier`;
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = `${icon('check-circle')} ${isEdit ? 'Update' : 'Add'} Supplier`;
         }
       });
     },
@@ -4579,7 +8157,7 @@ const Pages = {
           </div>
           <div class="ph-page-actions">
             <button class="ph-btn ph-btn-info ph-btn-sm" id="poRefresh">${icon('refresh-cw')} Refresh</button>
-            ${boot?.settings?.enable_ocr ? `<button class="ph-btn ph-btn-secondary ph-btn-sm" id="poOcrBtn">${icon('scan-line')} OCR Scan</button>` : ''}
+            ${boot?.settings?.enable_ocr ? `<button class="ph-btn ph-btn-ocr ph-btn-sm" id="poOcrBtn">${icon('scan-line')} OCR Scan</button>` : ''}
             <button class="ph-btn ph-btn-primary ph-btn-sm" id="poNewBtn">${icon('plus')} New PO</button>
           </div>
         </div>
@@ -4715,7 +8293,7 @@ const Pages = {
       Modal.open({
         title: `${icon('file-text')} PO — ${poName}`,
         body: `<div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`,
-        size: 'xl',
+        size: 'xxl',
       });
       try {
         const po = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_purchase_order_detail', { name: poName });
@@ -4888,14 +8466,19 @@ const Pages = {
       // Load suppliers for the dropdown
       Modal.open({
         title: `${icon('plus')} New Purchase Order`,
-        size: 'xl',
+        size: 'xxl',
         body: `<div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`,
       });
       try {
-        const [{ suppliers }, { warehouses, default: defaultWh }] = await Promise.all([
+        const [{ suppliers }, whData, lookups] = await Promise.all([
           API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_suppliers', { page_size: 100 }),
           API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_warehouses'),
+          PurchaseForm.loadLookups(),
         ]);
+        const warehouses = whData.warehouses || [];
+        const defaultWh  = whData.default;
+        // Cache warehouses on lookups so per-row drawers can reuse the dropdown
+        lookups.warehouses = warehouses;
         const sym = this._boot?.settings?.currency_symbol || '₨';
         const mb = document.getElementById('phModalBody');
         if (!mb) return;
@@ -4913,7 +8496,7 @@ const Pages = {
                 <label class="ph-label">Warehouse <span style="color:var(--ph-danger)">*</span></label>
                 <select id="newPoWarehouse" class="ph-input ph-input-md" style="width:100%">
                   <option value="">— Select Warehouse —</option>
-                  ${(warehouses || []).map(w => `<option value="${_escape(w.name)}" ${w.name === defaultWh ? 'selected' : ''}>${_escape(w.name)}</option>`).join('')}
+                  ${warehouses.map(w => `<option value="${_escape(w.name)}" ${w.name === defaultWh ? 'selected' : ''}>${_escape(w.name)}</option>`).join('')}
                 </select>
               </div>
               <div>
@@ -4923,25 +8506,29 @@ const Pages = {
               </div>
             </div>
 
+            <div id="newPoMoreWrap">${PurchaseForm.headerMoreHTML('po', lookups)}</div>
+
             <div>
               <label class="ph-label" style="margin-bottom:8px;display:block">Items</label>
               <div class="ph-table-wrap">
-                <table class="ph-table ph-table-sm" style="min-width:720px">
+                <table class="ph-table ph-table-sm" style="min-width:760px">
                   <thead><tr>
                     <th style="min-width:200px">Item</th>
                     <th>UOM</th>
                     <th style="text-align:right;width:80px">Qty</th>
                     <th style="text-align:right;width:100px">Rate (${sym})</th>
                     <th style="text-align:right;width:110px">Amount (${sym})</th>
-                    <th style="width:36px"></th>
+                    <th style="width:30px" title="More options"></th>
+                    <th style="width:30px"></th>
                   </tr></thead>
                   <tbody id="newPoItemsBody">
-                    <tr id="newPoEmptyRow"><td colspan="6" style="text-align:center;padding:16px;color:var(--ph-text-muted)">
+                    <tr id="newPoEmptyRow"><td colspan="7" style="text-align:center;padding:16px;color:var(--ph-text-muted)">
                       No items added yet.
                     </td></tr>
                   </tbody>
                 </table>
               </div>
+              ${PurchaseForm.grandTotalBarHTML(sym)}
               <div style="display:flex;justify-content:flex-end;margin-top:6px">
                 <button class="ph-btn ph-btn-ghost ph-btn-sm" id="addPoItemBtn"
                   style="border:1px dashed var(--ph-border);border-radius:var(--ph-radius-sm)">
@@ -4987,9 +8574,20 @@ const Pages = {
             <td><input type="number" class="ph-input ph-input-sm po-item-rate" data-idx="${idx}"
               value="0" min="0" step="0.01" style="width:100px;text-align:right" /></td>
             <td class="po-item-amt" style="text-align:right;color:var(--ph-text-muted);white-space:nowrap;padding-right:8px">—</td>
+            <td><button class="ph-btn ph-btn-ghost ph-btn-sm po-row-toggle" data-idx="${idx}"
+              title="More item options" style="padding:2px 4px">${icon('chevron-down')}</button></td>
             <td><button class="ph-btn ph-btn-ghost ph-btn-sm po-remove-row" data-idx="${idx}"
               style="color:var(--ph-danger)">×</button></td>`;
           tbody.appendChild(tr);
+          // Advanced-fields row (hidden by default; batch fields appear when item is batched)
+          const advTr = document.createElement('tr');
+          advTr.outerHTML; // placeholder — we build it from HTML string
+          const advHTML = PurchaseForm.rowAdvancedHTML({
+            kind: 'po', idx, sym, isBatched: false,
+          });
+          tbody.insertAdjacentHTML('beforeend', advHTML);
+          const advRow = tbody.querySelector(`tr.pf-row-adv[data-idx="${idx}"]`);
+          PurchaseForm.wireRowToggle(tr.querySelector('.po-row-toggle'), advRow);
 
           const searchInp = tr.querySelector('.po-item-search');
 
@@ -5092,6 +8690,7 @@ const Pages = {
             const qty = parseFloat(tr.querySelector('.po-item-qty')?.value) || 1;
             const amtCell = tr.querySelector('.po-item-amt');
             if (amtCell) amtCell.textContent = _formatCurrency(computedRate * qty, sym);
+            PurchaseForm.updateGrandTotal(mb, _poItems, sym);
 
             dd.style.display = 'none';
             tr.querySelector('.po-item-qty')?.focus();
@@ -5112,6 +8711,7 @@ const Pages = {
             const qty = parseFloat(tr.querySelector('.po-item-qty')?.value) || 1;
             const amtCell = tr.querySelector('.po-item-amt');
             if (amtCell) amtCell.textContent = _formatCurrency(newRate * qty, sym);
+            PurchaseForm.updateGrandTotal(mb, _poItems, sym);
           });
 
           searchInp.addEventListener('blur', () => { setTimeout(() => { dd.style.display = 'none'; }, 150); });
@@ -5120,17 +8720,21 @@ const Pages = {
             _poItems[idx].qty = parseFloat(e.target.value) || 1;
             const amtCell = tr.querySelector('.po-item-amt');
             if (amtCell) amtCell.textContent = _formatCurrency(_poItems[idx].rate * _poItems[idx].qty, sym);
+            PurchaseForm.updateGrandTotal(mb, _poItems, sym);
           });
           tr.querySelector('.po-item-rate').addEventListener('input', e => {
             _poItems[idx].rate = parseFloat(e.target.value) || 0;
             const amtCell = tr.querySelector('.po-item-amt');
             if (amtCell) amtCell.textContent = _formatCurrency(_poItems[idx].rate * _poItems[idx].qty, sym);
+            PurchaseForm.updateGrandTotal(mb, _poItems, sym);
           });
           tr.querySelector('.po-remove-row').addEventListener('click', () => {
             _poItems[idx].item_code = '';
             clearTimeout(_debounceTimer);
             dd.remove();
             tr.remove();
+            advRow?.remove();
+            PurchaseForm.updateGrandTotal(mb, _poItems, sym);
           });
         };
 
@@ -5143,8 +8747,12 @@ const Pages = {
           const warehouse = mb.querySelector('#newPoWarehouse').value;
           if (!supplier)  { Toast.warning('Please select a supplier.', 'Required'); return; }
           if (!warehouse) { Toast.warning('Please select a warehouse.', 'Required'); return; }
-          const items = _poItems.filter(it => it.item_code && it.qty > 0);
+          // Merge advanced-row values into each item before submitting
+          const items = _poItems
+            .map((it, i) => it.item_code && it.qty > 0 ? PurchaseForm.readRowAdvanced(mb, i, { ...it }) : null)
+            .filter(Boolean);
           if (!items.length) { Toast.warning('Add at least one valid item.', 'Required'); return; }
+          const extras = PurchaseForm.readHeaderExtras(mb.querySelector('#newPoMoreWrap'), 'po');
           const btn = mb.querySelector('#createPoBtn');
           btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Creating…`;
           try {
@@ -5154,6 +8762,7 @@ const Pages = {
               items: JSON.stringify(items),
               delivery_date: mb.querySelector('#newPoDate').value,
               notes: mb.querySelector('#newPoNotes').value,
+              extras: JSON.stringify(extras),
             });
             Toast.success(`${result.name} created as Draft. Submit it to send to supplier.`, 'PO Created');
             _cleanupDds();
@@ -5209,7 +8818,7 @@ const Pages = {
           </div>
           <div class="ph-page-actions">
             <button class="ph-btn ph-btn-info ph-btn-sm" id="prRefresh">${icon('refresh-cw')} Refresh</button>
-            ${boot?.settings?.enable_ocr ? `<button class="ph-btn ph-btn-secondary ph-btn-sm" id="prOcrBtn">${icon('scan-line')} OCR Scan</button>` : ''}
+            ${boot?.settings?.enable_ocr ? `<button class="ph-btn ph-btn-ocr ph-btn-sm" id="prOcrBtn">${icon('scan-line')} OCR Scan</button>` : ''}
             <button class="ph-btn ph-btn-primary ph-btn-sm" id="prNewBtn">${icon('plus')} New Receipt</button>
           </div>
         </div>
@@ -5326,7 +8935,7 @@ const Pages = {
       Modal.open({
         title: `${icon('archive')} Receipt — ${prName}`,
         body: `<div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`,
-        size: 'xl',
+        size: 'xxl',
       });
       try {
         const pr = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_purchase_receipt_detail', { name: prName });
@@ -5427,12 +9036,21 @@ const Pages = {
       const sym = this._boot?.settings?.currency_symbol || '₨';
       Modal.open({
         title: `${icon('plus')} New Purchase Receipt`,
-        size: 'xl',
+        size: 'xxl',
         body: `<div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`,
       });
-      let suppliers;
+      let suppliers, warehouses = [], defaultWh = '', lookups = {};
       try {
-        ({ suppliers } = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_suppliers', { page_size: 100 }));
+        const [supRes, whRes, lkp] = await Promise.all([
+          API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_suppliers', { page_size: 100 }),
+          API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_warehouses'),
+          PurchaseForm.loadLookups(),
+        ]);
+        suppliers  = supRes.suppliers || [];
+        warehouses = whRes.warehouses || [];
+        defaultWh  = whRes.default || '';
+        lookups    = lkp || {};
+        lookups.warehouses = warehouses;
       } catch (err) {
         document.getElementById('phModalBody').innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
         return;
@@ -5443,62 +9061,138 @@ const Pages = {
       let _nrItems = [];
       const _nrDds = [];
 
+      // Helpers: keep advanced-field values on the item dict so a rerender
+      // (triggered when items are added/removed) doesn't drop the user's input.
+      const _writeBack = (i, scope) => PurchaseForm.readRowAdvanced(scope, i, _nrItems[i]);
+      const _setAdvDefaults = (advTr, it) => {
+        const q = sel => advTr.querySelector(sel);
+        if (it.warehouse)             q('.pf-row-warehouse').value  = it.warehouse;
+        if (it.discount_percentage)   q('.pf-row-disc-pct').value   = it.discount_percentage;
+        if (it.item_tax_template)     q('.pf-row-itt').value        = it.item_tax_template;
+        if (it.cost_center)           q('.pf-row-cc').value         = it.cost_center;
+        if (it.project)               q('.pf-row-prj').value        = it.project;
+        if (it.description)           q('.pf-row-desc').value       = it.description;
+        if (it.batch_no  && q('.pf-row-batch')) q('.pf-row-batch').value = it.batch_no;
+        if (it.mfg_date  && q('.pf-row-mfg'))   q('.pf-row-mfg').value   = it.mfg_date;
+        if (it.expiry_date && q('.pf-row-exp')) q('.pf-row-exp').value   = it.expiry_date;
+      };
+
       const renderNrTable = () => {
         const tbody = mb.querySelector('#nrItemTbody');
         if (!tbody) return;
-        tbody.innerHTML = _nrItems.length ? _nrItems.map((it, i) => `
-          <tr data-nri="${i}">
+        // Preserve a pending search row (if any) so we re-attach it after
+        // rebuilding the picked-items rows.
+        const pendingSearch = tbody.querySelector('tr.nri-search-row');
+        tbody.innerHTML = '';
+        if (!_nrItems.length) {
+          if (!pendingSearch) {
+            tbody.innerHTML = `<tr class="nri-empty-placeholder"><td colspan="7" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items added yet.</td></tr>`;
+          } else {
+            tbody.appendChild(pendingSearch);
+          }
+          return;
+        }
+        _nrItems.forEach((it, i) => {
+          const amt = (parseFloat(it.qty) || 0) * (parseFloat(it.rate) || 0);
+          const row = document.createElement('tr');
+          row.dataset.nri = i;
+          row.innerHTML = `
             <td>
-              <div style="font-weight:500">${_escape(it.item_name || it.item_code)}</div>
+              <div style="font-weight:500">${_escape(it.item_name || it.item_code)} ${it.has_batch_no ? `<span class="ph-pill ph-pill-info" style="font-size:9px;margin-left:4px">${icon('layers')} Batch</span>` : ''}</div>
               <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(it.item_code)}</div>
             </td>
+            <td>${_escape(it.uom)}</td>
             <td><input type="number" class="ph-input ph-input-sm nri-qty" data-i="${i}"
               value="${it.qty}" min="0.01" step="1" style="width:80px;text-align:right" /></td>
             <td><input type="number" class="ph-input ph-input-sm nri-rate" data-i="${i}"
               value="${it.rate.toFixed(2)}" min="0" step="0.01" style="width:90px;text-align:right" /></td>
-            <td>${_escape(it.uom)}</td>
+            <td class="nri-amt-cell" style="text-align:right;color:var(--ph-text-muted);white-space:nowrap">${_formatCurrency(amt, sym)}</td>
+            <td><button class="ph-btn ph-btn-ghost ph-btn-sm nri-toggle" data-i="${i}"
+              title="More item options${it.has_batch_no ? ' (batch / mfg / expiry)' : ''}"
+              style="padding:2px 4px${it.has_batch_no ? ';color:var(--ph-warning)' : ''}">${icon('chevron-down')}</button></td>
             <td style="text-align:right"><button class="ph-btn ph-btn-ghost ph-btn-sm nri-remove" data-i="${i}"
-              style="color:var(--ph-danger);padding:2px 6px">${icon('trash-2')}</button></td>
-          </tr>`).join('') :
-          `<tr><td colspan="5" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items added yet.</td></tr>`;
-        tbody.querySelectorAll('.nri-qty').forEach(inp => inp.addEventListener('change', e => { _nrItems[+e.target.dataset.i].qty = parseFloat(e.target.value) || 0; }));
-        tbody.querySelectorAll('.nri-rate').forEach(inp => inp.addEventListener('change', e => { _nrItems[+e.target.dataset.i].rate = parseFloat(e.target.value) || 0; }));
-        tbody.querySelectorAll('.nri-remove').forEach(btn => btn.addEventListener('click', e => { _nrItems.splice(+e.target.closest('[data-nri]').dataset.nri, 1); renderNrTable(); }));
+              style="color:var(--ph-danger);padding:2px 6px">${icon('trash-2')}</button></td>`;
+          tbody.appendChild(row);
+          tbody.insertAdjacentHTML('beforeend',
+            PurchaseForm.rowAdvancedHTML({ kind: 'pr', idx: i, sym, isBatched: !!it.has_batch_no })
+          );
+          const advTr = tbody.querySelector(`tr.pf-row-adv[data-idx="${i}"]`);
+          _setAdvDefaults(advTr, it);
+          PurchaseForm.wireRowToggle(row.querySelector('.nri-toggle'), advTr);
+          // Persist adv changes to the item dict immediately
+          advTr.querySelectorAll('input,select,textarea').forEach(el =>
+            el.addEventListener('change', () => { _writeBack(i, advTr); PurchaseForm.updateGrandTotal(mb, _nrItems, sym); })
+          );
+        });
+        const refreshAmt = i => {
+          const tr = tbody.querySelector(`tr[data-nri="${i}"]`);
+          const cell = tr?.querySelector('.nri-amt-cell');
+          if (cell) cell.textContent = _formatCurrency((_nrItems[i].qty || 0) * (_nrItems[i].rate || 0), sym);
+        };
+        tbody.querySelectorAll('.nri-qty').forEach(inp => inp.addEventListener('input', e => { const i = +e.target.dataset.i; _nrItems[i].qty = parseFloat(e.target.value) || 0; refreshAmt(i); PurchaseForm.updateGrandTotal(mb, _nrItems, sym); }));
+        tbody.querySelectorAll('.nri-rate').forEach(inp => inp.addEventListener('input', e => { const i = +e.target.dataset.i; _nrItems[i].rate = parseFloat(e.target.value) || 0; refreshAmt(i); PurchaseForm.updateGrandTotal(mb, _nrItems, sym); }));
+        tbody.querySelectorAll('.nri-remove').forEach(btn => btn.addEventListener('click', e => { _nrItems.splice(+e.target.closest('[data-nri]').dataset.nri, 1); renderNrTable(); PurchaseForm.updateGrandTotal(mb, _nrItems, sym); }));
+        if (pendingSearch) tbody.appendChild(pendingSearch);
+        PurchaseForm.updateGrandTotal(mb, _nrItems, sym);
       };
 
       const addNrItemRow = () => {
-        const container = mb.querySelector('#nrItemSearchWrap');
-        if (!container) return;
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;gap:6px;align-items:center;position:relative;margin-bottom:6px';
-        const searchInp = document.createElement('input');
-        searchInp.type = 'text'; searchInp.placeholder = 'Search item by name, code or barcode…';
-        searchInp.className = 'ph-input ph-input-sm';
-        searchInp.style.cssText = 'flex:1;min-width:0';
-        const cancelBtn = document.createElement('button');
-        cancelBtn.className = 'ph-btn ph-btn-ghost ph-btn-sm';
-        cancelBtn.style.cssText = 'flex-shrink:0';
-        cancelBtn.innerHTML = icon('x');
-        row.appendChild(searchInp); row.appendChild(cancelBtn);
-        container.appendChild(row);
+        const tbody = mb.querySelector('#nrItemTbody');
+        if (!tbody) return;
+        // Remove the "No items added yet" placeholder so the search row
+        // replaces it inside the table (mirrors the PO "always-an-empty-row" feel).
+        tbody.querySelector('tr.nri-empty-placeholder')?.remove();
+        // Avoid stacking multiple empty search rows
+        const existingSearch = tbody.querySelector('tr.nri-search-row');
+        if (existingSearch) {
+          existingSearch.querySelector('.nri-search-input')?.focus();
+          return;
+        }
+        const tr = document.createElement('tr');
+        tr.className = 'nri-search-row';
+        tr.innerHTML = `
+          <td colspan="5" style="padding:6px 8px">
+            <input type="text" class="ph-input ph-input-sm nri-search-input"
+              placeholder="Search item by name, code or barcode…"
+              style="width:100%;box-sizing:border-box" autocomplete="off" />
+          </td>
+          <td></td>
+          <td style="text-align:right">
+            <button class="ph-btn ph-btn-ghost ph-btn-sm nri-search-cancel"
+              title="Discard this empty row" style="color:var(--ph-text-muted);padding:2px 6px">${icon('x')}</button>
+          </td>`;
+        tbody.appendChild(tr);
+        const searchInp = tr.querySelector('.nri-search-input');
 
         const dd = document.createElement('div');
         dd.style.cssText = 'display:none;position:fixed;z-index:9999;background:var(--ph-surface);border:1px solid var(--ph-border);border-radius:var(--ph-radius-sm);box-shadow:0 4px 16px rgba(0,0,0,.12);max-height:240px;overflow-y:auto';
         document.body.appendChild(dd);
         _nrDds.push(dd);
-        const positionDd = () => { const r = searchInp.getBoundingClientRect(); dd.style.top = r.bottom + 'px'; dd.style.left = r.left + 'px'; dd.style.width = Math.max(r.width, 280) + 'px'; };
+        const positionDd = () => { const r = searchInp.getBoundingClientRect(); dd.style.top = r.bottom + 'px'; dd.style.left = r.left + 'px'; dd.style.width = Math.max(r.width, 320) + 'px'; };
         const showDd = items => {
           if (!items.length) { dd.style.display = 'none'; return; }
           dd.innerHTML = items.map(it => `<div class="ph-dd-item" style="padding:8px 12px;cursor:pointer;font-size:var(--ph-text-sm);border-bottom:1px solid var(--ph-border)"
-            data-code="${_escape(it.item_code)}" data-name="${_escape(it.item_name)}" data-uom="${_escape(it.stock_uom||'Nos')}" data-rate="${it.last_purchase_rate||0}">
+            data-code="${_escape(it.item_code)}" data-name="${_escape(it.item_name)}" data-uom="${_escape(it.stock_uom || it.uom || 'Nos')}" data-rate="${it.last_purchase_rate||0}" data-batch="${it.has_batch_no ? 1 : 0}">
             <span style="font-weight:500">${_escape(it.item_name)}</span>
             <span style="color:var(--ph-text-muted);font-size:11px"> · ${_escape(it.item_code)}</span>
+            ${it.has_batch_no ? ` · <span class="ph-pill ph-pill-info" style="font-size:9px">${icon('layers')} Batch</span>` : ''}
             ${it.barcode ? ` · <span style="font-family:var(--ph-font-mono);font-size:11px">${_escape(it.barcode)}</span>` : ''}
           </div>`).join('');
           positionDd(); dd.style.display = 'block';
           dd.querySelectorAll('.ph-dd-item').forEach(el => el.addEventListener('click', () => {
-            _nrItems.push({ item_code: el.dataset.code, item_name: el.dataset.name, qty: 1, rate: parseFloat(el.dataset.rate) || 0, uom: el.dataset.uom });
-            renderNrTable(); dd.style.display = 'none'; row.remove();
+            _nrItems.push({
+              item_code: el.dataset.code,
+              item_name: el.dataset.name,
+              qty: 1,
+              rate: parseFloat(el.dataset.rate) || 0,
+              uom: el.dataset.uom,
+              has_batch_no: el.dataset.batch === '1',
+            });
+            dd.remove();
+            _nrDds.splice(_nrDds.indexOf(dd), 1);
+            tr.remove();
+            renderNrTable();
+            addNrItemRow();  // keep an empty search row waiting at the bottom
           }));
         };
         let _nrTimer = null;
@@ -5514,7 +9208,14 @@ const Pages = {
         });
         searchInp.addEventListener('focus', positionDd);
         document.addEventListener('scroll', positionDd, { passive: true });
-        cancelBtn.addEventListener('click', () => { dd.remove(); _nrDds.splice(_nrDds.indexOf(dd), 1); row.remove(); });
+        tr.querySelector('.nri-search-cancel').addEventListener('click', () => {
+          dd.remove();
+          _nrDds.splice(_nrDds.indexOf(dd), 1);
+          tr.remove();
+          if (!_nrItems.length && !tbody.querySelector('tr.nri-search-row')) {
+            tbody.innerHTML = `<tr class="nri-empty-placeholder"><td colspan="7" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items added yet.</td></tr>`;
+          }
+        });
         searchInp.focus();
       };
 
@@ -5528,34 +9229,48 @@ const Pages = {
                 ${(suppliers || []).map(s => `<option value="${_escape(s.name)}">${_escape(s.supplier_name || s.name)}</option>`).join('')}
               </select>
             </div>
+            <div style="flex:1;min-width:200px">
+              <label class="ph-label">Default Warehouse</label>
+              <select id="nrWarehouse" class="ph-input ph-input-md" style="width:100%">
+                <option value="">— Use Pharmacy Default —</option>
+                ${warehouses.map(w => `<option value="${_escape(w.name)}" ${w.name === defaultWh ? 'selected' : ''}>${_escape(w.name)}</option>`).join('')}
+              </select>
+            </div>
             <div>
               <label class="ph-label">Posting Date</label>
               <input type="date" id="nrDate" class="ph-input ph-input-md" value="${today}" />
             </div>
           </div>
 
+          <div id="nrMoreWrap">${PurchaseForm.headerMoreHTML('pr', lookups)}</div>
+
           <div>
             <label class="ph-label" style="margin-bottom:6px">Items</label>
             <div class="ph-table-wrap">
-              <table class="ph-table ph-table-sm">
+              <table class="ph-table ph-table-sm" style="min-width:760px">
                 <thead><tr>
-                  <th>Item</th>
+                  <th style="min-width:200px">Item</th>
+                  <th style="width:60px">UOM</th>
                   <th style="text-align:right;width:90px">Qty</th>
                   <th style="text-align:right;width:100px">Rate (${sym})</th>
-                  <th style="width:60px">UOM</th>
+                  <th style="text-align:right;width:110px">Amount (${sym})</th>
+                  <th style="width:30px" title="More options"></th>
                   <th style="width:36px"></th>
                 </tr></thead>
                 <tbody id="nrItemTbody">
-                  <tr><td colspan="5" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items added yet.</td></tr>
+                  <tr class="nri-empty-placeholder"><td colspan="7" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items added yet.</td></tr>
                 </tbody>
               </table>
             </div>
-            <div id="nrItemSearchWrap" style="margin-top:4px"></div>
+            ${PurchaseForm.grandTotalBarHTML(sym)}
             <div style="display:flex;justify-content:flex-end;margin-top:6px">
               <button class="ph-btn ph-btn-ghost ph-btn-sm" id="nrAddItemBtn"
                 style="border:1px dashed var(--ph-border);border-radius:var(--ph-radius-sm)">
                 + Add Item
               </button>
+            </div>
+            <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:6px">
+              ${icon('info')} For batch-tracked items the chevron reveals Batch No, Mfg Date and Expiry Date per line.
             </div>
           </div>
 
@@ -5566,17 +9281,27 @@ const Pages = {
         </div>`;
 
       mb.querySelector('#nrAddItemBtn').addEventListener('click', addNrItemRow);
+      addNrItemRow();
 
       mb.querySelector('#nrCreateBtn').addEventListener('click', async () => {
         const btn = mb.querySelector('#nrCreateBtn');
         const supplier = mb.querySelector('#nrSupplier')?.value;
         const posting_date = mb.querySelector('#nrDate')?.value;
+        const warehouse = mb.querySelector('#nrWarehouse')?.value || '';
         if (!supplier) { Toast.warning('Select a supplier.', 'Required'); return; }
         if (!_nrItems.length) { Toast.warning('Add at least one item.', 'Required'); return; }
+        const missingBatch = _nrItems.filter(it => it.has_batch_no && !it.batch_no);
+        if (missingBatch.length) {
+          Toast.warning(`Batch No is required for: ${missingBatch.map(x => x.item_name || x.item_code).join(', ')}`, 'Batch Missing');
+          return;
+        }
+        const extras = PurchaseForm.readHeaderExtras(mb.querySelector('#nrMoreWrap'), 'pr');
         btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Creating…`;
         try {
           const result = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.create_standalone_purchase_receipt_draft', {
-            supplier, posting_date, warehouse: '', items: JSON.stringify(_nrItems),
+            supplier, posting_date, warehouse,
+            items: JSON.stringify(_nrItems),
+            extras: JSON.stringify(extras),
           });
           _nrDds.forEach(d => d.remove());
           Modal.close();
@@ -5594,7 +9319,7 @@ const Pages = {
       Modal.open({
         title: `${icon('package')} Edit Receipt — ${prName}`,
         body: `<div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`,
-        size: 'xl',
+        size: 'xxl',
       });
 
       API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_purchase_receipt_detail', { name: prName })
@@ -5799,7 +9524,7 @@ const Pages = {
           </div>
           <div class="ph-page-actions">
             <button class="ph-btn ph-btn-info ph-btn-sm" id="piRefresh">${icon('refresh-cw')} Refresh</button>
-            ${boot?.settings?.enable_ocr ? `<button class="ph-btn ph-btn-secondary ph-btn-sm" id="piOcrBtn">${icon('scan-line')} OCR Scan</button>` : ''}
+            ${boot?.settings?.enable_ocr ? `<button class="ph-btn ph-btn-ocr ph-btn-sm" id="piOcrBtn">${icon('scan-line')} OCR Scan</button>` : ''}
             <button class="ph-btn ph-btn-primary ph-btn-sm" id="piNewBtn">${icon('plus')} New Invoice</button>
           </div>
         </div>
@@ -5932,7 +9657,7 @@ const Pages = {
       Modal.open({
         title: `${icon('receipt')} Invoice — ${piName}`,
         body: `<div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`,
-        size: 'xl',
+        size: 'xxl',
       });
       try {
         const pi = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_purchase_invoice_detail', { name: piName });
@@ -6078,7 +9803,7 @@ const Pages = {
           <div id="piPayBankFields" style="display:none;flex-direction:column;gap:14px">
             <div>
               <label class="ph-label">Reference No <span style="color:var(--ph-danger)">*</span></label>
-              <input type="text" id="piPayRefNo" class="ph-input ph-input-md" style="width:100%;box-sizing:border-box" placeholder="Cheque / TXN number" />
+              <input type="text" id="piPayRefNo" class="ph-input ph-input-md" style="width:100%;box-sizing:border-box" placeholder="Cheque / TXN / reference number" />
             </div>
             <div>
               <label class="ph-label">Reference Date <span style="color:var(--ph-danger)">*</span></label>
@@ -6103,7 +9828,8 @@ const Pages = {
       bankFields.style.display = 'none';
       mb.querySelector('#piPayMop').addEventListener('change', e => {
         const opt = e.target.selectedOptions[0];
-        bankFields.style.display = (opt?.dataset?.type === 'Bank') ? 'flex' : 'none';
+        const t = opt?.dataset?.type || '';
+        bankFields.style.display = (t && t !== 'Cash') ? 'flex' : 'none';
       });
 
       mb.querySelector('#piPaySubmitBtn').addEventListener('click', async () => {
@@ -6115,10 +9841,11 @@ const Pages = {
         const payDate    = mb.querySelector('#piPayDate').value;
         const remarks    = mb.querySelector('#piPayRemarks').value.trim();
         const mopType    = mb.querySelector('#piPayMop').selectedOptions[0]?.dataset?.type || '';
+        const needsRef   = mopType && mopType !== 'Cash';
         if (!amount || amount <= 0) { Toast.error('Enter a valid amount', 'Validation'); return; }
         if (!mop)                   { Toast.error('Select a payment mode', 'Validation'); return; }
-        if (mopType === 'Bank' && !refNo)   { Toast.error('Reference No is required for Bank payments', 'Validation'); return; }
-        if (mopType === 'Bank' && !refDate) { Toast.error('Reference Date is required for Bank payments', 'Validation'); return; }
+        if (needsRef && !refNo)   { Toast.error('Reference No is required for non-Cash payments', 'Validation'); return; }
+        if (needsRef && !refDate) { Toast.error('Reference Date is required for non-Cash payments', 'Validation'); return; }
         btn.disabled = true;
         btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Processing…`;
         try {
@@ -6153,12 +9880,21 @@ const Pages = {
       const sym = this._boot?.settings?.currency_symbol || '₨';
       Modal.open({
         title: `${icon('plus')} New Purchase Invoice`,
-        size: 'xl',
+        size: 'xxl',
         body: `<div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`,
       });
-      let suppliers;
+      let suppliers, warehouses = [], defaultWh = '', lookups = {};
       try {
-        ({ suppliers } = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_suppliers', { page_size: 100 }));
+        const [supRes, whRes, lkp] = await Promise.all([
+          API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_suppliers', { page_size: 100 }),
+          API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_warehouses'),
+          PurchaseForm.loadLookups(),
+        ]);
+        suppliers  = supRes.suppliers || [];
+        warehouses = whRes.warehouses || [];
+        defaultWh  = whRes.default || '';
+        lookups    = lkp || {};
+        lookups.warehouses = warehouses;
       } catch (err) {
         document.getElementById('phModalBody').innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
         return;
@@ -6169,62 +9905,129 @@ const Pages = {
       let _niItems = [];
       const _niDds = [];
 
+      const _setAdvDefaults = (advTr, it) => {
+        const q = sel => advTr.querySelector(sel);
+        if (it.warehouse)             q('.pf-row-warehouse').value  = it.warehouse;
+        if (it.discount_percentage)   q('.pf-row-disc-pct').value   = it.discount_percentage;
+        if (it.item_tax_template)     q('.pf-row-itt').value        = it.item_tax_template;
+        if (it.cost_center)           q('.pf-row-cc').value         = it.cost_center;
+        if (it.project)               q('.pf-row-prj').value        = it.project;
+        if (it.description)           q('.pf-row-desc').value       = it.description;
+        if (it.batch_no  && q('.pf-row-batch')) q('.pf-row-batch').value = it.batch_no;
+        if (it.mfg_date  && q('.pf-row-mfg'))   q('.pf-row-mfg').value   = it.mfg_date;
+        if (it.expiry_date && q('.pf-row-exp')) q('.pf-row-exp').value   = it.expiry_date;
+      };
+
       const renderNiTable = () => {
         const tbody = mb.querySelector('#niItemTbody');
         if (!tbody) return;
-        tbody.innerHTML = _niItems.length ? _niItems.map((it, i) => `
-          <tr data-nii="${i}">
+        const pendingSearch = tbody.querySelector('tr.nii-search-row');
+        tbody.innerHTML = '';
+        if (!_niItems.length) {
+          if (!pendingSearch) {
+            tbody.innerHTML = `<tr class="nii-empty-placeholder"><td colspan="7" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items added yet.</td></tr>`;
+          } else {
+            tbody.appendChild(pendingSearch);
+          }
+          return;
+        }
+        _niItems.forEach((it, i) => {
+          const amt = (parseFloat(it.qty) || 0) * (parseFloat(it.rate) || 0);
+          const row = document.createElement('tr');
+          row.dataset.nii = i;
+          row.innerHTML = `
             <td>
-              <div style="font-weight:500">${_escape(it.item_name || it.item_code)}</div>
+              <div style="font-weight:500">${_escape(it.item_name || it.item_code)} ${it.has_batch_no ? `<span class="ph-pill ph-pill-info" style="font-size:9px;margin-left:4px">${icon('layers')} Batch</span>` : ''}</div>
               <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(it.item_code)}</div>
             </td>
+            <td>${_escape(it.uom)}</td>
             <td><input type="number" class="ph-input ph-input-sm nii-qty" data-i="${i}"
               value="${it.qty}" min="0.01" step="1" style="width:80px;text-align:right" /></td>
             <td><input type="number" class="ph-input ph-input-sm nii-rate" data-i="${i}"
               value="${it.rate.toFixed(2)}" min="0" step="0.01" style="width:90px;text-align:right" /></td>
-            <td>${_escape(it.uom)}</td>
+            <td class="nii-amt-cell" style="text-align:right;color:var(--ph-text-muted);white-space:nowrap">${_formatCurrency(amt, sym)}</td>
+            <td><button class="ph-btn ph-btn-ghost ph-btn-sm nii-toggle" data-i="${i}"
+              title="More item options${it.has_batch_no ? ' (batch / mfg / expiry)' : ''}"
+              style="padding:2px 4px${it.has_batch_no ? ';color:var(--ph-warning)' : ''}">${icon('chevron-down')}</button></td>
             <td style="text-align:right"><button class="ph-btn ph-btn-ghost ph-btn-sm nii-remove" data-i="${i}"
-              style="color:var(--ph-danger);padding:2px 6px">${icon('trash-2')}</button></td>
-          </tr>`).join('') :
-          `<tr><td colspan="5" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items added yet.</td></tr>`;
-        tbody.querySelectorAll('.nii-qty').forEach(inp => inp.addEventListener('change', e => { _niItems[+e.target.dataset.i].qty = parseFloat(e.target.value) || 0; }));
-        tbody.querySelectorAll('.nii-rate').forEach(inp => inp.addEventListener('change', e => { _niItems[+e.target.dataset.i].rate = parseFloat(e.target.value) || 0; }));
-        tbody.querySelectorAll('.nii-remove').forEach(btn => btn.addEventListener('click', e => { _niItems.splice(+e.target.closest('[data-nii]').dataset.nii, 1); renderNiTable(); }));
+              style="color:var(--ph-danger);padding:2px 6px">${icon('trash-2')}</button></td>`;
+          tbody.appendChild(row);
+          tbody.insertAdjacentHTML('beforeend',
+            PurchaseForm.rowAdvancedHTML({ kind: 'pi', idx: i, sym, isBatched: !!it.has_batch_no })
+          );
+          const advTr = tbody.querySelector(`tr.pf-row-adv[data-idx="${i}"]`);
+          _setAdvDefaults(advTr, it);
+          PurchaseForm.wireRowToggle(row.querySelector('.nii-toggle'), advTr);
+          advTr.querySelectorAll('input,select,textarea').forEach(el =>
+            el.addEventListener('change', () => { PurchaseForm.readRowAdvanced(advTr.parentElement, i, _niItems[i]); PurchaseForm.updateGrandTotal(mb, _niItems, sym); })
+          );
+        });
+        const refreshAmt = i => {
+          const tr = tbody.querySelector(`tr[data-nii="${i}"]`);
+          const cell = tr?.querySelector('.nii-amt-cell');
+          if (cell) cell.textContent = _formatCurrency((_niItems[i].qty || 0) * (_niItems[i].rate || 0), sym);
+        };
+        tbody.querySelectorAll('.nii-qty').forEach(inp => inp.addEventListener('input', e => { const i = +e.target.dataset.i; _niItems[i].qty = parseFloat(e.target.value) || 0; refreshAmt(i); PurchaseForm.updateGrandTotal(mb, _niItems, sym); }));
+        tbody.querySelectorAll('.nii-rate').forEach(inp => inp.addEventListener('input', e => { const i = +e.target.dataset.i; _niItems[i].rate = parseFloat(e.target.value) || 0; refreshAmt(i); PurchaseForm.updateGrandTotal(mb, _niItems, sym); }));
+        tbody.querySelectorAll('.nii-remove').forEach(btn => btn.addEventListener('click', e => { _niItems.splice(+e.target.closest('[data-nii]').dataset.nii, 1); renderNiTable(); PurchaseForm.updateGrandTotal(mb, _niItems, sym); }));
+        if (pendingSearch) tbody.appendChild(pendingSearch);
+        PurchaseForm.updateGrandTotal(mb, _niItems, sym);
       };
 
       const addNiItemRow = () => {
-        const container = mb.querySelector('#niItemSearchWrap');
-        if (!container) return;
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;gap:6px;align-items:center;position:relative;margin-bottom:6px';
-        const searchInp = document.createElement('input');
-        searchInp.type = 'text'; searchInp.placeholder = 'Search item by name, code or barcode…';
-        searchInp.className = 'ph-input ph-input-sm';
-        searchInp.style.cssText = 'flex:1;min-width:0';
-        const cancelBtn = document.createElement('button');
-        cancelBtn.className = 'ph-btn ph-btn-ghost ph-btn-sm';
-        cancelBtn.style.cssText = 'flex-shrink:0';
-        cancelBtn.innerHTML = icon('x');
-        row.appendChild(searchInp); row.appendChild(cancelBtn);
-        container.appendChild(row);
+        const tbody = mb.querySelector('#niItemTbody');
+        if (!tbody) return;
+        tbody.querySelector('tr.nii-empty-placeholder')?.remove();
+        const existingSearch = tbody.querySelector('tr.nii-search-row');
+        if (existingSearch) {
+          existingSearch.querySelector('.nii-search-input')?.focus();
+          return;
+        }
+        const tr = document.createElement('tr');
+        tr.className = 'nii-search-row';
+        tr.innerHTML = `
+          <td colspan="5" style="padding:6px 8px">
+            <input type="text" class="ph-input ph-input-sm nii-search-input"
+              placeholder="Search item by name, code or barcode…"
+              style="width:100%;box-sizing:border-box" autocomplete="off" />
+          </td>
+          <td></td>
+          <td style="text-align:right">
+            <button class="ph-btn ph-btn-ghost ph-btn-sm nii-search-cancel"
+              title="Discard this empty row" style="color:var(--ph-text-muted);padding:2px 6px">${icon('x')}</button>
+          </td>`;
+        tbody.appendChild(tr);
+        const searchInp = tr.querySelector('.nii-search-input');
 
         const dd = document.createElement('div');
         dd.style.cssText = 'display:none;position:fixed;z-index:9999;background:var(--ph-surface);border:1px solid var(--ph-border);border-radius:var(--ph-radius-sm);box-shadow:0 4px 16px rgba(0,0,0,.12);max-height:240px;overflow-y:auto';
         document.body.appendChild(dd);
         _niDds.push(dd);
-        const positionDd = () => { const r = searchInp.getBoundingClientRect(); dd.style.top = r.bottom + 'px'; dd.style.left = r.left + 'px'; dd.style.width = Math.max(r.width, 280) + 'px'; };
+        const positionDd = () => { const r = searchInp.getBoundingClientRect(); dd.style.top = r.bottom + 'px'; dd.style.left = r.left + 'px'; dd.style.width = Math.max(r.width, 320) + 'px'; };
         const showDd = items => {
           if (!items.length) { dd.style.display = 'none'; return; }
           dd.innerHTML = items.map(it => `<div class="ph-dd-item" style="padding:8px 12px;cursor:pointer;font-size:var(--ph-text-sm);border-bottom:1px solid var(--ph-border)"
-            data-code="${_escape(it.item_code)}" data-name="${_escape(it.item_name)}" data-uom="${_escape(it.stock_uom||'Nos')}" data-rate="${it.last_purchase_rate||0}">
+            data-code="${_escape(it.item_code)}" data-name="${_escape(it.item_name)}" data-uom="${_escape(it.stock_uom || it.uom || 'Nos')}" data-rate="${it.last_purchase_rate||0}" data-batch="${it.has_batch_no ? 1 : 0}">
             <span style="font-weight:500">${_escape(it.item_name)}</span>
             <span style="color:var(--ph-text-muted);font-size:11px"> · ${_escape(it.item_code)}</span>
+            ${it.has_batch_no ? ` · <span class="ph-pill ph-pill-info" style="font-size:9px">${icon('layers')} Batch</span>` : ''}
             ${it.barcode ? ` · <span style="font-family:var(--ph-font-mono);font-size:11px">${_escape(it.barcode)}</span>` : ''}
           </div>`).join('');
           positionDd(); dd.style.display = 'block';
           dd.querySelectorAll('.ph-dd-item').forEach(el => el.addEventListener('click', () => {
-            _niItems.push({ item_code: el.dataset.code, item_name: el.dataset.name, qty: 1, rate: parseFloat(el.dataset.rate) || 0, uom: el.dataset.uom });
-            renderNiTable(); dd.style.display = 'none'; row.remove();
+            _niItems.push({
+              item_code: el.dataset.code,
+              item_name: el.dataset.name,
+              qty: 1,
+              rate: parseFloat(el.dataset.rate) || 0,
+              uom: el.dataset.uom,
+              has_batch_no: el.dataset.batch === '1',
+            });
+            dd.remove();
+            _niDds.splice(_niDds.indexOf(dd), 1);
+            tr.remove();
+            renderNiTable();
+            addNiItemRow();
           }));
         };
         let _niTimer = null;
@@ -6240,7 +10043,14 @@ const Pages = {
         });
         searchInp.addEventListener('focus', positionDd);
         document.addEventListener('scroll', positionDd, { passive: true });
-        cancelBtn.addEventListener('click', () => { dd.remove(); _niDds.splice(_niDds.indexOf(dd), 1); row.remove(); });
+        tr.querySelector('.nii-search-cancel').addEventListener('click', () => {
+          dd.remove();
+          _niDds.splice(_niDds.indexOf(dd), 1);
+          tr.remove();
+          if (!_niItems.length && !tbody.querySelector('tr.nii-search-row')) {
+            tbody.innerHTML = `<tr class="nii-empty-placeholder"><td colspan="7" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items added yet.</td></tr>`;
+          }
+        });
         searchInp.focus();
       };
 
@@ -6262,30 +10072,44 @@ const Pages = {
               <label class="ph-label">Supplier Invoice No. <span style="font-weight:400;color:var(--ph-text-muted)">(optional)</span></label>
               <input type="text" id="niSupplierRef" class="ph-input ph-input-md" placeholder="e.g. INV-2024-001" />
             </div>
+            <div style="flex:1;min-width:200px">
+              <label class="ph-label">Default Warehouse <span style="font-weight:400;color:var(--ph-text-muted)">(used when Update Stock is on)</span></label>
+              <select id="niWarehouse" class="ph-input ph-input-md" style="width:100%">
+                <option value="">— Use Pharmacy Default —</option>
+                ${warehouses.map(w => `<option value="${_escape(w.name)}" ${w.name === defaultWh ? 'selected' : ''}>${_escape(w.name)}</option>`).join('')}
+              </select>
+            </div>
           </div>
+
+          <div id="niMoreWrap">${PurchaseForm.headerMoreHTML('pi', lookups)}</div>
 
           <div>
             <label class="ph-label" style="margin-bottom:6px">Items</label>
             <div class="ph-table-wrap">
-              <table class="ph-table ph-table-sm">
+              <table class="ph-table ph-table-sm" style="min-width:760px">
                 <thead><tr>
-                  <th>Item</th>
+                  <th style="min-width:200px">Item</th>
+                  <th style="width:60px">UOM</th>
                   <th style="text-align:right;width:90px">Qty</th>
                   <th style="text-align:right;width:100px">Rate (${sym})</th>
-                  <th style="width:60px">UOM</th>
+                  <th style="text-align:right;width:110px">Amount (${sym})</th>
+                  <th style="width:30px" title="More options"></th>
                   <th style="width:36px"></th>
                 </tr></thead>
                 <tbody id="niItemTbody">
-                  <tr><td colspan="5" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items added yet.</td></tr>
+                  <tr class="nii-empty-placeholder"><td colspan="7" style="text-align:center;color:var(--ph-text-muted);padding:16px">No items added yet.</td></tr>
                 </tbody>
               </table>
             </div>
-            <div id="niItemSearchWrap" style="margin-top:4px"></div>
+            ${PurchaseForm.grandTotalBarHTML(sym)}
             <div style="display:flex;justify-content:flex-end;margin-top:6px">
               <button class="ph-btn ph-btn-ghost ph-btn-sm" id="niAddItemBtn"
                 style="border:1px dashed var(--ph-border);border-radius:var(--ph-radius-sm)">
                 + Add Item
               </button>
+            </div>
+            <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:6px">
+              ${icon('info')} For batch-tracked items the chevron reveals Batch No, Mfg Date and Expiry Date per line.
             </div>
           </div>
 
@@ -6296,18 +10120,30 @@ const Pages = {
         </div>`;
 
       mb.querySelector('#niAddItemBtn').addEventListener('click', addNiItemRow);
+      addNiItemRow();
 
       mb.querySelector('#niCreateBtn').addEventListener('click', async () => {
         const btn = mb.querySelector('#niCreateBtn');
         const supplier = mb.querySelector('#niSupplier')?.value;
         const posting_date = mb.querySelector('#niDate')?.value;
         const supplier_invoice_no = mb.querySelector('#niSupplierRef')?.value?.trim() || '';
+        const warehouse = mb.querySelector('#niWarehouse')?.value || '';
         if (!supplier) { Toast.warning('Select a supplier.', 'Required'); return; }
         if (!_niItems.length) { Toast.warning('Add at least one item.', 'Required'); return; }
+        // Validate: batched items need a batch_no
+        const missingBatch = _niItems.filter(it => it.has_batch_no && !it.batch_no);
+        if (missingBatch.length) {
+          Toast.warning(`Batch No is required for: ${missingBatch.map(x => x.item_name || x.item_code).join(', ')}`, 'Batch Missing');
+          return;
+        }
+        const extras = PurchaseForm.readHeaderExtras(mb.querySelector('#niMoreWrap'), 'pi');
         btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Creating…`;
         try {
           const result = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.create_standalone_purchase_invoice', {
-            supplier, posting_date, supplier_invoice_no, items: JSON.stringify(_niItems),
+            supplier, posting_date, supplier_invoice_no,
+            warehouse,
+            items: JSON.stringify(_niItems),
+            extras: JSON.stringify(extras),
           });
           _niDds.forEach(d => d.remove());
           Toast.success(`${result.name} created as Draft. Submit it to record the payable.`, 'Invoice Created');
@@ -6320,111 +10156,133 @@ const Pages = {
       });
     },
 
-    _openCreateFromPR(pr, sym, onSuccess) {
+    async _openCreateFromPR(pr, sym, onSuccess) {
       sym = sym || '₨';
       Modal.open({
         title: `${icon('receipt')} Make Invoice — ${pr.name}`,
         body: `<div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`,
-        size: 'xl',
+        size: 'xxl',
       });
-      API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_purchase_receipt_detail', { name: pr.name })
-        .then(detail => {
-          const mb = document.getElementById('phModalBody');
-          if (!mb) return;
-          const items = detail.items || [];
-          if (!items.length) { mb.innerHTML = `<div class="ph-alert ph-alert-danger">No items in this receipt.</div>`; return; }
+      try {
+        const [detail, lookups] = await Promise.all([
+          API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_purchase_receipt_detail', { name: pr.name }),
+          PurchaseForm.loadLookups(),
+        ]);
+        const mb = document.getElementById('phModalBody');
+        if (!mb) return;
+        const items = detail.items || [];
+        if (!items.length) { mb.innerHTML = `<div class="ph-alert ph-alert-danger">No items in this receipt.</div>`; return; }
 
-          // Consolidate batch rows: for invoice we need one row per unique item+batch
-          const renderTotal = () => {
-            let t = 0;
-            mb.querySelectorAll('.pi-new-rate').forEach((inp, idx) => { t += (parseFloat(inp.value) || 0) * Number(items[idx]?.qty || 0); });
-            const gt = mb.querySelector('#piNewGrandTotal'); if (gt) gt.textContent = _formatCurrency(t, sym);
-            mb.querySelectorAll('.pi-new-rate').forEach((inp, idx) => {
-              const cell = mb.querySelector(`.pi-amt-cell-${idx}`);
-              if (cell) cell.textContent = _formatCurrency((parseFloat(inp.value) || 0) * Number(items[idx]?.qty || 0), sym);
-            });
-          };
+        const today = new Date().toISOString().slice(0, 10);
 
-          mb.innerHTML = `
-            <div style="margin-bottom:14px;padding:10px 14px;background:var(--ph-surface-2);border-radius:8px;font-size:var(--ph-text-sm)">
-              <strong>Supplier:</strong> ${_escape(detail.supplier_name || detail.supplier)} ·
-              <strong>Receipt:</strong> <span class="ph-mono">${_escape(pr.name)}</span>
-            </div>
-            <div style="margin-bottom:12px">
-              <label class="ph-label" style="font-size:var(--ph-text-xs)">Supplier Invoice No. <span style="font-weight:400;color:var(--ph-text-muted)">(optional)</span></label>
-              <input type="text" id="piSupplierRef" class="ph-input ph-input-sm" placeholder="e.g. INV-2024-001"
-                style="max-width:260px" />
-            </div>
-            <p style="font-size:var(--ph-text-sm);color:var(--ph-text-muted);margin-bottom:12px">
-              ${icon('info')} Adjust rates if the supplier invoice differs from the receipt. Qty is auto-filled from the receipt.
-            </p>
-            <div class="ph-table-wrap" style="max-height:300px;overflow-y:auto;margin-bottom:16px">
-              <table class="ph-table ph-table-sm">
-                <thead><tr>
-                  <th>Item</th>
-                  <th>Batch</th>
-                  <th style="text-align:right">Qty</th>
-                  <th style="text-align:right">Rate (${sym})</th>
-                  <th style="text-align:right">Amount</th>
-                </tr></thead>
-                <tbody>
-                  ${items.map((it, idx) => `
-                    <tr>
-                      <td>
-                        <div style="font-weight:500">${_escape(it.item_name || it.item_code)}</div>
-                        <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(it.item_code)}</div>
-                      </td>
-                      <td>${it.batch_no ? `<span class="ph-mono" style="font-size:11px">${_escape(it.batch_no)}</span>` : '<span style="color:var(--ph-text-muted);font-size:11px">—</span>'}</td>
-                      <td style="text-align:right">${Number(it.qty || 0).toLocaleString()} ${_escape(it.uom || '')}</td>
-                      <td style="text-align:right">
-                        <input type="number" class="ph-input ph-input-sm pi-new-rate" data-idx="${idx}"
-                          value="${Number(it.rate || 0).toFixed(2)}" min="0" step="0.01" style="width:90px;text-align:right" />
-                      </td>
-                      <td style="text-align:right" class="pi-amt-cell-${idx}">${_formatCurrency((it.rate || 0) * (it.qty || 0), sym)}</td>
-                    </tr>`).join('')}
-                </tbody>
-                <tfoot>
-                  <tr style="font-weight:700;background:var(--ph-surface-2)">
-                    <td colspan="4" style="text-align:right;padding-right:8px">Grand Total</td>
-                    <td style="text-align:right" id="piNewGrandTotal">${_formatCurrency(detail.grand_total || 0, sym)}</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-            <div style="display:flex;gap:8px;justify-content:flex-end">
-              <button class="ph-btn ph-btn-secondary" onclick="Modal.close()">Cancel</button>
-              <button class="ph-btn ph-btn-primary" id="piCreateBtn">${icon('receipt')} Create Draft Invoice</button>
-            </div>`;
-
-          mb.querySelectorAll('.pi-new-rate').forEach(inp => inp.addEventListener('input', renderTotal));
-
-          mb.querySelector('#piCreateBtn')?.addEventListener('click', async () => {
-            const btn = mb.querySelector('#piCreateBtn');
-            const adjustedItems = items.map((it, idx) => ({
-              item_code: it.item_code,
-              qty: it.qty,
-              rate: parseFloat(mb.querySelector(`.pi-new-rate[data-idx="${idx}"]`)?.value) || it.rate,
-            }));
-            btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Creating…`;
-            try {
-              const result = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.create_purchase_invoice_from_pr', {
-                pr_name: pr.name, items: JSON.stringify(adjustedItems),
-              });
-              Toast.success(`${result.name} created as Draft. Submit it to record the payable.`, 'Invoice Created');
-              Modal.close();
-              if (onSuccess) onSuccess();
-              this._load();
-              App.router.navigate('/pharmacy/purchase-invoices');
-            } catch (err) {
-              Toast.error(err.message, 'Failed to Create Invoice');
-              btn.disabled = false; btn.innerHTML = `${icon('receipt')} Create Invoice`;
-            }
+        const renderTotal = () => {
+          let t = 0;
+          mb.querySelectorAll('.pi-new-rate').forEach((inp, idx) => { t += (parseFloat(inp.value) || 0) * Number(items[idx]?.qty || 0); });
+          const gt = mb.querySelector('#piNewGrandTotal'); if (gt) gt.textContent = _formatCurrency(t, sym);
+          mb.querySelectorAll('.pi-new-rate').forEach((inp, idx) => {
+            const cell = mb.querySelector(`.pi-amt-cell-${idx}`);
+            if (cell) cell.textContent = _formatCurrency((parseFloat(inp.value) || 0) * Number(items[idx]?.qty || 0), sym);
           });
-        })
-        .catch(err => {
-          const mb = document.getElementById('phModalBody');
-          if (mb) mb.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+        };
+
+        mb.innerHTML = `
+          <div style="margin-bottom:14px;padding:10px 14px;background:var(--ph-surface-2);border-radius:8px;font-size:var(--ph-text-sm)">
+            <strong>Supplier:</strong> ${_escape(detail.supplier_name || detail.supplier)} ·
+            <strong>Receipt:</strong> <span class="ph-mono">${_escape(pr.name)}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px">
+            <div>
+              <label class="ph-label" style="font-size:var(--ph-text-xs)">Supplier Invoice No. <span style="font-weight:400;color:var(--ph-text-muted)">(optional)</span></label>
+              <input type="text" id="piSupplierRef" class="ph-input ph-input-sm" placeholder="e.g. INV-2024-001" />
+            </div>
+            <div>
+              <label class="ph-label" style="font-size:var(--ph-text-xs)">Bill Date</label>
+              <input type="date" id="piBillDate" class="ph-input ph-input-sm" value="${today}" />
+            </div>
+            <div>
+              <label class="ph-label" style="font-size:var(--ph-text-xs)">Due Date</label>
+              <input type="date" id="piDueDate" class="ph-input ph-input-sm" />
+            </div>
+          </div>
+          <div id="piFromPrMoreWrap">${PurchaseForm.headerMoreHTML('pi', lookups)}</div>
+          <p style="font-size:var(--ph-text-sm);color:var(--ph-text-muted);margin:10px 0 12px">
+            ${icon('info')} Adjust rates if the supplier invoice differs from the receipt. Qty is auto-filled from the receipt.
+          </p>
+          <div class="ph-table-wrap" style="max-height:300px;overflow-y:auto;margin-bottom:16px">
+            <table class="ph-table ph-table-sm">
+              <thead><tr>
+                <th>Item</th>
+                <th>Batch</th>
+                <th style="text-align:right">Qty</th>
+                <th style="text-align:right">Rate (${sym})</th>
+                <th style="text-align:right">Amount</th>
+              </tr></thead>
+              <tbody>
+                ${items.map((it, idx) => `
+                  <tr>
+                    <td>
+                      <div style="font-weight:500">${_escape(it.item_name || it.item_code)}</div>
+                      <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(it.item_code)}</div>
+                    </td>
+                    <td>${it.batch_no ? `<span class="ph-mono" style="font-size:11px">${_escape(it.batch_no)}</span>` : '<span style="color:var(--ph-text-muted);font-size:11px">—</span>'}</td>
+                    <td style="text-align:right">${Number(it.qty || 0).toLocaleString()} ${_escape(it.uom || '')}</td>
+                    <td style="text-align:right">
+                      <input type="number" class="ph-input ph-input-sm pi-new-rate" data-idx="${idx}"
+                        value="${Number(it.rate || 0).toFixed(2)}" min="0" step="0.01" style="width:90px;text-align:right" />
+                    </td>
+                    <td style="text-align:right" class="pi-amt-cell-${idx}">${_formatCurrency((it.rate || 0) * (it.qty || 0), sym)}</td>
+                  </tr>`).join('')}
+              </tbody>
+              <tfoot>
+                <tr style="font-weight:700;background:var(--ph-surface-2)">
+                  <td colspan="4" style="text-align:right;padding-right:8px">Grand Total</td>
+                  <td style="text-align:right" id="piNewGrandTotal">${_formatCurrency(detail.grand_total || 0, sym)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button class="ph-btn ph-btn-secondary" onclick="Modal.close()">Cancel</button>
+            <button class="ph-btn ph-btn-primary" id="piCreateBtn">${icon('receipt')} Create Draft Invoice</button>
+          </div>`;
+
+        mb.querySelectorAll('.pi-new-rate').forEach(inp => inp.addEventListener('input', renderTotal));
+
+        mb.querySelector('#piCreateBtn')?.addEventListener('click', async () => {
+          const btn = mb.querySelector('#piCreateBtn');
+          const adjustedItems = items.map((it, idx) => ({
+            item_code: it.item_code,
+            qty: it.qty,
+            rate: parseFloat(mb.querySelector(`.pi-new-rate[data-idx="${idx}"]`)?.value) || it.rate,
+          }));
+          const extras = PurchaseForm.readHeaderExtras(mb.querySelector('#piFromPrMoreWrap'), 'pi');
+          const billNo = mb.querySelector('#piSupplierRef')?.value?.trim() || '';
+          if (billNo) extras.bill_no = billNo;
+          const billDate = mb.querySelector('#piBillDate')?.value || '';
+          if (billDate && extras.bill_no) extras.bill_date = billDate;
+          const dueDate  = mb.querySelector('#piDueDate')?.value || '';
+          if (dueDate) extras.due_date = dueDate;
+          btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Creating…`;
+          try {
+            const result = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.create_purchase_invoice_from_pr', {
+              pr_name: pr.name,
+              items: JSON.stringify(adjustedItems),
+              extras: JSON.stringify(extras),
+            });
+            Toast.success(`${result.name} created as Draft. Submit it to record the payable.`, 'Invoice Created');
+            Modal.close();
+            if (onSuccess) onSuccess();
+            this._load();
+            App.router.navigate('/pharmacy/purchase-invoices');
+          } catch (err) {
+            Toast.error(err.message, 'Failed to Create Invoice');
+            btn.disabled = false; btn.innerHTML = `${icon('receipt')} Create Invoice`;
+          }
         });
+      } catch (err) {
+        const mb = document.getElementById('phModalBody');
+        if (mb) mb.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
     },
 
     _paginationHTML(current, total) {
@@ -6724,10 +10582,11 @@ const Pages = {
             mopSel.innerHTML = `<option value="">— Select —</option>` +
               (modes || []).map(m => `<option value="${_escape(m.name)}" data-type="${_escape(m.type || '')}">${_escape(m.name)}</option>`).join('');
             mopSel.addEventListener('change', () => {
-              const isBank = _mopTypes[mopSel.value] === 'Bank';
-              c.querySelector('#spRefNoWrap').style.display  = isBank ? '' : 'none';
-              c.querySelector('#spRefDateWrap').style.display = isBank ? '' : 'none';
-              if (!isBank) {
+              const t = _mopTypes[mopSel.value] || '';
+              const needsRef = !!(t && t !== 'Cash');
+              c.querySelector('#spRefNoWrap').style.display  = needsRef ? '' : 'none';
+              c.querySelector('#spRefDateWrap').style.display = needsRef ? '' : 'none';
+              if (!needsRef) {
                 const refNo = c.querySelector('#spRefNo');
                 const refDt = c.querySelector('#spRefDate');
                 if (refNo) refNo.value = '';
@@ -6792,13 +10651,13 @@ const Pages = {
       const remarks    = c.querySelector('#spRemarks')?.value?.trim() || '';
       const refNo      = c.querySelector('#spRefNo')?.value?.trim() || '';
       const refDate    = c.querySelector('#spRefDate')?.value || '';
-      const isBank     = c.querySelector('#spRefNoWrap')?.style.display !== 'none';
+      const needsRef   = c.querySelector('#spRefNoWrap')?.style.display !== 'none';
 
       if (!supplier) { Toast.warning('Please select a supplier.', 'Required'); return; }
       if (!mop)      { Toast.warning('Please select a Mode of Payment.', 'Required'); return; }
       if (totalAmt <= 0) { Toast.warning('Payment amount must be greater than zero.', 'Required'); return; }
-      if (isBank && !refNo)   { Toast.warning('Reference No is required for Bank payments.', 'Required'); return; }
-      if (isBank && !refDate) { Toast.warning('Reference Date is required for Bank payments.', 'Required'); return; }
+      if (needsRef && !refNo)   { Toast.warning('Reference No is required for non-Cash payments.', 'Required'); return; }
+      if (needsRef && !refDate) { Toast.warning('Reference Date is required for non-Cash payments.', 'Required'); return; }
 
       // Collect checked invoices
       const allocations = [];
@@ -6990,7 +10849,7 @@ const Pages = {
           </div>
           <div class="ph-page-actions">
             <button class="ph-btn ph-btn-info ph-btn-sm" id="custRefresh">${icon('refresh-cw')} Refresh</button>
-            <button class="ph-btn ph-btn-primary ph-btn-sm" id="custAddBtn">${icon('user-plus')} Add Customer</button>
+            <button class="ph-btn ph-btn-new ph-btn-sm" id="custAddBtn">${icon('user-plus')} Add Customer</button>
           </div>
         </div>
 
@@ -7067,12 +10926,12 @@ const Pages = {
                     <td style="font-size:var(--ph-text-xs)">${_escape(cu.email_id || cu.email || '-')}</td>
                     <td style="text-align:right">${(cu.order_count || 0).toLocaleString()}</td>
                     <td style="white-space:nowrap">
-                      <button class="ph-btn ph-btn-secondary ph-btn-sm cust-edit-btn"
+                      <button class="ph-btn ph-btn-edit ph-btn-sm cust-edit-btn"
                         data-name="${_escape(cu.name || cu.customer_name)}"
                         data-cname="${_escape(cu.customer_name || cu.name)}"
                         data-mobile="${_escape(cu.mobile_no || cu.phone || '')}"
                         data-email="${_escape(cu.email_id || cu.email || '')}">
-                        ${icon('edit-2')} Edit
+                        ${icon('pencil')} Edit
                       </button>
                       <button class="ph-btn ph-btn-ghost ph-btn-sm cust-hist-btn"
                         data-name="${_escape(cu.name || cu.customer_name)}"
@@ -7414,7 +11273,7 @@ const Pages = {
               font-size:var(--ph-text-sm);color:var(--ph-text-muted)"></span>
             <button class="ph-btn ph-btn-ghost ph-btn-sm" id="posManageBtn" style="display:none"
               onclick="App.router.navigate('/pharmacy/pos-session')">
-              ${icon('lock')} Manage
+              ${icon('lock')} Manage Session
             </button>
             <button class="ph-btn ph-btn-secondary ph-btn-sm" id="posReceivePayBtn"
               title="Receive payment for a credit sale">
@@ -7523,13 +11382,12 @@ const Pages = {
             <!-- Rx / Doctor Info Panel (shown when cart has prescription items) -->
             <div class="ph-rx-panel" id="posRxPanel" hidden>
               <div class="ph-rx-header">
-                <span class="ph-rx-header-title">${icon('clipboard-check')} Doctor Info</span>
+                <span class="ph-rx-header-title">${icon('clipboard-check')} Doctor Info <span class="ph-rx-header-alert">${icon('alert-triangle')} required</span></span>
                 <button class="ph-rx-collapse-btn" id="posRxCollapseBtn" title="Collapse">
                   ${icon('chevron-left')}
                 </button>
               </div>
               <div class="ph-rx-body" id="posRxBody">
-                <div class="ph-rx-alert">${icon('alert-triangle')} Doctor info required</div>
                 <label class="ph-rx-label">Doctor Name
                   <input type="text" id="posDrName" class="ph-rx-input" placeholder="Dr. Full Name" autocomplete="off" />
                 </label>
@@ -7632,49 +11490,49 @@ const Pages = {
                   ${this._renderPaymentHTML(mode, sym)}
                 </div>
 
-                <div style="margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:6px">
-                  <!-- Main action row: Complete Sale + Cancel -->
-                  <div style="display:flex;gap:6px">
-                    <button id="posCompleteSale" class="ph-btn ph-btn-primary"
-                      style="flex:1;padding:13px 10px;font-size:var(--ph-text-base);font-weight:700;letter-spacing:.01em">
-                      ${this._actionLabel(mode)}
-                    </button>
-                    <button id="posCancelSale" class="ph-btn ph-btn-danger"
-                      style="flex:0 0 auto;padding:13px 16px;font-weight:700" title="Cancel and clear the current sale (Esc)">
-                      ${icon('x-circle')} Cancel
-                    </button>
-                  </div>
-                  <!-- Secondary row: Return + Hold + Held -->
-                  <div style="display:flex;gap:6px">
-                    <button id="posReturnBtnBottom" class="ph-btn ph-btn-sm"
-                      style="flex:1;white-space:nowrap;padding:0 13px;
-                             background:#6366f1;color:#fff;border-color:#6366f1;font-weight:600"
-                      title="Process a return or refund (F5)">
-                      ${icon('rotate-ccw')} Return
-                    </button>
-                    <button class="ph-btn ph-btn-sm ph-btn-hold-amber" id="posHoldBtn" disabled
-                      style="flex:0 0 auto;white-space:nowrap;padding:0 12px" title="Save current cart (F3)">
-                      ${icon('pause')} Hold
-                    </button>
-                    <button class="ph-btn ph-btn-sm ph-btn-hold-amber has-holds" id="posHeldBtn"
-                      style="display:none;flex:0 0 auto;white-space:nowrap;padding:0 12px" title="View held transactions">
-                      ${icon('layers')} Held
-                      <span id="posHoldCount" style="display:inline-flex;align-items:center;justify-content:center;
-                               background:#D97706;color:#fff;border-radius:9999px;
-                               font-size:10px;font-weight:700;min-width:16px;height:16px;
-                               padding:0 4px;margin-left:4px">0</span>
-                    </button>
-                    <button class="ph-btn ph-btn-sm" id="posRectifyBtn"
-                      style="display:none;flex:0 0 auto;white-space:nowrap;padding:0 12px;
-                             background:#f59e0b;color:#fff;border-color:#f59e0b;font-weight:600"
-                      title="Orders sent back for correction">
-                      ${icon('corner-up-left')} Rectify
-                      <span id="posRectifyCount" style="display:inline-flex;align-items:center;justify-content:center;
-                               background:#b45309;color:#fff;border-radius:9999px;
-                               font-size:10px;font-weight:700;min-width:16px;height:16px;
-                               padding:0 4px;margin-left:4px">0</span>
-                    </button>
-                  </div>
+              </div>
+              <div class="ph-pos-order-footer">
+                <!-- Main action row: Complete Sale + Cancel -->
+                <div class="ph-pos-order-footer-row">
+                  <button id="posCompleteSale" class="ph-btn ph-btn-primary"
+                    style="flex:1;padding:13px 10px;font-size:var(--ph-text-base);font-weight:700;letter-spacing:.01em">
+                    ${this._actionLabel(mode)}
+                  </button>
+                  <button id="posCancelSale" class="ph-btn ph-btn-danger"
+                    style="flex:0 0 auto;padding:13px 16px;font-weight:700" title="Cancel and clear the current sale (Esc)">
+                    ${icon('x-circle')} Cancel
+                  </button>
+                </div>
+                <!-- Secondary row: Return + Hold + Held -->
+                <div class="ph-pos-order-footer-row">
+                  <button id="posReturnBtnBottom" class="ph-btn ph-btn-sm"
+                    style="flex:1;white-space:nowrap;padding:0 13px;
+                           background:#6366f1;color:#fff;border-color:#6366f1;font-weight:600"
+                    title="Process a return or refund (F5)">
+                    ${icon('rotate-ccw')} Return
+                  </button>
+                  <button class="ph-btn ph-btn-sm ph-btn-hold-amber" id="posHoldBtn" disabled
+                    style="flex:0 0 auto;white-space:nowrap;padding:0 12px" title="Save current cart (F3)">
+                    ${icon('pause')} Hold
+                  </button>
+                  <button class="ph-btn ph-btn-sm ph-btn-hold-amber has-holds" id="posHeldBtn"
+                    style="display:none;flex:0 0 auto;white-space:nowrap;padding:0 12px" title="View held transactions">
+                    ${icon('layers')} Held
+                    <span id="posHoldCount" style="display:inline-flex;align-items:center;justify-content:center;
+                             background:#D97706;color:#fff;border-radius:9999px;
+                             font-size:10px;font-weight:700;min-width:16px;height:16px;
+                             padding:0 4px;margin-left:4px">0</span>
+                  </button>
+                  <button class="ph-btn ph-btn-sm" id="posRectifyBtn"
+                    style="display:none;flex:0 0 auto;white-space:nowrap;padding:0 12px;
+                           background:#f59e0b;color:#fff;border-color:#f59e0b;font-weight:600"
+                    title="Orders sent back for correction">
+                    ${icon('corner-up-left')} Rectify
+                    <span id="posRectifyCount" style="display:inline-flex;align-items:center;justify-content:center;
+                             background:#b45309;color:#fff;border-radius:9999px;
+                             font-size:10px;font-weight:700;min-width:16px;height:16px;
+                             padding:0 4px;margin-left:4px">0</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -12917,46 +16775,71 @@ const Pages = {
           </div>
           <div class="ph-page-actions">
             <button class="ph-btn ph-btn-info ph-btn-sm" id="batchRefresh">${icon('refresh-cw')} Refresh</button>
-            <button class="ph-btn ph-btn-primary ph-btn-sm" id="batchAddBtn">${icon('plus-circle')} Add Batch</button>
+            <button class="ph-btn ph-btn-new ph-btn-sm" id="batchAddBtn">${icon('plus-circle')} Add Batch</button>
           </div>
         </div>
 
-        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
-          <div class="ph-card-body" style="padding:var(--ph-space-3)">
-            <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-4);align-items:flex-end">
-              <div>
-                <label class="ph-label" style="font-size:var(--ph-text-xs)">Filter</label>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  ${[30, 60, 90, 180].map(d => `
-                    <button class="ph-filter-chip ${d === 90 ? 'is-active' : ''}" data-days="${d}">${d}d</button>
-                  `).join('')}
-                  <button class="ph-filter-chip" data-days="all">All</button>
+        <!-- 2-column layout: filters + table on the left (fluid),
+             KPI tiles stacked on the right (fixed-ish). Collapses to a
+             single column on screens narrower than ~900px.  ────────── -->
+        <div id="batchLayout" style="display:grid;grid-template-columns:minmax(0, 1fr) 280px;gap:var(--ph-space-4);align-items:start">
+
+          <!-- Left column: filter bar + table ────────────────────── -->
+          <div style="min-width:0;display:flex;flex-direction:column;gap:var(--ph-space-4)">
+            <div class="ph-card">
+              <div class="ph-card-body" style="padding:var(--ph-space-3)">
+                <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-4);align-items:flex-end">
+                  <div>
+                    <label class="ph-label" style="font-size:var(--ph-text-xs)">Expiry Window</label>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      ${[30, 60, 90, 180].map(d => `
+                        <button class="ph-filter-chip ${d === 90 ? 'is-active' : ''}" data-days="${d}" style="height:40px;padding:0 var(--ph-space-3);font-size:var(--ph-text-sm)">${icon('clock')} ${d}d</button>
+                      `).join('')}
+                      <button class="ph-filter-chip" data-days="all" style="height:40px;padding:0 var(--ph-space-3);font-size:var(--ph-text-sm)">${icon('layers')} All</button>
+                    </div>
+                  </div>
+                  <div style="min-width:200px">
+                    <label class="ph-label" style="font-size:var(--ph-text-xs)">Warehouse</label>
+                    <select id="batchWarehouse" class="ph-input" style="width:100%;box-sizing:border-box">
+                      <option value="">All Warehouses</option>
+                    </select>
+                  </div>
+                  <div style="flex:1;min-width:180px">
+                    <label class="ph-label" style="font-size:var(--ph-text-xs)">Search</label>
+                    <input type="search" id="batchSearch" class="ph-input" placeholder="Medicine name or batch ID…"
+                      style="width:100%;box-sizing:border-box">
+                  </div>
                 </div>
               </div>
-              <div style="min-width:200px">
-                <label class="ph-label" style="font-size:var(--ph-text-xs)">Warehouse</label>
-                <select id="batchWarehouse" class="ph-input" style="width:100%;box-sizing:border-box">
-                  <option value="">All Warehouses</option>
-                </select>
+            </div>
+
+            <div class="ph-card">
+              <div class="ph-card-body" style="padding:0;overflow-x:auto">
+                <div id="batchTableWrap">
+                  <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
+                </div>
               </div>
-              <div style="flex:1;min-width:180px">
-                <label class="ph-label" style="font-size:var(--ph-text-xs)">Search</label>
-                <input type="search" id="batchSearch" class="ph-input" placeholder="Medicine name or batch ID…"
-                  style="width:100%;box-sizing:border-box">
-              </div>
+            </div>
+          </div>
+
+          <!-- Right column: KPI tiles stacked vertically ─────────── -->
+          <div id="batchKpis" style="display:flex;flex-direction:column;gap:var(--ph-space-3);min-width:0">
+            <div class="ph-card" style="padding:14px 16px;display:flex;align-items:center;gap:10px">
+              <div style="width:36px;height:36px;border-radius:9px;background:#3B82F618;color:#3B82F6;display:grid;place-items:center">${icon('calendar')}</div>
+              <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">Loading…</div><div style="font-weight:700;font-size:18px">—</div></div>
             </div>
           </div>
         </div>
 
-        <div class="ph-card">
-          <div class="ph-card-body" style="padding:0">
-            <div id="batchTableWrap">
-              <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
-            </div>
-          </div>
-        </div>`;
+        <!-- Below ~900px of batch content width, stack the two columns -->
+        <style>
+          @media (max-width: 900px) {
+            #batchLayout { grid-template-columns: 1fr !important; }
+          }
+        </style>`;
 
       this._loadWarehouses();
+      this._loadKpis();
 
       container.querySelectorAll('[data-days]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -12974,6 +16857,7 @@ const Pages = {
 
       container.querySelector('#batchWarehouse').addEventListener('change', () => {
         this._warehouse = container.querySelector('#batchWarehouse').value;
+        this._loadKpis();
         this._load();
       });
 
@@ -12982,7 +16866,7 @@ const Pages = {
         this._load();
       }, 350));
 
-      container.querySelector('#batchRefresh').addEventListener('click', () => this._load());
+      container.querySelector('#batchRefresh').addEventListener('click', () => { this._loadKpis(); this._load(); });
       container.querySelector('#batchAddBtn').addEventListener('click', () => this._openAddBatch());
 
       container.addEventListener('click', e => {
@@ -12991,6 +16875,31 @@ const Pages = {
       });
 
       this._load();
+    },
+
+    async _loadKpis() {
+      const host = this._container?.querySelector('#batchKpis');
+      if (!host) return;
+      try {
+        const s = await API.call('pharmacy_pos.pharmacy_pos.api.stock.get_batch_summary',
+          { warehouse: this._warehouse || '' });
+        const tiles = [
+          { label: 'Total Batches',   value: s.total || 0,       ic: 'calendar',       color: '#3B82F6' },
+          { label: 'Expired',         value: s.expired || 0,     ic: 'alert-triangle', color: '#DC2626' },
+          { label: 'Expiring ≤30d',   value: s.expiring_30 || 0, ic: 'clock',          color: '#F59E0B' },
+          { label: 'Expiring 31–90d', value: s.expiring_90 || 0, ic: 'clock',          color: '#D97706' },
+          { label: 'Safe (>90d)',     value: s.future_safe || 0, ic: 'check-circle',   color: '#10B981' },
+          { label: 'No Expiry',       value: s.no_expiry || 0,   ic: 'help-circle',    color: '#6B7280' },
+        ];
+        host.innerHTML = tiles.map(k => `
+          <div class="ph-card" style="padding:14px 16px;display:flex;align-items:center;gap:10px">
+            <div style="width:36px;height:36px;border-radius:9px;background:${k.color}18;color:${k.color};display:grid;place-items:center;flex-shrink:0">${icon(k.ic)}</div>
+            <div style="min-width:0">
+              <div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">${k.label}</div>
+              <div style="font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:${k.value > 0 && (k.label === 'Expired') ? '#DC2626' : 'var(--ph-text)'}">${Number(k.value).toLocaleString()}</div>
+            </div>
+          </div>`).join('');
+      } catch (_) { /* silent — KPIs are best-effort */ }
     },
 
     async _loadWarehouses() {
@@ -13031,51 +16940,56 @@ const Pages = {
 
         if (!batches.length) {
           wrap.innerHTML = `
-            <div class="ph-empty" style="padding:var(--ph-space-8)">
+            <div class="ph-empty" style="padding:var(--ph-space-8);text-align:center">
               ${icon('calendar','ph-empty-icon')}
               <p class="ph-empty-title">No batches found</p>
-              <p class="ph-empty-desc">${this._showAll ? 'No batches in the system.' : 'No batches expire within the selected timeframe.'}</p>
+              <p class="ph-empty-desc">${this._showAll ? 'No batches have been created yet.' : 'No batches expire within the selected window — try widening the Expiry Window filter above.'}</p>
+              <button class="ph-btn ph-btn-new ph-btn-sm" style="margin-top:12px" id="batchAddEmptyBtn">${icon('plus-circle')} Add Batch</button>
             </div>`;
+          wrap.querySelector('#batchAddEmptyBtn')?.addEventListener('click', () => this._openAddBatch());
           return;
         }
 
         const today = new Date(); today.setHours(0,0,0,0);
         const alertDays = this._boot?.settings?.expiry_alert_days || 30;
-        wrap.innerHTML = `<table class="ph-table">
+        wrap.innerHTML = `<table class="ph-table" style="min-width:720px">
           <thead><tr>
-            <th>Batch ID</th><th>Item</th>
-            <th>Expiry Date</th>
-            <th>Days Left</th>
+            <th>Batch ID</th>
+            <th>Medicine</th>
+            <th>Expiry</th>
+            <th>Status</th>
             <th style="text-align:right">Qty</th>
-            <th></th>
+            <th style="width:90px;text-align:right">Action</th>
           </tr></thead>
           <tbody>${batches.map(b => {
             const exp = b.expiry_date ? new Date(b.expiry_date + 'T00:00:00') : null;
             const days = exp ? Math.round((exp - today) / 86400000) : null;
-            let badge, bc, rowClass = '';
-            if (days === null) { badge = 'No Expiry'; bc = 'neutral'; }
-            else if (days < 0) { badge = `Expired ${Math.abs(days)}d ago`; bc = 'danger'; rowClass = 'ph-cart-row-expired'; }
-            else if (days <= alertDays) { badge = `${days}d`; bc = 'warning'; rowClass = 'ph-cart-row-near-expiry'; }
-            else { badge = `${days}d`; bc = 'success'; }
+            // Three-tier urgency + no-expiry
+            let badge, bc, borderColor = 'transparent', rowClass = '';
+            if (days === null)         { badge = 'No Expiry';                   bc = 'neutral'; }
+            else if (days < 0)         { badge = `Expired ${Math.abs(days)}d ago`; bc = 'danger';  borderColor = '#DC2626'; rowClass = 'ph-cart-row-expired'; }
+            else if (days <= alertDays){ badge = `${days}d left`;               bc = 'warning'; borderColor = '#F59E0B'; rowClass = 'ph-cart-row-near-expiry'; }
+            else if (days <= 90)       { badge = `${days}d left`;               bc = 'info';    borderColor = '#D97706'; }
+            else                       { badge = `${days}d left`;               bc = 'success'; borderColor = '#10B981'; }
 
             const batchId = b.name || b.batch_id || '';
-            return `<tr class="${rowClass}">
+            return `<tr class="${rowClass}" style="border-left:3px solid ${borderColor}">
               <td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-sm)">${_escape(batchId)}</td>
               <td>
                 <div style="font-weight:500">${_escape(b.item_name || b.item_code || '')}</div>
-                ${b.item_code ? `<div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">${_escape(b.item_code)}</div>` : ''}
+                ${b.item_code ? `<div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);font-family:var(--ph-font-mono)">${_escape(b.item_code)}</div>` : ''}
               </td>
-              <td>${b.expiry_date ? _formatDate(b.expiry_date) : '<span style="color:var(--ph-text-muted)">—</span>'}</td>
-              <td><span class="ph-pill ph-pill-${bc}">${_escape(badge)}</span></td>
-              <td style="text-align:right">${Number(b.qty || b.batch_qty || 0).toLocaleString()}</td>
-              <td>
-                <button class="ph-btn ph-btn-secondary ph-btn-sm"
+              <td style="font-size:var(--ph-text-sm);white-space:nowrap">${b.expiry_date ? _formatDate(b.expiry_date) : '<span style="color:var(--ph-text-muted)">—</span>'}</td>
+              <td><span class="ph-pill ph-pill-${bc}" style="white-space:nowrap">${_escape(badge)}</span></td>
+              <td style="text-align:right;font-weight:500;font-variant-numeric:tabular-nums">${Number(b.qty || b.batch_qty || 0).toLocaleString()}</td>
+              <td style="text-align:right">
+                <button class="ph-btn ph-btn-edit ph-btn-sm"
                   data-edit-batch="${_escape(batchId)}"
                   data-batch-expiry="${_escape(b.expiry_date || '')}"
                   data-batch-mfg="${_escape(b.manufacturing_date || '')}"
                   data-batch-item="${_escape(b.item_code || '')}"
                   data-batch-item-name="${_escape(b.item_name || b.item_code || '')}"
-                  title="Edit expiry date">${icon('edit-2')}</button>
+                  title="Edit expiry & manufacturing dates">${icon('pencil')} Edit</button>
               </td>
             </tr>`;
           }).join('')}</tbody>
@@ -13108,27 +17022,28 @@ const Pages = {
         </div>`;
 
       Modal.open({
-        title: `${icon('edit-2')} Edit Batch Dates`,
+        title: `${icon('pencil')} Edit Batch Dates`,
         body: wrap,
-        footer: `<button class="ph-btn ph-btn-primary" id="batchEditSaveBtn">${icon('check-circle')} Save</button>
-                 <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>`,
+        footer: `<button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
+                 <button class="ph-btn ph-btn-edit" id="batchEditSaveBtn">${icon('check-circle')} Save Changes</button>`,
       });
 
       document.getElementById('batchEditSaveBtn').addEventListener('click', async () => {
         const expiry = document.getElementById('batchEditExpiry').value;
         const mfg    = document.getElementById('batchEditMfg').value;
         const btn    = document.getElementById('batchEditSaveBtn');
-        btn.disabled = true; btn.textContent = 'Saving…';
+        btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Saving…`;
         try {
           await API.call('pharmacy_pos.pharmacy_pos.api.stock.update_batch_expiry', {
             batch_id: batchId, expiry_date: expiry, manufacturing_date: mfg,
           });
           Toast.success('Batch dates updated', 'Saved');
           Modal.close();
+          this._loadKpis();
           this._load();
         } catch (err) {
           Toast.error(err.message, 'Save failed');
-          btn.disabled = false; btn.innerHTML = `${icon('check-circle')} Save`;
+          btn.disabled = false; btn.innerHTML = `${icon('check-circle')} Save Changes`;
         }
       });
     },
@@ -13163,8 +17078,8 @@ const Pages = {
       Modal.open({
         title: `${icon('plus-circle')} Add New Batch`,
         body: wrap,
-        footer: `<button class="ph-btn ph-btn-primary" id="batchAddSaveBtn">${icon('check-circle')} Create Batch</button>
-                 <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>`,
+        footer: `<button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
+                 <button class="ph-btn ph-btn-new" id="batchAddSaveBtn">${icon('check-circle')} Create Batch</button>`,
       });
 
       let selectedItemCode = '';
@@ -13207,13 +17122,14 @@ const Pages = {
         const mfg    = document.getElementById('batchAddMfg').value;
         const bid    = document.getElementById('batchAddId').value.trim();
         const btn    = document.getElementById('batchAddSaveBtn');
-        btn.disabled = true; btn.textContent = 'Creating…';
+        btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Creating…`;
         try {
           const result = await API.call('pharmacy_pos.pharmacy_pos.api.stock.create_batch', {
             item_code: selectedItemCode, expiry_date: expiry, manufacturing_date: mfg, batch_id: bid,
           });
           Toast.success(`Batch ${result.name || result.batch_id} created`, 'Created');
           Modal.close();
+          this._loadKpis();
           this._load();
         } catch (err) {
           Toast.error(err.message, 'Create failed');
@@ -13230,10 +17146,24 @@ const Pages = {
       { label: 'Dashboard', path: '/pharmacy' },
       { label: 'Warehouses', path: '/pharmacy/warehouses' },
     ],
+    _nodes: new Map(),
+    _childrenOf: new Map(),
+    _loadedChildren: new Set(),
+    _expanded: new Set(),
+    _selected: null,
+    _view: 'tree',
+    _itemSearch: '',
 
     render(container, path, boot) {
       this._container = container;
       this._boot = boot;
+      this._nodes = new Map();
+      this._childrenOf = new Map();
+      this._loadedChildren = new Set();
+      this._expanded = new Set();
+      this._selected = null;
+      this._view = this._view || 'tree';
+      this._itemSearch = '';
 
       container.innerHTML = `
         <div class="ph-page-header">
@@ -13242,70 +17172,811 @@ const Pages = {
             <p class="ph-page-subtitle" id="whSubtitle">Loading…</p>
           </div>
           <div class="ph-page-actions">
-            <button class="ph-btn ph-btn-info ph-btn-sm" id="whRefresh">${icon('refresh-cw')} Refresh</button>
+            <button class="ph-btn ph-btn-primary ph-btn-sm" id="whNewRootBtn">${icon('plus')} New Warehouse</button>
           </div>
         </div>
-        <div id="whGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--ph-space-4)">
-          ${Array(4).fill(0).map(() => `
-            <div class="ph-card">
-              <div class="ph-card-body">
-                <div class="ph-skeleton ph-skeleton-title" style="width:60%;margin-bottom:8px"></div>
-                <div class="ph-skeleton ph-skeleton-text" style="width:40%;margin-bottom:6px"></div>
-                <div class="ph-skeleton ph-skeleton-text" style="width:50%"></div>
-              </div>
-            </div>`).join('')}
-        </div>`;
 
-      container.querySelector('#whRefresh').addEventListener('click', () => this._load());
-      this._load();
+        <div class="ph-subtoolbar">
+          <div class="ph-view-toggle" role="tablist" aria-label="View">
+            <button class="ph-view-btn is-active" data-view="tree"  type="button">${icon('git-branch')} Tree</button>
+            <button class="ph-view-btn"           data-view="cards" type="button">${icon('grid')} Cards</button>
+            <button class="ph-view-btn"           data-view="flat"  type="button">${icon('list')} Flat</button>
+          </div>
+          <div class="ph-subtoolbar-right">
+            <button class="ph-btn ph-btn-ghost ph-btn-sm" id="whRefresh">${icon('refresh-cw')} Refresh</button>
+            <button class="ph-btn ph-btn-ghost ph-btn-sm" id="whExpandAll">${icon('chevron-down')} Expand</button>
+            <button class="ph-btn ph-btn-ghost ph-btn-sm" id="whCollapseAll">${icon('chevron-up')} Collapse</button>
+          </div>
+        </div>
+
+        <div id="whViewHost"></div>`;
+
+      container.querySelector('#whRefresh').addEventListener('click', () => this._reload());
+      container.querySelector('#whExpandAll').addEventListener('click', () => this._expandAll());
+      container.querySelector('#whCollapseAll').addEventListener('click', () => this._collapseAll());
+      container.querySelector('#whNewRootBtn').addEventListener('click', () => this._openCrudModal({ parent: '' }));
+      container.querySelectorAll('.ph-view-btn').forEach(btn =>
+        btn.addEventListener('click', () => this._switchView(btn.dataset.view)));
+
+      this._mountView();
+      this._loadChildren('').then(() => this._renderActive());
     },
 
-    async _load() {
-      const c = this._container;
-      const grid = c.querySelector('#whGrid');
-      const sub  = c.querySelector('#whSubtitle');
-
-      try {
-        const result = await API.call('pharmacy_pos.pharmacy_pos.api.stock.get_warehouses', {});
-        const warehouses = Array.isArray(result) ? result : (result.warehouses || []);
-
-        if (sub) sub.textContent = `${warehouses.length} warehouse${warehouses.length !== 1 ? 's' : ''}`;
-
-        if (!warehouses.length) {
-          grid.innerHTML = `
-            <div class="ph-empty" style="grid-column:1/-1;padding:var(--ph-space-8)">
-              ${icon('warehouse','ph-empty-icon')}
-              <p class="ph-empty-title">No warehouses found</p>
-            </div>`;
-          return;
-        }
-
-        grid.innerHTML = warehouses.map(w => `
-          <div class="ph-card" style="cursor:default">
-            <div class="ph-card-body">
-              <div style="display:flex;align-items:flex-start;gap:12px">
-                <div style="width:44px;height:44px;border-radius:10px;background:var(--ph-primary-bg,rgba(13,148,136,.1));display:grid;place-items:center;color:var(--ph-primary);flex-shrink:0">
-                  ${icon('warehouse')}
+    _mountView() {
+      const host = this._container.querySelector('#whViewHost');
+      if (!host) return;
+      if (this._view === 'tree') {
+        host.innerHTML = `
+          <div class="ph-cat-split">
+            <div class="ph-cat-left ph-card">
+              <div class="ph-card-body" style="padding:10px 12px">
+                <div style="position:relative;margin-bottom:10px">
+                  <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                  <input type="search" id="whFilter" class="ph-input ph-input-sm" placeholder="Filter by name…" style="padding-left:36px;width:100%;box-sizing:border-box" />
                 </div>
-                <div style="flex:1;min-width:0">
-                  <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_escape(w.warehouse_name || w.name)}</div>
-                  ${w.city ? `<div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">${_escape(w.city)}</div>` : ''}
+                <div class="ph-cat-tree-head">
+                  <span style="flex:1">Warehouse</span>
+                  <span class="ph-cat-col ph-cat-col-sm" title="Distinct items in this subtree">Items</span>
+                  <span class="ph-cat-col"              title="Sum of actual_qty across the subtree">Stock</span>
+                  <span class="ph-cat-col"              title="Sum of stock_value across the subtree">Value</span>
+                  <span class="ph-cat-col-actions"></span>
                 </div>
-              </div>
-              <div class="ph-2col-sm" style="margin-top:14px">
-                <div style="text-align:center;padding:8px;background:var(--ph-bg);border-radius:8px">
-                  <div style="font-size:var(--ph-text-xl);font-weight:700">${Number(w.item_count || 0).toLocaleString()}</div>
-                  <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Items</div>
-                </div>
-                <div style="text-align:center;padding:8px;background:var(--ph-bg);border-radius:8px">
-                  <div style="font-size:var(--ph-text-xl);font-weight:700">${Number(w.total_qty || 0).toLocaleString()}</div>
-                  <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Total Qty</div>
+                <div id="whTreeRoot" style="max-height:72vh;overflow:auto">
+                  <div style="display:grid;place-items:center;height:140px"><div class="ph-spinner ph-spinner-lg"></div></div>
                 </div>
               </div>
             </div>
-          </div>`).join('');
+            <div class="ph-cat-right ph-card">
+              <div class="ph-card-body" id="whDetail" style="min-height:400px">
+                ${this._emptyDetailHTML()}
+              </div>
+            </div>
+          </div>`;
+        host.querySelector('#whFilter').addEventListener('input',
+          _debounce(e => this._applyFilter(e.target.value), 250));
+      } else if (this._view === 'cards') {
+        host.innerHTML = `
+          <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+            <div class="ph-card-body" style="padding:var(--ph-space-3);display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+              <div style="position:relative;flex:1;max-width:400px">
+                <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                <input type="search" id="whFilter" class="ph-input" placeholder="Filter by name or city…" style="padding-left:36px;width:100%;box-sizing:border-box" />
+              </div>
+              <span style="font-size:11px;color:var(--ph-text-muted)">Click a card to open full detail + stock ledger.</span>
+            </div>
+          </div>
+          <div id="whCardGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--ph-space-4)"></div>`;
+        host.querySelector('#whFilter').addEventListener('input',
+          _debounce(e => this._applyFilter(e.target.value), 250));
+      } else {
+        host.innerHTML = `
+          <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+            <div class="ph-card-body" style="padding:var(--ph-space-3);display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+              <div style="position:relative;flex:1;max-width:400px">
+                <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                <input type="search" id="whFilter" class="ph-input" placeholder="Filter…" style="padding-left:36px;width:100%;box-sizing:border-box" />
+              </div>
+            </div>
+          </div>
+          <div class="ph-card"><div class="ph-card-body" style="padding:0">
+            <div class="ph-table-wrap">
+              <table class="ph-table ph-table-sm">
+                <thead><tr>
+                  <th>Warehouse</th>
+                  <th>Parent</th>
+                  <th>Type</th>
+                  <th style="text-align:right">Items</th>
+                  <th style="text-align:right">Stock</th>
+                  <th style="text-align:right">Value</th>
+                  <th style="width:160px"></th>
+                </tr></thead>
+                <tbody id="whFlatBody"></tbody>
+              </table>
+            </div>
+          </div></div>`;
+        host.querySelector('#whFilter').addEventListener('input',
+          _debounce(e => this._applyFilter(e.target.value), 250));
+      }
+    },
+
+    _switchView(view) {
+      if (this._view === view) return;
+      this._view = view;
+      this._container.querySelectorAll('.ph-view-btn').forEach(b =>
+        b.classList.toggle('is-active', b.dataset.view === view));
+      this._mountView();
+      if (view !== 'tree') this._loadAllNodes().then(() => this._renderActive());
+      else this._renderActive();
+    },
+
+    _emptyDetailHTML() {
+      return `
+        <div class="ph-empty" style="padding:48px 16px">
+          ${icon('warehouse','ph-empty-icon')}
+          <p class="ph-empty-title">Select a warehouse</p>
+          <p class="ph-empty-desc">Pick a node from the tree to see its stock, items, and full transactional ledger.</p>
+        </div>`;
+    },
+
+    async _loadChildren(parent) {
+      try {
+        const rows = await API.call('pharmacy_pos.pharmacy_pos.api.stock.get_warehouse_tree', { parent });
+        (rows || []).forEach(n => this._nodes.set(n.name, n));
+        this._childrenOf.set(parent, (rows || []).map(n => n.name));
+        this._loadedChildren.add(parent);
+        return rows || [];
       } catch (err) {
-        grid.innerHTML = `<div class="ph-alert ph-alert-danger" style="grid-column:1/-1">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+        Toast.error(err.message, 'Load failed');
+        return [];
+      }
+    },
+
+    async _ensureChildrenLoaded(parent) {
+      if (!this._loadedChildren.has(parent)) await this._loadChildren(parent);
+    },
+
+    async _loadAllNodes() {
+      const pending = [''];
+      const visited = new Set();
+      while (pending.length) {
+        const p = pending.shift();
+        if (visited.has(p)) continue;
+        visited.add(p);
+        if (!this._loadedChildren.has(p)) await this._loadChildren(p);
+        (this._childrenOf.get(p) || []).forEach(n => {
+          const nd = this._nodes.get(n);
+          if (nd && nd.is_group) pending.push(n);
+        });
+      }
+    },
+
+    _renderActive() {
+      if (this._view === 'tree')       this._renderTree();
+      else if (this._view === 'cards') this._renderCards();
+      else                             this._renderFlat();
+    },
+
+    _renderTree() {
+      const sub  = this._container.querySelector('#whSubtitle');
+      const root = this._container.querySelector('#whTreeRoot');
+      const topNames = this._childrenOf.get('') || [];
+      if (!topNames.length) {
+        root.innerHTML = `<div class="ph-empty" style="padding:32px 16px"><p class="ph-empty-title">No warehouses</p><p class="ph-empty-desc">Create your first root warehouse to get started.</p></div>`;
+        if (sub) sub.textContent = '0 warehouses';
+        return;
+      }
+      root.innerHTML = topNames.map(n => this._renderNode(n, 0)).join('');
+      if (sub) sub.textContent = `${this._nodes.size} warehouse${this._nodes.size === 1 ? '' : 's'}`;
+      this._wireTreeEvents(root);
+    },
+
+    _renderNode(name, depth) {
+      const n = this._nodes.get(name);
+      if (!n) return '';
+      const isGroup  = !!n.is_group;
+      const isOpen   = this._expanded.has(name);
+      const selected = this._selected === name;
+      const sym      = this._boot?.settings?.currency_symbol || '₨';
+
+      const chevron = isGroup
+        ? `<button class="ph-cat-chev" data-name="${_escape(name)}" title="${isOpen ? 'Collapse' : 'Expand'}">${icon(isOpen ? 'chevron-down' : 'chevron-right')}</button>`
+        : `<span class="ph-cat-chev-placeholder"></span>`;
+
+      let childrenHTML = '';
+      if (isGroup && isOpen) {
+        const kids = this._childrenOf.get(name) || [];
+        childrenHTML = kids.length
+          ? kids.map(k => this._renderNode(k, depth + 1)).join('')
+          : `<div class="ph-cat-empty-child" style="padding-left:${(depth + 1) * 22 + 20}px">No sub-warehouses.</div>`;
+      }
+
+      return `
+        <div class="ph-cat-node${selected ? ' is-selected' : ''}" data-name="${_escape(name)}">
+          <div class="ph-cat-row" data-name="${_escape(name)}" style="padding-left:${depth * 22 + 6}px">
+            ${chevron}
+            <span class="ph-cat-icon ${isGroup ? (isOpen ? 'is-wh-group is-open' : 'is-wh-group') : 'is-wh-leaf'}">${icon(isGroup ? (isOpen ? 'folder-open' : 'warehouse') : 'warehouse')}</span>
+            <span class="ph-cat-label" title="${_escape(name)}">
+              ${_escape(n.warehouse_name || name)}
+              ${isGroup ? '<span class="ph-pill ph-pill-info" style="font-size:9px;margin-left:6px">Group</span>' : ''}
+              ${n.disabled ? '<span class="ph-pill ph-pill-danger" style="font-size:9px;margin-left:4px">Disabled</span>' : ''}
+            </span>
+            <span class="ph-cat-col ph-cat-col-sm">${(n.total_items || 0).toLocaleString()}</span>
+            <span class="ph-cat-col">${Number(n.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            <span class="ph-cat-col">${_formatCurrency(n.stock_value || 0, sym)}</span>
+            <span class="ph-cat-col-actions">
+              <button class="ph-icon-btn wh-add" data-name="${_escape(name)}" title="Add child">${icon('plus')}</button>
+              <button class="ph-icon-btn wh-edit" data-name="${_escape(name)}" title="Edit" style="color:#8B5CF6">${icon('pencil')}</button>
+              <button class="ph-icon-btn wh-del" data-name="${_escape(name)}" title="Delete" style="color:#DC2626">${icon('trash-2')}</button>
+            </span>
+          </div>
+          ${childrenHTML}
+        </div>`;
+    },
+
+    _wireTreeEvents(scope) {
+      scope.querySelectorAll('.ph-cat-chev').forEach(btn =>
+        btn.addEventListener('click', ev => { ev.stopPropagation(); this._toggleNode(btn.dataset.name); }));
+      scope.querySelectorAll('.ph-cat-row').forEach(row =>
+        row.addEventListener('click', ev => {
+          if (ev.target.closest('.ph-cat-chev, .wh-add, .wh-edit, .wh-del')) return;
+          this._selectNode(row.dataset.name);
+        }));
+      scope.querySelectorAll('.wh-add').forEach(btn =>
+        btn.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ parent: btn.dataset.name }); }));
+      scope.querySelectorAll('.wh-edit').forEach(btn =>
+        btn.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ edit: btn.dataset.name }); }));
+      scope.querySelectorAll('.wh-del').forEach(btn =>
+        btn.addEventListener('click', ev => { ev.stopPropagation(); this._deleteNode(btn.dataset.name); }));
+    },
+
+    async _toggleNode(name) {
+      if (this._expanded.has(name)) { this._expanded.delete(name); this._renderTree(); return; }
+      await this._ensureChildrenLoaded(name);
+      this._expanded.add(name);
+      this._renderTree();
+    },
+
+    async _expandAll() {
+      const MAX = 200; let safety = 0, added = true;
+      while (added && safety++ < MAX) {
+        added = false;
+        const groups = [];
+        this._nodes.forEach(n => { if (n.is_group && !this._loadedChildren.has(n.name)) groups.push(n.name); });
+        if (!groups.length) break;
+        await Promise.all(groups.map(g => this._loadChildren(g)));
+        added = true;
+      }
+      this._nodes.forEach(n => { if (n.is_group) this._expanded.add(n.name); });
+      this._renderTree();
+    },
+
+    _collapseAll() { this._expanded.clear(); this._renderTree(); },
+
+    _applyFilter(q) {
+      if (this._view === 'tree') {
+        const qq = (q || '').trim().toLowerCase();
+        const root = this._container.querySelector('#whTreeRoot');
+        if (!root) return;
+        if (!qq) { root.querySelectorAll('.ph-cat-row').forEach(r => r.style.display = ''); return; }
+        root.querySelectorAll('.ph-cat-row').forEach(r => {
+          const label = (r.querySelector('.ph-cat-label')?.textContent || '').toLowerCase();
+          r.style.display = label.includes(qq) ? '' : 'none';
+        });
+      } else if (this._view === 'cards') this._renderCards();
+      else                                this._renderFlat();
+    },
+
+    async _selectNode(name, { preserveSearch = false } = {}) {
+      this._selected = name;
+      if (!preserveSearch) this._itemSearch = '';
+      if (this._view === 'tree') this._renderTree();
+      const panel = this._container.querySelector('#whDetail');
+      if (!panel) { this._openDetailModal(name); return; }
+      panel.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
+      try {
+        const d = await API.call('pharmacy_pos.pharmacy_pos.api.stock.get_warehouse_detail',
+          { name, item_search: this._itemSearch });
+        this._renderDetail(d, panel);
+      } catch (err) {
+        panel.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    async _openDetailModal(name) {
+      Modal.open({
+        title: `${icon('warehouse')} Warehouse — ${_escape(name)}`,
+        body: `<div style="display:grid;place-items:center;height:160px"><div class="ph-spinner ph-spinner-lg"></div></div>`,
+        size: 'xxl',
+      });
+      try {
+        const d = await API.call('pharmacy_pos.pharmacy_pos.api.stock.get_warehouse_detail',
+          { name, item_search: this._itemSearch });
+        this._renderDetail(d, document.getElementById('phModalBody'));
+      } catch (err) {
+        document.getElementById('phModalBody').innerHTML =
+          `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    _renderDetail(d, panel) {
+      panel = panel || this._container.querySelector('#whDetail');
+      if (!panel) return;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const crumb = (d.breadcrumb || []).map((p, i, arr) =>
+        `<span>${_escape(p)}</span>${i < arr.length - 1 ? `<span style="color:var(--ph-text-muted);margin:0 6px">›</span>` : ''}`
+      ).join('');
+      const statCard = (label, value, meta = '') => `
+        <div class="ph-info-card">
+          <span class="ph-info-card-label">${label}</span>
+          <span class="ph-info-card-value">${value}</span>
+          ${meta ? `<span style="font-size:11px;color:var(--ph-text-muted);margin-top:2px">${meta}</span>` : ''}
+        </div>`;
+
+      const items = d.direct_items_sample || [];
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+          <div>
+            <div style="font-size:11px;color:var(--ph-text-muted);display:flex;flex-wrap:wrap;gap:4px;align-items:center">${crumb}</div>
+            <h2 style="margin:4px 0 0;font-size:var(--ph-text-xl);font-weight:700">
+              ${icon(d.is_group ? 'folder-open' : 'warehouse')} ${_escape(d.warehouse_name || d.name)}
+              ${d.is_group ? '<span class="ph-pill ph-pill-info" style="font-size:10px;margin-left:8px">Group</span>' : ''}
+              ${d.disabled ? '<span class="ph-pill ph-pill-danger" style="font-size:10px;margin-left:4px">Disabled</span>' : ''}
+            </h2>
+            <div style="font-size:11px;color:var(--ph-text-muted);margin-top:2px">
+              ${d.warehouse_type ? `${icon('tag')} ${_escape(d.warehouse_type)}` : ''}
+              ${d.city ? ` · ${icon('home')} ${_escape(d.city)}` : ''}
+            </div>
+          </div>
+          <div class="ph-detail-actions">
+            <button class="ph-btn ph-btn-info ph-btn-sm wh-ledger" data-name="${_escape(d.name)}">${icon('history')} Stock Ledger</button>
+            <button class="ph-btn ph-btn-new ph-btn-sm wh-add" data-name="${_escape(d.name)}">${icon('plus')} Add Child</button>
+            <button class="ph-btn ph-btn-edit ph-btn-sm wh-edit" data-name="${_escape(d.name)}">${icon('pencil')} Edit</button>
+            <button class="ph-btn ph-btn-delete ph-btn-sm wh-del" data-name="${_escape(d.name)}">${icon('trash-2')} Delete</button>
+          </div>
+        </div>
+
+        <div class="ph-info-cards" style="margin-bottom:16px">
+          ${statCard('Total items (subtree)',  (d.total_items || 0).toLocaleString(), `${d.direct_items || 0} directly here`)}
+          ${statCard('Stock on hand',          Number(d.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 }))}
+          ${statCard('Stock value',            _formatCurrency(d.stock_value || 0, sym))}
+          ${statCard('Child warehouses',       (d.children || 0).toLocaleString())}
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <div style="font-weight:600;font-size:var(--ph-text-sm)">
+            ${icon('package')} Items on hand
+            <span style="color:var(--ph-text-muted);font-weight:400">${items.length >= 100 ? '(first 100 — refine with search)' : `(${items.length})`}</span>
+          </div>
+          <div style="position:relative;max-width:300px;flex:1;min-width:200px">
+            <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+            <input type="search" id="whItemSearch" class="ph-input ph-input-sm"
+              placeholder="Search item, code, barcode…"
+              value="${_escape(this._itemSearch || '')}"
+              style="padding-left:34px;width:100%;box-sizing:border-box" />
+          </div>
+        </div>
+
+        ${items.length ? `
+          <div class="ph-table-wrap" style="max-height:420px;overflow:auto">
+            <table class="ph-table ph-table-sm">
+              <thead><tr>
+                <th>Item</th>
+                <th style="text-align:right;width:100px">On hand</th>
+                <th style="text-align:right;width:90px">Reserved</th>
+                <th style="text-align:right;width:110px">Rate</th>
+                <th style="text-align:right;width:120px">Value</th>
+                <th style="width:60px"></th>
+              </tr></thead>
+              <tbody>
+                ${items.map(it => {
+                  const low = (it.safety_stock || 0) > 0 && (it.actual_qty || 0) <= it.safety_stock;
+                  return `<tr class="wh-item-row" data-code="${_escape(it.item_code)}" style="cursor:pointer">
+                    <td>
+                      <div style="font-weight:500;display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+                        ${_escape(it.item_name || it.item_code)}
+                        ${it.has_batch_no ? `<span class="ph-pill ph-pill-info" style="font-size:9px">${icon('layers')} Batch</span>` : ''}
+                      </div>
+                      <div style="font-size:11px;color:var(--ph-text-muted);display:flex;flex-wrap:wrap;gap:6px">
+                        <span>${_escape(it.item_code)}</span>
+                        ${it.primary_barcode ? `<span style="font-family:var(--ph-font-mono)">${icon('barcode')} ${_escape(it.primary_barcode)}</span>` : ''}
+                        ${it.stock_uom ? `<span>UOM: ${_escape(it.stock_uom)}</span>` : ''}
+                      </div>
+                    </td>
+                    <td style="text-align:right;${low ? 'color:var(--ph-warning);font-weight:600' : ''}">${Number(it.actual_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                    <td style="text-align:right;color:var(--ph-text-muted)">${Number(it.reserved_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                    <td style="text-align:right">${_formatCurrency(it.valuation_rate || 0, sym)}</td>
+                    <td style="text-align:right">${_formatCurrency(it.stock_value || 0, sym)}</td>
+                    <td style="text-align:right"><button class="ph-icon-btn wh-item-ledger" data-code="${_escape(it.item_code)}" title="Show ledger for this item">${icon('history')}</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="ph-empty" style="padding:24px">${icon('package','ph-empty-icon')}<p class="ph-empty-title">${this._itemSearch ? 'No matching items' : 'No stock on hand'}</p><p class="ph-empty-desc">${this._itemSearch ? 'Clear the search to see all items.' : 'Items appear here once stock is posted into this warehouse.'}</p></div>`}`;
+
+      panel.querySelector('.wh-add')?.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ parent: ev.currentTarget.dataset.name }); });
+      panel.querySelector('.wh-edit')?.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ edit: ev.currentTarget.dataset.name }); });
+      panel.querySelector('.wh-del')?.addEventListener('click',  ev => { ev.stopPropagation(); this._deleteNode(ev.currentTarget.dataset.name); });
+      panel.querySelector('.wh-ledger')?.addEventListener('click', ev => { ev.stopPropagation(); this._openLedgerModal(ev.currentTarget.dataset.name); });
+      panel.querySelector('#whItemSearch')?.addEventListener('input',
+        _debounce(e => { this._itemSearch = e.target.value || ''; this._selectNode(d.name, { preserveSearch: true }); }, 280));
+      panel.querySelectorAll('.wh-item-row').forEach(row =>
+        row.addEventListener('click', ev => {
+          if (ev.target.closest('.wh-item-ledger')) return;
+          this._openLedgerModal(d.name, row.dataset.code);
+        }));
+      panel.querySelectorAll('.wh-item-ledger').forEach(btn =>
+        btn.addEventListener('click', ev => { ev.stopPropagation(); this._openLedgerModal(d.name, btn.dataset.code); }));
+    },
+
+    _renderCards() {
+      const host = this._container.querySelector('#whCardGrid');
+      if (!host) return;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const q = (this._container.querySelector('#whFilter')?.value || '').toLowerCase().trim();
+      const sub = this._container.querySelector('#whSubtitle');
+      const nodes = Array.from(this._nodes.values())
+        .filter(n => !q || (n.warehouse_name || n.name || '').toLowerCase().includes(q) || (n.city || '').toLowerCase().includes(q))
+        .sort((a, b) => (a.warehouse_name || '').localeCompare(b.warehouse_name || ''));
+
+      if (sub) sub.textContent = `${nodes.length} warehouse${nodes.length === 1 ? '' : 's'}`;
+      if (!nodes.length) {
+        host.innerHTML = `<div style="grid-column:1/-1" class="ph-empty" style="padding:32px">${icon('warehouse','ph-empty-icon')}<p class="ph-empty-title">No warehouses match</p></div>`;
+        return;
+      }
+
+      host.innerHTML = nodes.map(n => {
+        const parent = n.parent_warehouse ? `<div style="font-size:11px;color:var(--ph-text-muted)">${icon('corner-up-left')} ${_escape(n.parent_warehouse)}</div>` : '';
+        return `
+          <div class="ph-cat-card2" data-name="${_escape(n.name)}" role="button" tabindex="0">
+            <div class="ph-cat-card2-top">
+              <div class="ph-cat-card2-icon ${n.is_group ? 'is-group' : ''}">${icon(n.is_group ? 'folder-open' : 'warehouse')}</div>
+              <div style="min-width:0;flex:1">
+                <div class="ph-cat-card2-title">${_escape(n.warehouse_name || n.name)}${n.disabled ? ' <span class="ph-pill ph-pill-danger" style="font-size:9px">Disabled</span>' : ''}</div>
+                ${parent}
+                ${n.city || n.warehouse_type ? `<div style="font-size:11px;color:var(--ph-text-muted)">${[n.warehouse_type, n.city].filter(Boolean).map(_escape).join(' · ')}</div>` : ''}
+              </div>
+            </div>
+            <div class="ph-cat-card2-stats" style="grid-template-columns:repeat(3,1fr)">
+              <div><span>Items</span><strong>${(n.total_items || 0).toLocaleString()}</strong></div>
+              <div><span>Stock</span><strong>${Number(n.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>
+              <div><span>Value</span><strong>${_formatCurrency(n.stock_value || 0, sym)}</strong></div>
+            </div>
+            <div class="ph-cat-card2-actions">
+              <button class="ph-icon-btn wh-ledger" data-name="${_escape(n.name)}" title="Stock Ledger">${icon('history')}</button>
+              <button class="ph-icon-btn wh-add" data-name="${_escape(n.name)}" title="Add child">${icon('plus')}</button>
+              <button class="ph-icon-btn wh-edit" data-name="${_escape(n.name)}" title="Edit" style="color:#8B5CF6">${icon('pencil')}</button>
+              <button class="ph-icon-btn wh-del" data-name="${_escape(n.name)}" title="Delete" style="color:#DC2626">${icon('trash-2')}</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      host.querySelectorAll('.ph-cat-card2').forEach(card => {
+        const open = () => this._openDetailModal(card.dataset.name);
+        card.addEventListener('click', ev => {
+          if (ev.target.closest('.wh-ledger,.wh-add,.wh-edit,.wh-del')) return;
+          open();
+        });
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(); });
+      });
+      host.querySelectorAll('.wh-ledger').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._openLedgerModal(b.dataset.name); }));
+      host.querySelectorAll('.wh-add').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ parent: b.dataset.name }); }));
+      host.querySelectorAll('.wh-edit').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ edit: b.dataset.name }); }));
+      host.querySelectorAll('.wh-del').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._deleteNode(b.dataset.name); }));
+    },
+
+    _renderFlat() {
+      const body = this._container.querySelector('#whFlatBody');
+      if (!body) return;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const q = (this._container.querySelector('#whFilter')?.value || '').toLowerCase().trim();
+      const sub = this._container.querySelector('#whSubtitle');
+      const nodes = Array.from(this._nodes.values())
+        .filter(n => !q || (n.warehouse_name || n.name || '').toLowerCase().includes(q) || (n.parent_warehouse || '').toLowerCase().includes(q) || (n.city || '').toLowerCase().includes(q))
+        .sort((a, b) => (a.warehouse_name || '').localeCompare(b.warehouse_name || ''));
+
+      if (sub) sub.textContent = `${nodes.length} warehouse${nodes.length === 1 ? '' : 's'}`;
+      if (!nodes.length) {
+        body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--ph-text-muted)">No warehouses match</td></tr>`;
+        return;
+      }
+      body.innerHTML = nodes.map(n => `
+        <tr class="wh-flat-row" data-name="${_escape(n.name)}" style="cursor:pointer">
+          <td>
+            <div style="font-weight:500">${icon(n.is_group ? 'folder-open' : 'warehouse')} ${_escape(n.warehouse_name || n.name)}
+              ${n.is_group ? '<span class="ph-pill ph-pill-info" style="font-size:9px;margin-left:4px">Group</span>' : ''}
+              ${n.disabled ? '<span class="ph-pill ph-pill-danger" style="font-size:9px;margin-left:4px">Disabled</span>' : ''}
+            </div>
+            <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(n.name)}${n.city ? ` · ${_escape(n.city)}` : ''}</div>
+          </td>
+          <td style="color:var(--ph-text-muted)">${_escape(n.parent_warehouse || '—')}</td>
+          <td style="color:var(--ph-text-muted)">${_escape(n.warehouse_type || '—')}</td>
+          <td style="text-align:right">${(n.total_items || 0).toLocaleString()}</td>
+          <td style="text-align:right">${Number(n.stock_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+          <td style="text-align:right">${_formatCurrency(n.stock_value || 0, sym)}</td>
+          <td style="text-align:right">
+            <button class="ph-icon-btn wh-ledger" data-name="${_escape(n.name)}" title="Stock Ledger">${icon('history')}</button>
+            <button class="ph-icon-btn wh-add" data-name="${_escape(n.name)}" title="Add child">${icon('plus')}</button>
+            <button class="ph-icon-btn wh-edit" data-name="${_escape(n.name)}" title="Edit" style="color:#8B5CF6">${icon('pencil')}</button>
+            <button class="ph-icon-btn wh-del" data-name="${_escape(n.name)}" title="Delete" style="color:#DC2626">${icon('trash-2')}</button>
+          </td>
+        </tr>`).join('');
+
+      body.querySelectorAll('.wh-flat-row').forEach(row =>
+        row.addEventListener('click', ev => {
+          if (ev.target.closest('.wh-ledger,.wh-add,.wh-edit,.wh-del')) return;
+          this._openDetailModal(row.dataset.name);
+        }));
+      body.querySelectorAll('.wh-ledger').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._openLedgerModal(b.dataset.name); }));
+      body.querySelectorAll('.wh-add').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ parent: b.dataset.name }); }));
+      body.querySelectorAll('.wh-edit').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._openCrudModal({ edit: b.dataset.name }); }));
+      body.querySelectorAll('.wh-del').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); this._deleteNode(b.dataset.name); }));
+    },
+
+    _openCrudModal({ parent = '', edit = '' } = {}) {
+      const isEdit = !!edit;
+      const target = isEdit ? this._nodes.get(edit) : null;
+      const groupOpts = [];
+      this._nodes.forEach(n => { if (n.is_group && !(isEdit && n.name === edit)) groupOpts.push(n); });
+      groupOpts.sort((a, b) => (a.warehouse_name || '').localeCompare(b.warehouse_name || ''));
+
+      const bodyHTML = `
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div>
+            <label class="ph-label">Warehouse Name <span style="color:var(--ph-danger)">*</span></label>
+            <input type="text" id="whFmName" class="ph-input" value="${_escape(target?.warehouse_name || '')}" placeholder="e.g. Main Store" />
+          </div>
+          <div>
+            <label class="ph-label">Parent Warehouse</label>
+            <select id="whFmParent" class="ph-input">
+              <option value="">— Root (no parent) —</option>
+              ${groupOpts.map(n => {
+                const sel = isEdit
+                  ? (target?.parent_warehouse === n.name ? 'selected' : '')
+                  : (parent === n.name ? 'selected' : '');
+                return `<option value="${_escape(n.name)}" ${sel}>${_escape(n.warehouse_name || n.name)}</option>`;
+              }).join('')}
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <label class="ph-label">Type</label>
+              <select id="whFmType" class="ph-input">
+                <option value="">— None —</option>
+                <option value="Stock"       ${target?.warehouse_type === 'Stock' ? 'selected' : ''}>Stock</option>
+                <option value="Transit"     ${target?.warehouse_type === 'Transit' ? 'selected' : ''}>Transit</option>
+              </select>
+            </div>
+            <div>
+              <label class="ph-label">City</label>
+              <input type="text" id="whFmCity" class="ph-input" value="${_escape(target?.city || '')}" placeholder="Optional" />
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:var(--ph-text-sm);user-select:none">
+            <input type="checkbox" id="whFmIsGroup" ${(target?.is_group) ? 'checked' : ''} />
+            <span><strong>Is a group</strong> — can contain child warehouses (uncheck to make it a stocking location)</span>
+          </label>
+          ${isEdit ? `
+          <label style="display:flex;align-items:center;gap:8px;font-size:var(--ph-text-sm);user-select:none">
+            <input type="checkbox" id="whFmDisabled" ${(target?.disabled) ? 'checked' : ''} />
+            <span>Disabled (hide from pickers / stop new postings)</span>
+          </label>` : ''}
+        </div>`;
+
+      const footer = document.createElement('div');
+      footer.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;width:100%';
+      footer.innerHTML = `
+        <button class="ph-btn ph-btn-secondary" id="whFmCancel">Cancel</button>
+        <button class="ph-btn ph-btn-primary" id="whFmSave">${icon('save')} ${isEdit ? 'Save Changes' : 'Create Warehouse'}</button>`;
+
+      Modal.open({
+        title: `${icon(isEdit ? 'edit-2' : 'plus')} ${isEdit ? 'Edit Warehouse' : 'New Warehouse'}${parent ? ` under ${_escape(this._nodes.get(parent)?.warehouse_name || parent)}` : ''}`,
+        body: bodyHTML, footer, size: 'md',
+      });
+
+      footer.querySelector('#whFmCancel').addEventListener('click', () => Modal.close());
+      footer.querySelector('#whFmSave').addEventListener('click', async () => {
+        const name     = document.getElementById('whFmName').value.trim();
+        const parentV  = document.getElementById('whFmParent').value;
+        const isGroup  = document.getElementById('whFmIsGroup').checked ? 1 : 0;
+        const whType   = document.getElementById('whFmType').value;
+        const city     = document.getElementById('whFmCity').value.trim();
+        const disabled = isEdit ? (document.getElementById('whFmDisabled').checked ? 1 : 0) : null;
+        if (!name) { Toast.warning('Warehouse name is required', 'Required'); return; }
+        const btn = footer.querySelector('#whFmSave');
+        btn.disabled = true;
+        btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Saving…`;
+        try {
+          if (isEdit) {
+            const payload = {
+              name: edit, warehouse_name: name,
+              parent_warehouse: parentV, is_group: isGroup,
+              warehouse_type: whType, city,
+            };
+            if (disabled !== null) payload.disabled = disabled;
+            await API.call('pharmacy_pos.pharmacy_pos.api.stock.update_warehouse', payload);
+            Toast.success(`Updated ${name}`, 'Warehouse');
+          } else {
+            await API.call('pharmacy_pos.pharmacy_pos.api.stock.create_warehouse', {
+              warehouse_name: name, parent_warehouse: parentV, is_group: isGroup,
+              warehouse_type: whType, city,
+            });
+            Toast.success(`Created ${name}`, 'Warehouse');
+            if (parentV) this._expanded.add(parentV);
+          }
+          Modal.close();
+          await this._reload({ preserveExpansion: true });
+        } catch (err) {
+          Toast.error(err.message, 'Save failed');
+          btn.disabled = false;
+          btn.innerHTML = `${icon('save')} ${isEdit ? 'Save Changes' : 'Create Warehouse'}`;
+        }
+      });
+    },
+
+    async _deleteNode(name) {
+      const n = this._nodes.get(name);
+      if (!n) return;
+      const ok = await Modal.confirm({
+        title: 'Delete warehouse',
+        message: `Delete “${n.warehouse_name || name}”? Only empty warehouses (no stock, no SLE, no children) can be deleted. Disable instead if it has history.`,
+        confirmLabel: 'Delete',
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        await API.call('pharmacy_pos.pharmacy_pos.api.stock.delete_warehouse', { name });
+        Toast.success(`Deleted ${n.warehouse_name || name}`, 'Warehouse');
+        if (this._selected === name) this._selected = null;
+        await this._reload({ preserveExpansion: true });
+      } catch (err) {
+        Toast.error(err.message, 'Delete failed');
+      }
+    },
+
+    async _openLedgerModal(warehouse, itemCode = '') {
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const today    = new Date().toISOString().slice(0, 10);
+      const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+      Modal.open({
+        title: `${icon('history')} Stock Ledger — ${_escape(warehouse)}`,
+        body: `<div style="display:grid;place-items:center;height:160px"><div class="ph-spinner ph-spinner-lg"></div></div>`,
+        size: 'xxl',
+      });
+      // Load voucher types for the filter
+      let vouchers = [];
+      try { vouchers = await API.call('pharmacy_pos.pharmacy_pos.api.stock.get_warehouse_voucher_types', { warehouse }); }
+      catch (_) { vouchers = []; }
+
+      const mb = document.getElementById('phModalBody');
+      mb.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px">
+          <div>
+            <label class="ph-label">Item code (optional)</label>
+            <input type="text" id="whLedItem" class="ph-input ph-input-sm" value="${_escape(itemCode || '')}" placeholder="e.g. MED-001" />
+          </div>
+          <div>
+            <label class="ph-label">From</label>
+            <input type="date" id="whLedFrom" class="ph-input ph-input-sm" value="${monthAgo}" />
+          </div>
+          <div>
+            <label class="ph-label">To</label>
+            <input type="date" id="whLedTo" class="ph-input ph-input-sm" value="${today}" />
+          </div>
+          <div>
+            <label class="ph-label">Voucher Type</label>
+            <select id="whLedVT" class="ph-input ph-input-sm">
+              <option value="">All</option>
+              ${vouchers.map(v => `<option value="${_escape(v)}">${_escape(v)}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="ph-btn ph-btn-primary ph-btn-sm" id="whLedApply" style="width:100%">${icon('search')} Apply</button>
+          </div>
+        </div>
+
+        <div id="whLedSummary"></div>
+        <div id="whLedBody">
+          <div style="display:grid;place-items:center;height:160px"><div class="ph-spinner ph-spinner-lg"></div></div>
+        </div>
+        <div id="whLedPager" style="display:flex;justify-content:flex-end;margin-top:10px"></div>`;
+
+      let page = 1;
+      const run = async () => {
+        const body = mb.querySelector('#whLedBody');
+        body.innerHTML = `<div style="display:grid;place-items:center;height:160px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
+        try {
+          const res = await API.call('pharmacy_pos.pharmacy_pos.api.stock.get_warehouse_ledger', {
+            warehouse,
+            item_code:    mb.querySelector('#whLedItem').value.trim(),
+            from_date:    mb.querySelector('#whLedFrom').value,
+            to_date:      mb.querySelector('#whLedTo').value,
+            voucher_type: mb.querySelector('#whLedVT').value,
+            page, page_size: 100,
+          });
+
+          const s = res.summary || {};
+          mb.querySelector('#whLedSummary').innerHTML = `
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;padding:10px 12px;background:var(--ph-surface-2);border-radius:8px;font-size:var(--ph-text-sm)">
+              <span><strong style="color:#166534">${icon('trending-up')} ${Number(s.qty_in || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong> in</span>
+              <span><strong style="color:#b91c1c">${icon('trending-down')} ${Number(s.qty_out || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong> out</span>
+              <span><strong>${Number(s.qty_in - s.qty_out || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong> net</span>
+              <span style="color:var(--ph-text-muted)">${res.total.toLocaleString()} entries · ${s.vouchers || 0} vouchers</span>
+              ${(res.warehouses_scoped && res.warehouses_scoped.length > 1) ? `<span style="color:var(--ph-text-muted)">incl. ${res.warehouses_scoped.length} sub-warehouses</span>` : ''}
+            </div>`;
+
+          const rows = res.entries || [];
+          if (!rows.length) {
+            body.innerHTML = `<div class="ph-empty" style="padding:32px">${icon('history','ph-empty-icon')}<p class="ph-empty-title">No ledger entries</p><p class="ph-empty-desc">Try broadening the filters.</p></div>`;
+            mb.querySelector('#whLedPager').innerHTML = '';
+            return;
+          }
+
+          body.innerHTML = `
+            <div class="ph-table-wrap" style="max-height:52vh;overflow:auto">
+              <table class="ph-table ph-table-sm">
+                <thead><tr>
+                  <th>Date</th>
+                  <th>Item</th>
+                  <th>Batch</th>
+                  <th>Voucher</th>
+                  <th>Warehouse</th>
+                  <th style="text-align:right">Qty</th>
+                  <th style="text-align:right">Rate</th>
+                  <th style="text-align:right">Balance</th>
+                </tr></thead>
+                <tbody>
+                  ${rows.map(r => {
+                    const inQty = r.actual_qty >= 0;
+                    const qtyStr = `${inQty ? '+' : ''}${Number(r.actual_qty || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+                    return `<tr>
+                      <td style="white-space:nowrap">${_formatDate(r.posting_date)}<div style="font-size:10px;color:var(--ph-text-muted)">${_escape((r.posting_time || '').toString().slice(0,8))}</div></td>
+                      <td>
+                        <div style="font-weight:500">${_escape(r.item_name || r.item_code)}</div>
+                        <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(r.item_code)}</div>
+                      </td>
+                      <td>${r.batch_no ? `<span class="ph-mono" style="font-size:11px">${_escape(r.batch_no)}</span>` : '<span style="color:var(--ph-text-muted)">—</span>'}</td>
+                      <td>
+                        <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(r.voucher_type)}</div>
+                        <div class="ph-mono" style="font-size:11px">${_escape(r.voucher_no)}</div>
+                      </td>
+                      <td style="font-size:11px">${_escape(r.warehouse)}</td>
+                      <td style="text-align:right;font-weight:600;color:${inQty ? '#166534' : '#b91c1c'}">${qtyStr}</td>
+                      <td style="text-align:right">${_formatCurrency(r.valuation_rate || 0, sym)}</td>
+                      <td style="text-align:right">${Number(r.qty_after_transaction || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>`;
+
+          const pages = Math.ceil(res.total / res.page_size);
+          const pager = mb.querySelector('#whLedPager');
+          if (pages > 1) {
+            pager.innerHTML = `
+              <div style="display:flex;gap:4px;align-items:center;font-size:var(--ph-text-sm)">
+                ${page > 1 ? `<button class="ph-btn ph-btn-ghost ph-btn-sm" id="whLedPrev">${icon('chevron-left')} Prev</button>` : ''}
+                <span style="padding:0 8px">Page ${page} of ${pages}</span>
+                ${page < pages ? `<button class="ph-btn ph-btn-ghost ph-btn-sm" id="whLedNext">Next ${icon('chevron-right')}</button>` : ''}
+              </div>`;
+            pager.querySelector('#whLedPrev')?.addEventListener('click', () => { page--; run(); });
+            pager.querySelector('#whLedNext')?.addEventListener('click', () => { page++; run(); });
+          } else {
+            pager.innerHTML = '';
+          }
+        } catch (err) {
+          body.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+        }
+      };
+
+      mb.querySelector('#whLedApply').addEventListener('click', () => { page = 1; run(); });
+      mb.querySelectorAll('#whLedItem, #whLedFrom, #whLedTo, #whLedVT').forEach(el =>
+        el.addEventListener('keydown', e => { if (e.key === 'Enter') { page = 1; run(); } }));
+      run();
+    },
+
+    async _reload({ preserveExpansion = false } = {}) {
+      const prev = preserveExpansion ? new Set(this._expanded) : new Set();
+      this._nodes.clear();
+      this._childrenOf.clear();
+      this._loadedChildren.clear();
+      this._expanded.clear();
+      await this._loadChildren('');
+      for (const name of prev) {
+        if (this._nodes.has(name)) {
+          await this._loadChildren(name);
+          this._expanded.add(name);
+        }
+      }
+      if (this._view !== 'tree') await this._loadAllNodes();
+      this._renderActive();
+      if (this._selected && this._nodes.has(this._selected)) {
+        this._selectNode(this._selected);
+      } else {
+        this._selected = null;
+        const panel = this._container.querySelector('#whDetail');
+        if (panel) panel.innerHTML = this._emptyDetailHTML();
       }
     },
   },
@@ -13331,21 +18002,34 @@ const Pages = {
 
       container.innerHTML = `
         <div class="ph-page-header">
-          <div>
-            <h1 class="ph-page-title">${icon('arrow-right-left')} Stock Transfers</h1>
-            <p class="ph-page-subtitle" id="trSubtitle">Loading…</p>
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+                        background:linear-gradient(135deg,#3B82F6,#6366F1);color:#fff;
+                        box-shadow:0 4px 12px rgba(59,130,246,.25);flex-shrink:0;font-size:22px">
+              ${icon('arrow-right-left')}
+            </div>
+            <div>
+              <h1 class="ph-page-title" style="margin:0">Stock Transfers</h1>
+              <p class="ph-page-subtitle" id="trSubtitle" style="margin:2px 0 0">Loading…</p>
+            </div>
           </div>
           <div class="ph-page-actions">
-            <button class="ph-btn ph-btn-info ph-btn-sm" id="trRefresh">${icon('refresh-cw')} Refresh</button>
-            <button class="ph-btn ph-btn-primary ph-btn-sm" id="trNewBtn">${icon('plus')} New Transfer</button>
+            <button class="ph-btn ph-btn-sm" id="trRefresh"
+                    style="background:#0EA5E9;color:#fff;border-color:#0EA5E9">${icon('refresh-cw')} Refresh</button>
+            <button class="ph-btn ph-btn-sm" id="trNewBtn"
+                    style="background:linear-gradient(135deg,#10B981,#059669);color:#fff;border-color:#059669;
+                           box-shadow:0 2px 8px rgba(16,185,129,.3)">${icon('plus')} New Transfer</button>
           </div>
         </div>
 
-        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4);border-left:3px solid #3B82F6">
           <div class="ph-card-body" style="padding:var(--ph-space-3) var(--ph-space-4)">
             <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:center">
+              <span style="display:inline-flex;align-items:center;gap:6px;color:#3B82F6;font-weight:600;font-size:var(--ph-text-sm)">
+                ${icon('filter')} Filters
+              </span>
               <div style="position:relative;flex:1;min-width:200px">
-                <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ph-text-muted)">${icon('search')}</span>
+                <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:#3B82F6">${icon('search')}</span>
                 <input type="search" id="trSearch" class="ph-input ph-input-sm"
                        placeholder="Search by name or warehouse…"
                        style="padding-left:32px;width:100%" />
@@ -13358,7 +18042,8 @@ const Pages = {
               </select>
               <input type="date" id="trFromDate" class="ph-input ph-input-sm" value="${monthAgo}" style="width:140px" />
               <input type="date" id="trToDate"   class="ph-input ph-input-sm" value="${today}"    style="width:140px" />
-              <button class="ph-btn ph-btn-secondary ph-btn-sm" id="trClearFilters">${icon('x')} Clear</button>
+              <button class="ph-btn ph-btn-sm" id="trClearFilters"
+                      style="background:#fff;color:#EF4444;border-color:#FCA5A5">${icon('x')} Clear</button>
             </div>
           </div>
         </div>
@@ -13415,8 +18100,13 @@ const Pages = {
         if (!transfers.length) {
           wrap.innerHTML = `
             <div class="ph-empty" style="padding:var(--ph-space-8)">
-              ${icon('arrow-right-left','ph-empty-icon')}
+              <div style="width:72px;height:72px;margin:0 auto 12px;border-radius:50%;
+                          display:grid;place-items:center;font-size:32px;
+                          background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(99,102,241,.1));color:#3B82F6">
+                ${icon('arrow-right-left')}
+              </div>
               <p class="ph-empty-title">No transfers found</p>
+              <p class="ph-empty-desc">Try adjusting your filters or create a new transfer.</p>
             </div>`;
           c.querySelector('#trPagination').innerHTML = '';
           return;
@@ -13424,7 +18114,9 @@ const Pages = {
 
         wrap.innerHTML = `<table class="ph-table">
           <thead><tr>
-            <th>Entry Name</th><th>Date</th><th>From</th><th>To</th>
+            <th>Entry Name</th>
+            <th>Date</th>
+            <th>Movement</th>
             <th style="text-align:right">Items</th>
             <th style="text-align:right">Total Value</th>
             <th>Status</th>
@@ -13433,15 +18125,32 @@ const Pages = {
           <tbody>${transfers.map(t => {
             const sc = t.docstatus === 1 ? 'success' : t.docstatus === 2 ? 'danger' : 'warning';
             const status = t.docstatus === 1 ? 'Submitted' : t.docstatus === 2 ? 'Cancelled' : 'Draft';
-            return `<tr style="cursor:pointer" data-name="${_escape(t.name)}">
-              <td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-sm)">${_escape(t.name)}</td>
-              <td style="white-space:nowrap;font-size:var(--ph-text-sm)">${_formatDate(t.posting_date)}</td>
-              <td style="font-size:var(--ph-text-sm)">${t.from_warehouse ? _escape(t.from_warehouse) : '—'}</td>
-              <td style="font-size:var(--ph-text-sm)">${t.to_warehouse ? _escape(t.to_warehouse) : '—'}</td>
-              <td style="text-align:right">${Number(t.item_count || 0).toLocaleString()}</td>
-              <td style="text-align:right;font-weight:500">${_formatCurrency(t.total_value || 0)}</td>
+            const statusAccent = t.docstatus === 1 ? '#10B981' : t.docstatus === 2 ? '#EF4444' : '#F59E0B';
+            return `<tr style="cursor:pointer;border-left:3px solid ${statusAccent}" data-name="${_escape(t.name)}">
+              <td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-sm);color:#4F46E5;font-weight:500">${_escape(t.name)}</td>
+              <td style="white-space:nowrap;font-size:var(--ph-text-sm);color:var(--ph-text-muted)">${_formatDate(t.posting_date)}</td>
+              <td style="font-size:var(--ph-text-sm)">
+                <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;
+                               background:rgba(239,68,68,.1);color:#B91C1C;font-weight:500">
+                    ${icon('warehouse')} ${t.from_warehouse ? _escape(t.from_warehouse) : '—'}
+                  </span>
+                  <span style="color:#3B82F6;display:inline-flex;align-items:center">${icon('arrow-right')}</span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;
+                               background:rgba(16,185,129,.1);color:#047857;font-weight:500">
+                    ${icon('warehouse')} ${t.to_warehouse ? _escape(t.to_warehouse) : '—'}
+                  </span>
+                </div>
+              </td>
+              <td style="text-align:right">
+                <span style="display:inline-flex;align-items:center;gap:4px;color:#6366F1;font-weight:500">
+                  ${icon('package')} ${Number(t.item_count || 0).toLocaleString()}
+                </span>
+              </td>
+              <td style="text-align:right;font-weight:600;color:#0F766E">${_formatCurrency(t.total_value || 0)}</td>
               <td><span class="ph-pill ph-pill-${sc}">${status}</span></td>
-              <td><button class="ph-btn ph-btn-secondary ph-btn-sm" data-detail="${_escape(t.name)}" style="padding:0 8px">${icon('eye')}</button></td>
+              <td><button class="ph-btn ph-btn-sm" data-detail="${_escape(t.name)}"
+                          style="padding:0 10px;background:#EFF6FF;color:#3B82F6;border-color:#BFDBFE" title="View details">${icon('eye')}</button></td>
             </tr>`;
           }).join('')}</tbody>
         </table>`;
@@ -13523,11 +18232,11 @@ const Pages = {
                 <div id="trFormError" class="ph-alert ph-alert-danger" style="display:none;margin-top:8px"></div>
               </div>`,
             footer: `<div style="display:flex;gap:8px;width:100%;align-items:center">
-              <button class="ph-btn ph-btn-danger ph-btn-sm" id="trDeleteDraftBtn">${icon('trash-2')} Delete Draft</button>
+              <button class="ph-btn ph-btn-danger" id="trDeleteDraftBtn">${icon('trash-2')} Delete Draft</button>
               <div style="flex:1"></div>
               <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Close</button>
-              <button class="ph-btn ph-btn-secondary ph-btn-sm" id="trSaveChangesBtn">${icon('save')} Update</button>
-              <button class="ph-btn ph-btn-primary ph-btn-sm" id="trSubmitBtn">${icon('check-circle')} Submit</button>
+              <button class="ph-btn ph-btn-secondary" id="trSaveChangesBtn">${icon('save')} Update</button>
+              <button class="ph-btn ph-btn-primary" id="trSubmitBtn">${icon('check-circle')} Submit</button>
             </div>`,
             size: 'lg',
           });
@@ -13685,7 +18394,7 @@ const Pages = {
           let footerInner = `<button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Close</button>`;
           if (t.docstatus === 1) {
             footerInner = `
-              <button class="ph-btn ph-btn-danger ph-btn-sm" id="trCancelBtn">${icon('x-circle')} Cancel Transfer</button>
+              <button class="ph-btn ph-btn-danger" id="trCancelBtn">${icon('x-circle')} Cancel Transfer</button>
               <div style="flex:1"></div>
               <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Close</button>`;
           }
@@ -13784,8 +18493,8 @@ const Pages = {
           </div>`,
         footer: `<div style="display:flex;gap:8px;justify-content:flex-end;width:100%">
           <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
-          <button class="ph-btn ph-btn-secondary ph-btn-sm" id="trSaveDraftBtn">${icon('save')} Save Draft</button>
-          <button class="ph-btn ph-btn-primary ph-btn-sm" id="trSaveSubmitBtn">${icon('check-circle')} Save & Submit</button>
+          <button class="ph-btn ph-btn-secondary" id="trSaveDraftBtn">${icon('save')} Save Draft</button>
+          <button class="ph-btn ph-btn-primary" id="trSaveSubmitBtn">${icon('check-circle')} Save & Submit</button>
         </div>`,
         size: 'xl',
       });
@@ -13956,12 +18665,349 @@ const Pages = {
     },
   },
 
+  /* ── Shared Shift helpers (open/close dialog with team picker) ── */
+  _shiftHelpersInitialized: false,
+  _shiftTypesCache: null,
+  _employeesCache: null,
+
+  async _loadShiftTypes(force = false) {
+    if (!force && this._shiftTypesCache) return this._shiftTypesCache;
+    try {
+      const rows = await API.call('pharmacy_pos.pharmacy_pos.api.shift_type.list_shift_types', {});
+      this._shiftTypesCache = rows || [];
+      return this._shiftTypesCache;
+    } catch (err) {
+      console.warn('shift types load failed', err);
+      return [];
+    }
+  },
+
+  async _loadActiveEmployees(force = false) {
+    if (!force && this._employeesCache) return this._employeesCache;
+    try {
+      const r = await API.call('pharmacy_pos.pharmacy_pos.api.employee.list_employees',
+        { active_only: 1, page: 1, page_size: 200 });
+      this._employeesCache = r.employees || [];
+      return this._employeesCache;
+    } catch (err) {
+      console.warn('employees load failed', err);
+      return [];
+    }
+  },
+
+  /** Hint displayed under the shift-type dropdown, keyed by the selected row. */
+  _shiftTypeHint(st) {
+    if (!st) return 'Pick a shift template to auto-check the people usually assigned.';
+    const parts = [];
+    if (st.start_time && st.end_time) parts.push(`${st.start_time.slice(0,5)}–${st.end_time.slice(0,5)}`);
+    if (st.days_of_week) parts.push(st.days_of_week);
+    if (parseInt(st.max_employees || 0, 10) > 0) parts.push(`max ${st.max_employees} people`);
+    if (parseInt(st.grace_period_minutes || 0, 10) > 0) parts.push(`${st.grace_period_minutes}m grace`);
+    return parts.join(' · ') || 'No schedule configured — opens any time.';
+  },
+
+  /**
+   * Shows the "Open Shift" modal with:
+   *   - opening-cash input
+   *   - shift-type dropdown
+   *   - employee checkbox grid (searchable)
+   *   - UX hints
+   *
+   * On success calls onSuccess(result) and shows a toast.
+   */
+  async openShiftDialog(onSuccess) {
+    const sym = App.boot?.settings?.currency_symbol || '₨';
+    Modal.open({
+      title: `${icon('play')} Open New Shift`,
+      body: `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`,
+      size: 'lg',
+    });
+
+    const [shiftTypes, employees] = await Promise.all([
+      this._loadShiftTypes(true),
+      this._loadActiveEmployees(true),
+    ]);
+
+    const designationColor = (d) => {
+      const h = (d || '').toLowerCase();
+      if (h.includes('pharmacist')) return '#8B5CF6';
+      if (h.includes('cashier'))    return '#0D9488';
+      if (h.includes('picker'))     return '#F59E0B';
+      if (h.includes('reviewer'))   return '#3B82F6';
+      if (h.includes('handover'))   return '#EC4899';
+      if (h.includes('manager') || h.includes('owner') || h.includes('supervisor')) return '#EF4444';
+      return '#6B7280';
+    };
+
+    const empRow = (e) => `
+      <label data-emp-row data-emp-id="${_escape(e.name)}" data-emp-search="${_escape(((e.employee_name||'')+' '+(e.employee_code||'')+' '+(e.designation||'')+' '+(e.phone||'')).toLowerCase())}"
+             data-default-shift="${_escape(e.default_shift_type || '')}"
+             style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--ph-border);border-radius:8px;cursor:pointer;background:var(--ph-surface-2)">
+        <input type="checkbox" class="emp-cb" value="${_escape(e.name)}" style="width:16px;height:16px;cursor:pointer;flex-shrink:0" />
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:500;font-size:var(--ph-text-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_escape(e.employee_name || e.name)}</div>
+          <div style="font-size:11px;color:var(--ph-text-muted)">${e.employee_code ? _escape(e.employee_code)+' · ' : ''}${e.phone ? _escape(e.phone) : ''}</div>
+        </div>
+        ${e.designation ? `<span class="ph-pill" style="background:${designationColor(e.designation)}22;color:${designationColor(e.designation)};font-size:10px;padding:2px 8px;border-radius:12px;white-space:nowrap">${_escape(e.designation)}</span>` : ''}
+      </label>`;
+
+    const body = document.getElementById('phModalBody');
+    if (!body) return;
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-3)">
+          <div class="ph-form-group">
+            <label class="ph-label">Opening Cash (${sym}) <span style="color:var(--ph-danger)">*</span></label>
+            <input type="number" id="osDialogCash" class="ph-input" value="0" min="0" step="0.01" style="width:100%;box-sizing:border-box" autofocus />
+            <div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Tip: Count the drawer first, enter the exact amount — variance is tracked at close.</div>
+          </div>
+          <div class="ph-form-group">
+            <label class="ph-label">Shift Type</label>
+            <select id="osDialogType" class="ph-input" style="width:100%;box-sizing:border-box">
+              <option value="">— no shift template —</option>
+              ${shiftTypes.map(st => `<option value="${_escape(st.name)}" data-json='${_escape(JSON.stringify(st))}'>${_escape(st.shift_name)}</option>`).join('')}
+            </select>
+            <div id="osDialogTypeHint" style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">${this._shiftTypeHint(null)}</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:var(--ph-space-2)">
+            <label class="ph-label" style="margin-bottom:0">
+              Team on this shift
+              <span style="font-size:11px;color:var(--ph-text-muted);font-weight:normal">— tick the people working with you (optional)</span>
+            </label>
+            <div style="font-size:12px;color:var(--ph-text-muted)"><span id="osEmpCount">0</span> selected</div>
+          </div>
+          <input type="search" id="osEmpSearch" class="ph-input ph-input-sm" placeholder="${icon('search')} Search by name, code, designation…" style="width:100%;box-sizing:border-box;margin-bottom:var(--ph-space-2)" />
+          <div id="osEmpList" class="ph-2col-sm" style="gap:6px;max-height:300px;overflow-y:auto;padding:4px 2px">
+            ${employees.length ? employees.map(empRow).join('') : `<div class="ph-empty" style="grid-column:1/-1;padding:var(--ph-space-4)">${icon('users','ph-empty-icon')}<p class="ph-empty-title">No active employees</p><p style="font-size:12px;color:var(--ph-text-muted)">Add them in <a href="/pharmacy/employees">Employee Management</a> first.</p></div>`}
+          </div>
+          <div style="font-size:11px;color:var(--ph-text-muted);margin-top:6px">${icon('info')} Each selected person is clocked in at opening time. You can check them out individually when closing.</div>
+        </div>
+      </div>`;
+
+    const footerEl = document.getElementById('phModalFooter');
+    if (footerEl) footerEl.innerHTML = `
+      <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
+      <button class="ph-btn ph-btn-primary" id="osDialogSubmit">${icon('play')} Open Shift</button>`;
+
+    const countEl = body.querySelector('#osEmpCount');
+    const updateCount = () => {
+      countEl.textContent = String(body.querySelectorAll('.emp-cb:checked').length);
+    };
+    body.querySelectorAll('.emp-cb').forEach(cb => cb.addEventListener('change', updateCount));
+
+    body.querySelector('#osEmpSearch')?.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      body.querySelectorAll('[data-emp-row]').forEach(row => {
+        row.style.display = !q || row.dataset.empSearch.includes(q) ? '' : 'none';
+      });
+    });
+
+    body.querySelector('#osDialogType')?.addEventListener('change', (e) => {
+      const opt = e.target.selectedOptions[0];
+      let st = null;
+      try { st = opt?.dataset.json ? JSON.parse(opt.dataset.json) : null; } catch(_) {}
+      body.querySelector('#osDialogTypeHint').textContent = this._shiftTypeHint(st);
+      // Soft-suggest employees whose default_shift_type matches
+      body.querySelectorAll('[data-emp-row]').forEach(row => {
+        if (st && row.dataset.defaultShift === st.name) {
+          const cb = row.querySelector('.emp-cb');
+          if (cb && !cb.checked) { cb.checked = true; }
+        }
+      });
+      updateCount();
+    });
+
+    document.getElementById('osDialogSubmit')?.addEventListener('click', async () => {
+      const amount    = parseFloat(body.querySelector('#osDialogCash')?.value || 0) || 0;
+      const shiftType = body.querySelector('#osDialogType')?.value || '';
+      const empIds    = [...body.querySelectorAll('.emp-cb:checked')].map(c => c.value);
+      if (amount < 0) { Toast.warning('Opening cash cannot be negative.', 'Validation'); return; }
+
+      // Soft-enforce max_employees from the chosen shift type
+      const opt = body.querySelector('#osDialogType').selectedOptions[0];
+      try {
+        const st = opt?.dataset.json ? JSON.parse(opt.dataset.json) : null;
+        const maxE = parseInt(st?.max_employees || 0, 10);
+        if (maxE > 0 && empIds.length > maxE) {
+          if (!confirm(`This shift template allows up to ${maxE} people; you picked ${empIds.length}. Proceed anyway?`)) return;
+        }
+      } catch(_) {}
+
+      const btn = document.getElementById('osDialogSubmit');
+      btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Opening…`;
+      try {
+        const result = await API.call('pharmacy_pos.pharmacy_pos.api.cash.open_shift', {
+          opening_cash: amount,
+          shift_type: shiftType || null,
+          employee_ids: JSON.stringify(empIds),
+        });
+        Modal.close();
+        Toast.success(`Shift opened${empIds.length ? ` with ${empIds.length} teammate${empIds.length !== 1 ? 's' : ''}` : ''}.`, 'Open Shift');
+        if (typeof onSuccess === 'function') onSuccess(result);
+      } catch (err) {
+        Toast.error(err.message, 'Open Failed');
+        btn.disabled = false; btn.innerHTML = `${icon('play')} Open Shift`;
+      }
+    });
+  },
+
+  /**
+   * Close dialog with per-employee hours grid.
+   *
+   * `employees` is the array returned by get_active_shift().shift.employees
+   * (joined_at, left_at optional, hourly_rate etc.). The user can tweak
+   * each person's "Left at" time; a blank time becomes close time.
+   */
+  async closeShiftDialog(shift, employees, onSuccess) {
+    const sym = App.boot?.settings?.currency_symbol || '₨';
+    const expectedCash = parseFloat(shift.expected_closing_cash || 0);
+    const nowStr = new Date().toISOString().slice(0, 16);
+    const empRows = (employees || []).map(e => {
+      const joined = (e.joined_at || '').replace(' ', 'T').slice(0, 16);
+      const left   = (e.left_at   || '').replace(' ', 'T').slice(0, 16) || nowStr;
+      const hours = (() => {
+        const s = joined ? new Date(joined) : null;
+        const le = left ? new Date(left) : null;
+        if (!s || !le || le <= s) return 0;
+        return (le - s) / 3600000;
+      })();
+      const cost = hours * parseFloat(e.hourly_rate || 0);
+      return `<tr data-row="${_escape(e.name)}" data-rate="${parseFloat(e.hourly_rate || 0)}">
+        <td style="padding:8px 10px;font-weight:500">${_escape(e.employee_name || e.employee || '')}</td>
+        <td style="padding:6px 10px;color:var(--ph-text-muted);font-size:12px">${_escape(e.role_in_shift || '—')}</td>
+        <td style="padding:6px 10px"><input type="datetime-local" class="ph-input ph-input-sm emp-joined" value="${_escape(joined)}" style="width:170px" /></td>
+        <td style="padding:6px 10px"><input type="datetime-local" class="ph-input ph-input-sm emp-left" value="${_escape(left)}" style="width:170px" /></td>
+        <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;font-weight:500" class="emp-hours">${hours.toFixed(2)}h</td>
+        <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600" class="emp-cost">${_formatCurrency(cost, sym)}</td>
+      </tr>`;
+    }).join('');
+
+    Modal.open({
+      title: `${icon('x-circle')} Close Shift`,
+      body: `
+        <div style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:var(--ph-warning-bg,#FEF3C7);border-radius:8px">
+            ${icon('alert-circle')}
+            <div>
+              <div style="font-weight:600">Close shift <span style="font-family:var(--ph-font-mono)">${_escape(shift.name)}</span>?</div>
+              <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">Expected closing cash: <strong>${_formatCurrency(expectedCash, sym)}</strong></div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-3)">
+            <div>
+              <label class="ph-label">Actual Cash in Drawer (${sym}) <span style="color:var(--ph-danger)">*</span></label>
+              <input type="number" id="closeActualCash" class="ph-input" value="${expectedCash.toFixed(2)}" min="0" step="0.01" style="width:100%;box-sizing:border-box" />
+              <div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">${icon('info')} Count the drawer. Short/over is logged automatically.</div>
+            </div>
+            <div>
+              <label class="ph-label">Notes (optional)</label>
+              <textarea id="closeNotes" class="ph-input" rows="2" style="width:100%;box-sizing:border-box;resize:none" placeholder="Reason for variance, handover remarks…"></textarea>
+            </div>
+          </div>
+
+          ${empRows ? `
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <label class="ph-label" style="margin:0">Team Working Hours</label>
+              <span style="font-size:11px;color:var(--ph-text-muted)">Edit times if someone left early — hours & cost recompute.</span>
+            </div>
+            <div style="border:1px solid var(--ph-border);border-radius:8px;overflow:hidden">
+              <table style="width:100%;border-collapse:collapse;font-size:var(--ph-text-sm)">
+                <thead style="background:var(--ph-surface-2);font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                  <tr>
+                    <th style="padding:6px 10px;text-align:left">Employee</th>
+                    <th style="padding:6px 10px;text-align:left">Role</th>
+                    <th style="padding:6px 10px;text-align:left">Joined</th>
+                    <th style="padding:6px 10px;text-align:left">Left</th>
+                    <th style="padding:6px 10px;text-align:right">Hours</th>
+                    <th style="padding:6px 10px;text-align:right">Labor Cost</th>
+                  </tr>
+                </thead>
+                <tbody id="closeEmpTbody">${empRows}</tbody>
+                <tfoot style="background:var(--ph-surface-2);font-weight:700">
+                  <tr>
+                    <td colspan="4" style="padding:6px 10px;text-align:right">Total labor cost:</td>
+                    <td style="padding:6px 10px;text-align:right" id="closeEmpTotalHours">0.00h</td>
+                    <td style="padding:6px 10px;text-align:right" id="closeEmpTotalCost">${_formatCurrency(0, sym)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>` : ''}
+        </div>`,
+      footer: `<button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
+               <button class="ph-btn ph-btn-danger" id="closeShiftConfirmBtn">${icon('x-circle')} Close Shift</button>`,
+      size: empRows ? 'xl' : 'sm',
+    });
+
+    const body = document.getElementById('phModalBody');
+    const recalc = () => {
+      let totalHours = 0, totalCost = 0;
+      body.querySelectorAll('tr[data-row]').forEach(row => {
+        const rate = parseFloat(row.dataset.rate || 0);
+        const j = row.querySelector('.emp-joined')?.value;
+        const l = row.querySelector('.emp-left')?.value;
+        let h = 0;
+        if (j && l) {
+          const s = new Date(j), e = new Date(l);
+          if (e > s) h = (e - s) / 3600000;
+        }
+        row.querySelector('.emp-hours').textContent = h.toFixed(2) + 'h';
+        row.querySelector('.emp-cost').textContent  = _formatCurrency(h * rate, App.boot?.settings?.currency_symbol || '₨');
+        totalHours += h; totalCost += h * rate;
+      });
+      const th = body.querySelector('#closeEmpTotalHours');
+      const tc = body.querySelector('#closeEmpTotalCost');
+      if (th) th.textContent = totalHours.toFixed(2) + 'h';
+      if (tc) tc.textContent = _formatCurrency(totalCost, App.boot?.settings?.currency_symbol || '₨');
+    };
+    body.querySelectorAll('.emp-joined, .emp-left').forEach(inp => inp.addEventListener('input', recalc));
+    recalc();
+
+    document.getElementById('closeShiftConfirmBtn')?.addEventListener('click', async () => {
+      const actual = parseFloat(document.getElementById('closeActualCash')?.value || 0) || 0;
+      const notes  = document.getElementById('closeNotes')?.value || '';
+      const btn = document.getElementById('closeShiftConfirmBtn');
+      btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Closing…`;
+      try {
+        // Push team times first (so working_hours / labor_cost are right)
+        const rows = [...body.querySelectorAll('tr[data-row]')].map(row => ({
+          name: row.dataset.row,
+          joined_at: (row.querySelector('.emp-joined')?.value || '').replace('T', ' '),
+          left_at:   (row.querySelector('.emp-left')?.value   || '').replace('T', ' '),
+        }));
+        if (rows.length) {
+          await API.call('pharmacy_pos.pharmacy_pos.api.shift_ops.update_shift_employee_times',
+            { rows: JSON.stringify(rows) });
+        }
+        const result = await API.call('pharmacy_pos.pharmacy_pos.api.cash.close_shift', {
+          actual_closing_cash: actual, notes,
+        });
+        Modal.close();
+        const variance = parseFloat(result.cash_variance || 0);
+        const msg = variance === 0
+          ? 'Shift closed. No variance.'
+          : `Shift closed. Cash ${variance > 0 ? 'over' : 'short'} by ${_formatCurrency(Math.abs(variance), sym)}.`;
+        Toast.success(msg, 'Shift Closed');
+        if (typeof onSuccess === 'function') onSuccess(result);
+      } catch (err) {
+        Toast.error(err.message, 'Close Failed');
+        btn.disabled = false; btn.innerHTML = `${icon('x-circle')} Close Shift`;
+      }
+    });
+  },
+
   /* ── Cash Management ─────────────────────────────────────────── */
   cash: {
-    title: 'Cash Management',
+    title: 'Shift & Cash',
     breadcrumbs: [
       { label: 'Dashboard', path: '/pharmacy' },
-      { label: 'Cash Management', path: '/pharmacy/cash' },
+      { label: 'Shift History', path: '/pharmacy/shifts' },
+      { label: 'Current Shift', path: '/pharmacy/cash' },
     ],
     _histPage: 1,
 
@@ -14007,11 +19053,33 @@ const Pages = {
       try {
         const result = await API.call('pharmacy_pos.pharmacy_pos.api.cash.get_active_shift', {});
         if (result.has_shift) {
-          const s = result.shift;
+          const s     = result.shift;
+          const team  = s.employees || [];
+          const teamHTML = team.length ? `
+            <div style="margin-top:var(--ph-space-3);padding-top:var(--ph-space-3);border-top:1px solid var(--ph-border)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span style="font-weight:600;font-size:var(--ph-text-sm)">${icon('users-round')} Team on shift (${team.length})</span>
+                <button class="ph-btn ph-btn-ghost ph-btn-sm" id="cashAddTeammateBtn" title="Add more people mid-shift">${icon('user-plus')} Add teammate</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                ${team.map(t => `
+                  <span class="ph-pill" style="display:inline-flex;align-items:center;gap:6px;background:${t.left_at ? 'var(--ph-surface-2)' : 'rgba(13,148,136,.1)'};color:${t.left_at ? 'var(--ph-text-muted)' : 'var(--ph-primary)'};padding:4px 10px;border-radius:14px">
+                    ${icon('user')} ${_escape(t.employee_name || t.employee)}
+                    ${t.role_in_shift ? `<span style="font-size:10px;opacity:.8">· ${_escape(t.role_in_shift)}</span>` : ''}
+                    ${t.left_at
+                      ? `<span style="font-size:10px">· left ${_escape((t.left_at||'').slice(11,16))}</span>`
+                      : `<button class="ph-btn-icon team-checkout" data-row="${_escape(t.name)}" title="Check out" style="background:transparent;border:0;color:inherit;cursor:pointer;padding:0 0 0 4px">${icon('log-out')}</button>`}
+                  </span>`).join('')}
+              </div>
+            </div>` : `
+            <div style="margin-top:var(--ph-space-3);padding:10px 12px;background:var(--ph-surface-2);border-radius:8px;font-size:12px;color:var(--ph-text-muted);display:flex;align-items:center;gap:8px">
+              ${icon('info')} No teammates logged for this shift.
+              <button class="ph-btn ph-btn-ghost ph-btn-sm" id="cashAddTeammateBtn" style="margin-left:auto">${icon('user-plus')} Add teammate</button>
+            </div>`;
           wrap.innerHTML = `
-            <div class="ph-card" style="max-width:600px">
+            <div class="ph-card" style="max-width:720px">
               <div class="ph-card-header">
-                <span class="ph-card-title">${icon('clock')} Open Shift</span>
+                <span class="ph-card-title">${icon('clock')} Open Shift${s.shift_type ? ` <span style="font-weight:400;color:var(--ph-text-muted);font-size:13px">· ${_escape(s.shift_type)}</span>` : ''}</span>
                 <span class="ph-pill ph-pill-success">Active</span>
               </div>
               <div class="ph-card-body">
@@ -14023,28 +19091,35 @@ const Pages = {
                   <div><div class="ph-stat-label">Total Sales</div><div style="font-weight:600;color:var(--ph-primary)">${_formatCurrency(s.total_sales || 0, sym)}</div></div>
                   <div><div class="ph-stat-label">Expected Closing Cash</div><div style="font-weight:600">${_formatCurrency(s.expected_closing_cash || 0, sym)}</div></div>
                 </div>
-                <div style="display:flex;gap:var(--ph-space-3)">
+                ${teamHTML}
+                <div style="display:flex;gap:var(--ph-space-3);margin-top:var(--ph-space-4)">
                   <button class="ph-btn ph-btn-info ph-btn-sm" id="cashRefreshShiftBtn">${icon('refresh-cw')} Refresh</button>
                   <button class="ph-btn ph-btn-danger ph-btn-sm" id="cashCloseBtn">${icon('x-circle')} Close Shift</button>
                 </div>
               </div>
             </div>`;
           wrap.querySelector('#cashRefreshShiftBtn').addEventListener('click', () => this._loadShift());
-          wrap.querySelector('#cashCloseBtn').addEventListener('click', () =>
-            this._closeShift(s.name, s.expected_closing_cash, sym));
+          wrap.querySelector('#cashCloseBtn').addEventListener('click', () => this._closeShift(s, team));
+          wrap.querySelector('#cashAddTeammateBtn')?.addEventListener('click', () => this._addTeammate());
+          wrap.querySelectorAll('.team-checkout').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              if (!confirm('Check this teammate out now?')) return;
+              try {
+                await API.call('pharmacy_pos.pharmacy_pos.api.shift_ops.checkout_shift_employee',
+                  { row_name: btn.dataset.row });
+                Toast.success('Teammate checked out.');
+                this._loadShift();
+              } catch (err) { Toast.error(err.message, 'Failed'); }
+            });
+          });
         } else {
           wrap.innerHTML = `
-            <div class="ph-card" style="max-width:500px">
+            <div class="ph-card" style="max-width:560px">
               <div class="ph-card-header"><span class="ph-card-title">${icon('clock')} No Open Shift</span></div>
               <div class="ph-card-body">
-                <p style="color:var(--ph-text-muted);margin-bottom:var(--ph-space-4)">Start a new shift to track cash and sales for this session.</p>
-                <div style="display:flex;align-items:center;gap:var(--ph-space-3)">
-                  <div>
-                    <label class="ph-label" style="font-size:var(--ph-text-xs)">Opening Cash (${sym})</label>
-                    <input type="number" id="cashOpeningAmount" class="ph-input ph-input-sm" value="0" min="0" step="0.01" style="width:150px" />
-                  </div>
-                  <div><label class="ph-label" style="font-size:var(--ph-text-xs)">&nbsp;</label><button class="ph-btn ph-btn-primary" id="cashOpenBtn" style="display:block">${icon('play')} Open Shift</button></div>
-                </div>
+                <p style="color:var(--ph-text-muted);margin-bottom:var(--ph-space-4)">Start a new shift to track cash, sales, and team working hours for this session.</p>
+                <button class="ph-btn ph-btn-primary" id="cashOpenBtn">${icon('play')} Open Shift</button>
+                <div style="font-size:11px;color:var(--ph-text-muted);margin-top:10px">${icon('info')} You'll pick a shift template and tick who's working with you in the next step.</div>
               </div>
             </div>`;
           wrap.querySelector('#cashOpenBtn').addEventListener('click', () => this._openShift());
@@ -14054,64 +19129,48 @@ const Pages = {
       }
     },
 
-    async _openShift() {
-      const amount = parseFloat(this._container.querySelector('#cashOpeningAmount')?.value || 0) || 0;
-      const btn = this._container.querySelector('#cashOpenBtn');
-      if (btn) { btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`; }
-      try {
-        await API.call('pharmacy_pos.pharmacy_pos.api.cash.open_shift', { opening_cash: amount });
-        Toast.success('Shift opened successfully.');
-        this._loadShift();
-      } catch (err) {
-        Toast.error(err.message, 'Open Failed');
-        if (btn) { btn.disabled = false; btn.innerHTML = `${icon('play')} Open Shift`; }
-      }
+    _openShift() {
+      Pages.openShiftDialog(() => this._loadShift());
     },
 
-    async _closeShift(shiftName, expectedCash, sym) {
+    _closeShift(shift, team) {
+      Pages.closeShiftDialog(shift, team, () => this._loadShift());
+    },
+
+    async _addTeammate() {
+      const employees = await Pages._loadActiveEmployees(true);
+      const rowHTML = employees.map(e => `
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--ph-border);border-radius:6px;cursor:pointer">
+          <input type="checkbox" class="add-emp-cb" value="${_escape(e.name)}" style="width:14px;height:14px" />
+          <div style="flex:1;min-width:0">
+            <div style="font-size:var(--ph-text-sm);font-weight:500">${_escape(e.employee_name || e.name)}</div>
+            <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(e.designation || '')}</div>
+          </div>
+        </label>`).join('');
       Modal.open({
-        title: 'Close Shift',
-        body: `<div style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
-          <div style="display:flex;gap:12px;align-items:flex-start">
-            ${icon('alert-circle')}
-            <div>
-              <div style="font-weight:600">Close shift <span style="font-family:var(--ph-font-mono)">${_escape(shiftName)}</span>?</div>
-              <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">Expected closing cash: ${_formatCurrency(expectedCash || 0, sym)}</div>
-            </div>
-          </div>
-          <div>
-            <label class="ph-label">Actual Cash in Drawer (${sym})</label>
-            <input type="number" id="closeActualCash" class="ph-input" value="${parseFloat(expectedCash || 0).toFixed(2)}" min="0" step="0.01" style="width:200px" />
-          </div>
-          <div>
-            <label class="ph-label">Notes (optional)</label>
-            <textarea id="closeNotes" class="ph-input" rows="2" style="width:100%;resize:none" placeholder="Discrepancies or remarks…"></textarea>
-          </div>
+        title: `${icon('user-plus')} Add teammate(s) mid-shift`,
+        body: `<div style="display:flex;flex-direction:column;gap:12px">
+          <div style="font-size:12px;color:var(--ph-text-muted)">Picked people will be clocked in from now.</div>
+          <div class="ph-2col-sm" style="gap:6px;max-height:340px;overflow:auto">${rowHTML || '<div class="ph-empty">No active employees</div>'}</div>
         </div>`,
-        footer: `<button class="ph-btn ph-btn-secondary" id="closeShiftCancelBtn">Cancel</button>
-                 <button class="ph-btn ph-btn-danger" id="closeShiftConfirmBtn">${icon('x-circle')} Close Shift</button>`,
-        size: 'sm',
+        footer: `<button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
+                 <button class="ph-btn ph-btn-primary" id="addTeammateSubmit">${icon('user-plus')} Add</button>`,
+        size: 'md',
       });
-      document.getElementById('closeShiftCancelBtn')?.addEventListener('click', () => Modal.close());
-      document.getElementById('closeShiftConfirmBtn')?.addEventListener('click', async () => {
-        const actual = parseFloat(document.getElementById('closeActualCash')?.value || 0) || 0;
-        const notes  = document.getElementById('closeNotes')?.value || '';
-        const btn = document.getElementById('closeShiftConfirmBtn');
-        if (btn) { btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`; }
+      document.getElementById('addTeammateSubmit')?.addEventListener('click', async () => {
+        const ids = [...document.querySelectorAll('.add-emp-cb:checked')].map(c => c.value);
+        if (!ids.length) { Toast.warning('Pick at least one person.', 'Nothing selected'); return; }
+        const btn = document.getElementById('addTeammateSubmit');
+        btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`;
         try {
-          const result = await API.call('pharmacy_pos.pharmacy_pos.api.cash.close_shift', {
-            actual_closing_cash: actual, notes,
-          });
+          await API.call('pharmacy_pos.pharmacy_pos.api.shift_ops.add_employees_to_shift',
+            { employee_ids: JSON.stringify(ids) });
           Modal.close();
-          const variance = parseFloat(result.cash_variance || 0);
-          const msg = variance === 0
-            ? 'Shift closed. No variance.'
-            : `Shift closed. Cash ${variance > 0 ? 'over' : 'short'} by ${_formatCurrency(Math.abs(variance), sym)}.`;
-          Toast.success(msg, 'Shift Closed');
+          Toast.success(`${ids.length} teammate${ids.length !== 1 ? 's' : ''} added.`);
           this._loadShift();
         } catch (err) {
-          Toast.error(err.message, 'Close Failed');
-          if (btn) { btn.disabled = false; btn.innerHTML = `${icon('x-circle')} Close Shift`; }
+          Toast.error(err.message, 'Failed');
+          btn.disabled = false; btn.innerHTML = `${icon('user-plus')} Add`;
         }
       });
     },
@@ -14294,29 +19353,29 @@ const Pages = {
     title: 'Shift History',
     breadcrumbs: [
       { label: 'Dashboard', path: '/pharmacy' },
-      { label: 'Cash Management', path: '/pharmacy/cash' },
       { label: 'Shift History', path: '/pharmacy/shifts' },
     ],
     _page: 1,
+    _filters: { status: '', from: '', to: '', variance: '' },
 
     render(container, path, boot) {
       this._container = container;
       this._boot = boot;
       this._page = 1;
-      const sym = boot?.settings?.currency_symbol || '₨';
+      this._filters = { status: '', from: '', to: '', variance: '' };
 
       container.innerHTML = `
         <div class="ph-page-header">
           <div>
-            <h1 class="ph-page-title">${icon('clock')} Shift History</h1>
-            <p class="ph-page-subtitle" id="shiftSubtitle">Loading…</p>
+            <h1 class="ph-page-title">${icon('clock')} Shift</h1>
+            <p class="ph-page-subtitle" id="shiftHistSubtitle">Loading…</p>
           </div>
           <div class="ph-page-actions">
             <button class="ph-btn ph-btn-info ph-btn-sm" id="shiftRefresh">${icon('refresh-cw')} Refresh</button>
           </div>
         </div>
 
-        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+        <div class="ph-card" style="margin-bottom:var(--ph-space-3)">
           <div class="ph-card-body" style="padding:var(--ph-space-3)">
             <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:flex-end">
               <div>
@@ -14325,6 +19384,14 @@ const Pages = {
                   <option value="">All</option>
                   <option value="Open">Open</option>
                   <option value="Closed">Closed</option>
+                </select>
+              </div>
+              <div>
+                <label class="ph-label" style="font-size:var(--ph-text-xs)">Variance</label>
+                <select id="shiftVariance" class="ph-input ph-input-sm" style="width:150px">
+                  <option value="">All</option>
+                  <option value="nonzero">Non-zero only</option>
+                  <option value="over">|variance| &gt; 0</option>
                 </select>
               </div>
               <div>
@@ -14357,11 +19424,12 @@ const Pages = {
     async _load() {
       const c    = this._container;
       const wrap = c.querySelector('#shiftTableWrap');
-      const sub  = c.querySelector('#shiftSubtitle');
+      const sub  = c.querySelector('#shiftHistSubtitle');
       const sym  = this._boot?.settings?.currency_symbol || '₨';
       const status = c.querySelector('#shiftStatus')?.value || '';
       const from   = c.querySelector('#shiftFrom')?.value || '';
       const to     = c.querySelector('#shiftTo')?.value || '';
+      const varFilter = c.querySelector('#shiftVariance')?.value || '';
 
       wrap.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
 
@@ -14369,10 +19437,13 @@ const Pages = {
         const result = await API.call('pharmacy_pos.pharmacy_pos.api.cash.get_shifts', {
           page: this._page, page_size: 20, status, from_date: from, to_date: to,
         });
-        const shifts = result.shifts || [];
+        let shifts = result.shifts || [];
+        if (varFilter === 'nonzero' || varFilter === 'over') {
+          shifts = shifts.filter(s => parseFloat(s.cash_variance || 0) !== 0);
+        }
         const total  = result.total || 0;
 
-        if (sub) sub.textContent = `${total.toLocaleString()} shift${total !== 1 ? 's' : ''}`;
+        if (sub) sub.textContent = `${total.toLocaleString()} shift${total !== 1 ? 's' : ''}${varFilter ? ' · filtered' : ''}`;
 
         if (!shifts.length) {
           wrap.innerHTML = `<div class="ph-empty" style="padding:var(--ph-space-8)">${icon('clock','ph-empty-icon')}<p class="ph-empty-title">No shifts found</p></div>`;
@@ -14392,8 +19463,11 @@ const Pages = {
             ${shifts.map(s => {
               const variance = parseFloat(s.cash_variance || 0);
               const vColor   = variance === 0 ? 'var(--ph-text-muted)' : variance > 0 ? '#16A34A' : '#EF4444';
-              return `<tr>
-                <td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-sm)">${_escape(s.name || '')}</td>
+              return `<tr data-shift="${_escape(s.name)}" style="cursor:pointer">
+                <td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-sm)">
+                  ${_escape(s.name || '')}
+                  ${s.is_legacy ? `<span class="ph-pill ph-pill-neutral" style="font-size:9px;margin-left:4px" title="Pre-unification shift (no POS Session link)">Legacy</span>` : ''}
+                </td>
                 <td>${_escape(s.cashier_name || s.cashier || '')}</td>
                 <td style="font-size:var(--ph-text-sm)">${_escape(String(s.opening_time || '').slice(0, 16))}</td>
                 <td class="ph-hide-mobile" style="font-size:var(--ph-text-sm)">${s.closing_time ? _escape(String(s.closing_time).slice(0, 16)) : '—'}</td>
@@ -14404,6 +19478,10 @@ const Pages = {
             }).join('')}
           </tbody>
         </table>`;
+
+        wrap.querySelectorAll('tr[data-shift]').forEach(tr => {
+          tr.addEventListener('click', () => this._openDetail(tr.dataset.shift));
+        });
 
         const pages = Math.ceil(total / 20);
         const pg = c.querySelector('#shiftPagination');
@@ -14419,6 +19497,208 @@ const Pages = {
       } catch (err) {
         wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:16px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
       }
+    },
+
+    async _openDetail(name) {
+      Modal.open({
+        title: `${icon('clock')} Shift ${_escape(name)}`,
+        body: `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`,
+        size: 'xl',
+      });
+      try {
+        const [sum, tx] = await Promise.all([
+          API.call('pharmacy_pos.pharmacy_pos.api.cash.get_shift_summary', { shift_name: name }),
+          API.call('pharmacy_pos.pharmacy_pos.api.shift_ops.get_shift_transactions', { shift_name: name }),
+        ]);
+        this._renderDetail(name, sum, tx.transactions || []);
+      } catch (err) {
+        const body = document.getElementById('phModalBody');
+        if (body) body.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    _renderDetail(name, sum, txs) {
+      const body = document.getElementById('phModalBody');
+      if (!body) return;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const s   = sum.shift || {};
+      const team = sum.employees || [];
+      const variance = parseFloat(s.cash_variance || 0);
+      const vColor   = variance === 0 ? 'var(--ph-text-muted)' : variance > 0 ? 'var(--ph-success)' : 'var(--ph-danger)';
+      const teamHTML = team.length ? `
+          <div class="ph-card">
+            <div class="ph-card-header"><span class="ph-card-title">${icon('users-round')} Team Working Hours${s.total_labor_cost ? ` · Labor cost ${_formatCurrency(s.total_labor_cost, sym)}` : ''}</span></div>
+            <div class="ph-card-body" style="padding:0">
+              <table style="width:100%;border-collapse:collapse;font-size:var(--ph-text-sm)">
+                <thead>
+                  <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                    <th style="padding:6px 10px;text-align:left">Employee</th>
+                    <th style="padding:6px 10px;text-align:left">Role</th>
+                    <th style="padding:6px 10px;text-align:left">Joined</th>
+                    <th style="padding:6px 10px;text-align:left">Left</th>
+                    <th style="padding:6px 10px;text-align:right">Hours</th>
+                    <th style="padding:6px 10px;text-align:right">Cost</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${team.map(t => `<tr>
+                    <td style="padding:6px 10px;font-weight:500">${_escape(t.employee_name || t.employee || '')}</td>
+                    <td style="padding:6px 10px;color:var(--ph-text-muted)">${_escape(t.role_in_shift || '—')}</td>
+                    <td style="padding:6px 10px;font-size:12px">${_escape((t.joined_at||'').slice(0,16))}</td>
+                    <td style="padding:6px 10px;font-size:12px">${_escape((t.left_at||'').slice(0,16) || '—')}</td>
+                    <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums">${(parseFloat(t.working_hours||0)).toFixed(2)}h</td>
+                    <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;font-weight:500">${_formatCurrency(t.labor_cost||0, sym)}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>` : '';
+
+      const timeline = [];
+      if (s.opening_time) timeline.push({ at: s.opening_time, kind: 'open', label: 'Shift opened', amount: s.opening_cash, note: `by ${s.cashier_name || s.cashier}` });
+      (txs || []).forEach(t => timeline.push({
+        at: t.transaction_time, kind: (t.transaction_type || '').toLowerCase().replace(' ', '-'),
+        label: t.transaction_type, amount: t.amount, note: t.reason,
+      }));
+      if (s.closing_time) timeline.push({ at: s.closing_time, kind: 'close', label: 'Shift closed', amount: s.actual_closing_cash, note: variance !== 0 ? `variance ${variance > 0 ? '+' : ''}${_formatCurrency(variance, sym)}` : 'no variance' });
+      timeline.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+
+      const timelineHTML = timeline.map(ev => {
+        const kindColor = ev.kind === 'open' ? 'var(--ph-success)' :
+                         ev.kind === 'close' ? 'var(--ph-danger)' :
+                         (ev.kind.includes('drop') || ev.kind.includes('pickup')) ? 'var(--ph-warning)' :
+                         ev.kind.includes('no-sale') ? 'var(--ph-text-muted)' : 'var(--ph-info)';
+        return `
+        <div style="display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--ph-border)">
+          <div style="width:10px;height:10px;border-radius:50%;background:${kindColor};margin-top:5px"></div>
+          <div>
+            <div style="font-weight:500;font-size:var(--ph-text-sm)">${_escape(ev.label)}</div>
+            <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(String(ev.at || '').slice(0, 16))}${ev.note ? ` · ${_escape(ev.note)}` : ''}</div>
+          </div>
+          <div style="font-weight:600;font-variant-numeric:tabular-nums;font-size:var(--ph-text-sm)">
+            ${ev.amount > 0 ? `${sym} ${_fmt(ev.amount)}` : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      const mopRows = (sum.payment_breakdown || []).map(p => `
+        <tr>
+          <td style="padding:6px 10px">${_escape(p.payment_method || '—')}</td>
+          <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums">${p.order_count}</td>
+          <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums">${_formatCurrency(p.total_amount || 0, sym)}</td>
+        </tr>`).join('') || `<tr><td colspan="3" style="padding:12px;text-align:center;color:var(--ph-text-muted)">No sales recorded</td></tr>`;
+
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--ph-space-3)">
+            <div style="padding:10px 12px;border:1px solid var(--ph-border);border-radius:6px;background:var(--ph-surface-2)">
+              <div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">Opening Cash</div>
+              <div style="font-weight:700;font-size:var(--ph-text-lg)">${_formatCurrency(s.opening_cash || 0, sym)}</div>
+            </div>
+            <div style="padding:10px 12px;border:1px solid var(--ph-border);border-radius:6px;background:var(--ph-surface-2)">
+              <div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">Expected</div>
+              <div style="font-weight:700;font-size:var(--ph-text-lg)">${_formatCurrency(s.expected_closing_cash || 0, sym)}</div>
+            </div>
+            <div style="padding:10px 12px;border:1px solid var(--ph-border);border-radius:6px;background:var(--ph-surface-2)">
+              <div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">Counted</div>
+              <div style="font-weight:700;font-size:var(--ph-text-lg)">${_formatCurrency(s.actual_closing_cash || 0, sym)}</div>
+            </div>
+            <div style="padding:10px 12px;border:1px solid var(--ph-border);border-radius:6px;background:var(--ph-surface-2)">
+              <div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">Variance</div>
+              <div style="font-weight:700;font-size:var(--ph-text-lg);color:${vColor}">${variance === 0 ? '—' : (variance > 0 ? '+' : '') + _formatCurrency(Math.abs(variance), sym)}</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-4)">
+            <div class="ph-card">
+              <div class="ph-card-header"><span class="ph-card-title">${icon('clock')} Timeline</span></div>
+              <div class="ph-card-body" style="padding:8px 14px;max-height:360px;overflow:auto">${timelineHTML || '<div style="color:var(--ph-text-muted);text-align:center;padding:12px">No events</div>'}</div>
+            </div>
+            <div class="ph-card">
+              <div class="ph-card-header"><span class="ph-card-title">${icon('banknote')} Sales by Mode</span></div>
+              <div class="ph-card-body" style="padding:0">
+                <table style="width:100%;border-collapse:collapse;font-size:var(--ph-text-sm)">
+                  <thead>
+                    <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                      <th style="padding:6px 10px;text-align:left">Mode</th>
+                      <th style="padding:6px 10px;text-align:right">Orders</th>
+                      <th style="padding:6px 10px;text-align:right">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>${mopRows}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:var(--ph-space-3);flex-wrap:wrap;font-size:var(--ph-text-sm);color:var(--ph-text-muted)">
+            <div>${icon('user')} ${_escape(s.cashier_name || s.cashier)}</div>
+            ${s.pos_opening_entry ? `<div>${icon('log-in')} POS Opening: <span style="font-family:var(--ph-font-mono)">${_escape(s.pos_opening_entry)}</span></div>` : ''}
+            ${s.pos_closing_entry ? `<div>${icon('log-out')} POS Closing: <span style="font-family:var(--ph-font-mono)">${_escape(s.pos_closing_entry)}</span></div>` : ''}
+            ${s.blind_close_used ? `<div><span class="ph-pill ph-pill-info" style="font-size:10px">Blind Close</span></div>` : ''}
+            ${s.is_legacy ? `<div><span class="ph-pill ph-pill-neutral" style="font-size:10px">Legacy</span></div>` : ''}
+          </div>
+
+          ${teamHTML}
+
+          ${s.notes ? `
+          <div class="ph-card">
+            <div class="ph-card-header"><span class="ph-card-title">${icon('info')} Notes</span></div>
+            <div class="ph-card-body" style="font-size:var(--ph-text-sm);white-space:pre-wrap">${_escape(s.notes)}</div>
+          </div>` : ''}
+        </div>`;
+
+      const footer = document.getElementById('phModalFooter');
+      if (footer) {
+        footer.innerHTML = `
+          <button class="ph-btn ph-btn-secondary" id="shiftDetClose">Close</button>
+          <button class="ph-btn ph-btn-primary" id="shiftDetPrint">${icon('download')} Print Z-Report</button>`;
+        footer.querySelector('#shiftDetClose').addEventListener('click', () => Modal.close());
+        footer.querySelector('#shiftDetPrint').addEventListener('click', () => this._printZReport(name, sum, txs));
+      }
+    },
+
+    _printZReport(name, sum, txs) {
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const s   = sum.shift || {};
+      const variance = parseFloat(s.cash_variance || 0);
+      const w = window.open('', '_blank', 'width=400,height=700');
+      if (!w) { Toast.error('Pop-up blocked. Allow pop-ups to print.', 'Print'); return; }
+      const mopRows = (sum.payment_breakdown || []).map(p => `
+        <tr><td>${_escape(p.payment_method || '—')}</td><td style="text-align:right">${p.order_count}</td><td style="text-align:right">${_formatCurrency(p.total_amount || 0, sym)}</td></tr>`).join('');
+      const txRows = (txs || []).map(t => `
+        <tr><td>${_escape(t.transaction_type)}</td><td style="text-align:right">${_formatCurrency(t.amount || 0, sym)}</td><td>${_escape(t.reason || '')}</td></tr>`).join('');
+      w.document.write(`<html><head><title>Z-Report ${_escape(name)}</title>
+        <style>
+          body{font-family:monospace;font-size:12px;padding:16px;color:#111}
+          h1{font-size:14px;margin:0 0 8px;text-align:center}
+          table{width:100%;border-collapse:collapse;margin:8px 0}
+          th,td{padding:2px 4px;border-bottom:1px dashed #ccc;font-size:11px}
+          .kv{display:flex;justify-content:space-between;padding:2px 0}
+          .hr{border-top:1px dashed #333;margin:8px 0}
+        </style></head><body>
+        <h1>Z-REPORT</h1>
+        <div class="kv"><span>Shift:</span><strong>${_escape(name)}</strong></div>
+        <div class="kv"><span>Cashier:</span><span>${_escape(s.cashier_name || s.cashier)}</span></div>
+        <div class="kv"><span>Opened:</span><span>${_escape(String(s.opening_time || '').slice(0,16))}</span></div>
+        <div class="kv"><span>Closed:</span><span>${_escape(String(s.closing_time || '').slice(0,16))}</span></div>
+        <div class="hr"></div>
+        <div class="kv"><span>Opening cash</span><strong>${_formatCurrency(s.opening_cash || 0, sym)}</strong></div>
+        <div class="kv"><span>Total sales</span><strong>${_formatCurrency(s.total_sales || 0, sym)}</strong></div>
+        <div class="kv"><span>Cash sales</span><strong>${_formatCurrency(s.total_cash_sales || 0, sym)}</strong></div>
+        <div class="kv"><span>Expected cash</span><strong>${_formatCurrency(s.expected_closing_cash || 0, sym)}</strong></div>
+        <div class="kv"><span>Counted cash</span><strong>${_formatCurrency(s.actual_closing_cash || 0, sym)}</strong></div>
+        <div class="kv"><span>Variance</span><strong>${variance === 0 ? '—' : (variance > 0 ? '+' : '') + _formatCurrency(Math.abs(variance), sym)}</strong></div>
+        <div class="hr"></div>
+        <strong>Sales by MOP</strong>
+        <table><thead><tr><th>Mode</th><th style="text-align:right">#</th><th style="text-align:right">Amount</th></tr></thead><tbody>${mopRows}</tbody></table>
+        ${txRows ? `<strong>Cash movements</strong>
+          <table><thead><tr><th>Type</th><th style="text-align:right">Amount</th><th>Reason</th></tr></thead><tbody>${txRows}</tbody></table>` : ''}
+        <div class="hr"></div>
+        <div style="text-align:center;font-size:10px;color:#666">Generated ${new Date().toLocaleString()}</div>
+        <script>window.onload = () => window.print();<\/script>
+        </body></html>`);
+      w.document.close();
     },
   },
 
@@ -16668,12 +21948,10 @@ const Pages = {
                   </div>
                   <div>
                     <label class="ph-label">Model</label>
-                    <input type="text" name="ai_model" id="aiModelInp" class="ph-input"
-                      value="${_escape(s.ai_model || '')}"
-                      placeholder="qwen3:1.7b" style="width:100%;box-sizing:border-box" />
-                    <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">
-                      Auto-fills a sensible default when you pick a backend.
-                    </p>
+                    <select name="ai_model" id="aiModelSel" class="ph-input" style="width:100%;box-sizing:border-box">
+                      <option value="${_escape(s.ai_model || '')}">${_escape(s.ai_model || '— loading —')}</option>
+                    </select>
+                    <div id="aiModelMeta" style="font-size:11px;color:var(--ph-text-muted);margin-top:4px;line-height:1.4;min-height:16px">Pick a backend to see recommended models.</div>
                   </div>
                   <div id="aiEndpointWrap" style="display:${(s.ai_backend === 'Ollama (Local, Free)') ? 'block' : 'none'}">
                     <label class="ph-label">Ollama Endpoint</label>
@@ -16693,7 +21971,7 @@ const Pages = {
                   <div style="grid-column:1 / -1">
                     <label class="ph-label">When to use AI</label>
                     <select name="ai_trigger" class="ph-input" style="width:100%;box-sizing:border-box">
-                      ${['Only when rule-based parser produces < 2 rows', 'Always', 'Only when user clicks "Retry with AI"'].map(t =>
+                      ${['Only when rule-based parser produces < 2 rows', 'Always', 'Only when user clicks "Fix text with AI"'].map(t =>
                         `<option value="${_escape(t)}"${(s.ai_trigger || 'Only when rule-based parser produces < 2 rows') === t ? ' selected' : ''}>${_escape(t)}</option>`
                       ).join('')}
                     </select>
@@ -16706,12 +21984,100 @@ const Pages = {
               </div>
             </div>
 
+            <!-- Cash Management -->
+            <div class="ph-card">
+              <div class="ph-card-header"><span class="ph-card-title">${icon('wallet')} Cash Management</span></div>
+              <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-3)">
+                  <div style="grid-column:1 / -1">
+                    <label class="ph-label">Cash Safe Account</label>
+                    <input list="phCashAcctList" name="cash_safe_account" class="ph-input"
+                      value="${_escape(s.cash_safe_account || '')}"
+                      placeholder="Start typing to pick an account…"
+                      style="width:100%;box-sizing:border-box" />
+                    <datalist id="phCashAcctList"></datalist>
+                    <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">
+                      GL account that receives cash drops. Must be a Cash-type account on your Chart of Accounts.
+                    </p>
+                  </div>
+                  <div>
+                    <label class="ph-label">Max Cash Variance (Fallback)</label>
+                    <input type="number" name="max_cash_variance" class="ph-input"
+                      value="${(Number(s.max_cash_variance) || 0).toFixed(2)}" min="0" step="0.01"
+                      style="width:100%;box-sizing:border-box" />
+                    <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">
+                      Used when the POS Profile has no Write-Off Amount. Variances above this require supervisor PIN.
+                    </p>
+                  </div>
+                  <div>
+                    <label class="ph-label">Cash Drop Approval Threshold</label>
+                    <input type="number" name="cash_drop_approval_threshold" class="ph-input"
+                      value="${(Number(s.cash_drop_approval_threshold) || 0).toFixed(2)}" min="0" step="0.01"
+                      style="width:100%;box-sizing:border-box" />
+                    <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">
+                      Drops above this amount require supervisor PIN. Set to 0 to allow unrestricted drops.
+                    </p>
+                  </div>
+                  <div>
+                    <label class="ph-label">Cash Pickup Approval Threshold</label>
+                    <input type="number" name="cash_pickup_approval_threshold" class="ph-input"
+                      value="${(Number(s.cash_pickup_approval_threshold) || 0).toFixed(2)}" min="0" step="0.01"
+                      style="width:100%;box-sizing:border-box" />
+                    <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">
+                      Pickups above this amount require supervisor PIN. Set to 0 to allow unrestricted pickups.
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <label class="ph-label" style="margin:0">Cash Pickup Destinations</label>
+                    <button type="button" class="ph-btn ph-btn-secondary ph-btn-sm" id="pdAddBtn">${icon('plus')} Add Destination</button>
+                  </div>
+                  <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin:-4px 0 8px">
+                    Short friendly labels (e.g. <em>Owner Withdrawal</em>, <em>Pay Supplier</em>, <em>Petty Cash</em>) mapped to GL accounts. Cashier picks the label at the till; the backend posts the Journal Entry to the mapped account.
+                  </p>
+                  <div id="pdRows" style="display:flex;flex-direction:column;gap:6px"></div>
+                </div>
+
+              </div>
+            </div>
+
             <div style="display:flex;justify-content:flex-end;padding-top:4px">
               <button type="submit" class="ph-btn ph-btn-primary" style="min-width:140px">
                 ${icon('check-circle')} Save Settings
               </button>
             </div>
           </form>`;
+
+        // ── Cash Management: wire up datalist + pickup destinations grid
+        (async () => {
+          try {
+            const accts = await API.call('pharmacy_pos.pharmacy_pos.api.admin.list_accounts', { limit: 200 });
+            const dl = wrap.querySelector('#phCashAcctList');
+            if (dl) {
+              dl.innerHTML = (accts || []).map(a =>
+                `<option value="${_escape(a.name)}">${_escape(a.account_type || '')}${a.company ? ' · ' + _escape(a.company) : ''}</option>`
+              ).join('');
+            }
+          } catch (_e) {}
+        })();
+
+        const pdWrap = wrap.querySelector('#pdRows');
+        const _renderPdRow = (label = '', account = '') => {
+          const row = document.createElement('div');
+          row.className = 'pd-row';
+          row.style.cssText = 'display:grid;grid-template-columns:1fr 2fr auto;gap:6px;align-items:center';
+          row.innerHTML = `
+            <input type="text" class="ph-input ph-input-sm pd-label" value="${_escape(label)}" placeholder="Label (e.g. Owner Withdrawal)" />
+            <input type="text" class="ph-input ph-input-sm pd-account" list="phCashAcctList" value="${_escape(account)}" placeholder="GL account" />
+            <button type="button" class="ph-btn ph-btn-ghost ph-btn-sm" title="Remove" style="color:var(--ph-danger)">${icon('x')}</button>`;
+          row.querySelector('button').addEventListener('click', () => row.remove());
+          pdWrap.appendChild(row);
+        };
+        (s.pickup_destinations || []).forEach(d => _renderPdRow(d.label, d.account));
+        wrap.querySelector('#pdAddBtn')?.addEventListener('click', () => _renderPdRow());
 
         // Price source radio visual feedback
         wrap.querySelectorAll('input[type=radio][name=selling_price_source], input[type=radio][name=buying_price_source]').forEach(radio => {
@@ -16863,26 +22229,144 @@ const Pages = {
           if (ocrCloudRegionWrap) ocrCloudRegionWrap.style.display = (v === 'AWS Textract' || v === 'Azure Document Intelligence') ? 'block' : 'none';
         });
 
-        // AI backend: show/hide endpoint + API key, auto-fill default model
-        const aiBackendSel = wrap.querySelector('#aiBackendSel');
-        const aiModelInp   = wrap.querySelector('#aiModelInp');
-        const aiEndpointWrap = wrap.querySelector('#aiEndpointWrap');
-        const aiKeyWrap      = wrap.querySelector('#aiKeyWrap');
-        const AI_DEFAULT_MODELS = {
-          'Ollama (Local, Free)': 'qwen3:1.7b',
-          'OpenAI':               'gpt-4o-mini',
-          'Anthropic':            'claude-3-5-haiku-latest',
-          'Google Gemini':        'gemini-2.0-flash',
+        // AI backend: show/hide endpoint + API key, repopulate curated model dropdown.
+        const aiBackendSel     = wrap.querySelector('#aiBackendSel');
+        const aiModelSel       = wrap.querySelector('#aiModelSel');
+        const aiModelMeta      = wrap.querySelector('#aiModelMeta');
+        const aiEndpointWrap   = wrap.querySelector('#aiEndpointWrap');
+        const aiKeyWrap        = wrap.querySelector('#aiKeyWrap');
+
+        // Lazy-loaded catalog, keyed by backend name. Fetched once per settings
+        // page open so repeat backend toggles are instant.
+        const modelCatalog = { _loaded: false, data: {}, defaults: {} };
+        const loadCatalog = async () => {
+          if (modelCatalog._loaded) return;
+          try {
+            const res = await API.call('pharmacy_pos.pharmacy_pos.api.ai_rectifier.list_models', {});
+            modelCatalog.data     = res?.backends || {};
+            modelCatalog.defaults = res?.defaults || {};
+            modelCatalog._loaded  = true;
+          } catch (_err) { /* keep empty catalog; dropdown falls back to current value */ }
         };
-        aiBackendSel?.addEventListener('change', () => {
+
+        const tierColor = (t) => ({
+          fast:     '#059669',
+          balanced: '#0ea5e9',
+          quality:  '#8b5cf6',
+          vision:   '#6366f1',
+        }[t] || 'var(--ph-text-muted)');
+
+        const populateModelSelect = (backend, currentModel) => {
+          if (!aiModelSel) return;
+          const list = modelCatalog.data[backend] || [];
+          aiModelSel.innerHTML = '';
+          if (!list.length) {
+            // Unknown backend or catalog not loaded — keep current value selectable.
+            const opt = document.createElement('option');
+            opt.value = currentModel || '';
+            opt.textContent = currentModel || '— no models listed —';
+            aiModelSel.appendChild(opt);
+            if (aiModelMeta) aiModelMeta.textContent = backend ? 'No curated list for this backend — any valid model ID works.' : 'Pick a backend to see recommended models.';
+            return;
+          }
+          // Group by tier (fast → balanced → quality → vision)
+          const order = ['fast', 'balanced', 'quality', 'vision'];
+          const groups = {};
+          for (const m of list) {
+            const t = order.includes(m.tier) ? m.tier : 'balanced';
+            (groups[t] = groups[t] || []).push(m);
+          }
+          const tierLabels = {
+            fast:     'Fast / Small (≤2GB RAM)',
+            balanced: 'Balanced (recommended)',
+            quality:  'High Quality (≥6GB RAM)',
+            vision:   'Vision-capable (reads image directly)',
+          };
+          let matchFound = false;
+          for (const tier of order) {
+            const items = groups[tier];
+            if (!items || !items.length) continue;
+            const og = document.createElement('optgroup');
+            og.label = tierLabels[tier];
+            for (const m of items) {
+              const opt = document.createElement('option');
+              opt.value = m.id;
+              opt.dataset.tier    = m.tier;
+              opt.dataset.vision  = m.vision ? '1' : '0';
+              opt.dataset.ramGb   = String(m.ram_gb || 0);
+              opt.dataset.latency = m.latency || '';
+              opt.dataset.note    = m.note || '';
+              opt.dataset.label   = m.label || m.id;
+              const visionTag = m.vision ? ' 👁' : '';
+              const ramTag    = m.ram_gb > 0 ? ` · ${m.ram_gb}GB` : '';
+              const latTag    = m.latency ? ` · ${m.latency}` : '';
+              opt.textContent = `${m.label}${visionTag}${ramTag}${latTag}${m.is_default ? ' ⭐' : ''}`;
+              if (m.id === currentModel) { opt.selected = true; matchFound = true; }
+              og.appendChild(opt);
+            }
+            aiModelSel.appendChild(og);
+          }
+          // Preserve a custom (non-catalog) model the user previously typed.
+          if (currentModel && !matchFound) {
+            const og = document.createElement('optgroup');
+            og.label = 'Custom (from Settings)';
+            const opt = document.createElement('option');
+            opt.value = currentModel;
+            opt.textContent = currentModel;
+            opt.selected = true;
+            og.appendChild(opt);
+            aiModelSel.insertBefore(og, aiModelSel.firstChild);
+          }
+          updateModelMeta();
+        };
+
+        const updateModelMeta = () => {
+          if (!aiModelSel || !aiModelMeta) return;
+          const opt = aiModelSel.options[aiModelSel.selectedIndex];
+          if (!opt || !opt.dataset || !opt.dataset.tier) {
+            aiModelMeta.textContent = aiModelSel.value ? `Current: ${aiModelSel.value}` : 'Pick a backend to see recommended models.';
+            return;
+          }
+          const tier = opt.dataset.tier;
+          const vision = opt.dataset.vision === '1';
+          const ram = parseFloat(opt.dataset.ramGb || '0');
+          const lat = opt.dataset.latency || '';
+          const note = opt.dataset.note || '';
+          const badges = [
+            `<span style="color:${tierColor(tier)};font-weight:600">${tier.toUpperCase()}</span>`,
+            vision ? '<span style="color:#6366f1">👁 vision</span>' : '<span style="color:var(--ph-text-muted)">text-only</span>',
+            ram > 0 ? `≈${ram}GB RAM` : null,
+            lat ? `≈${lat}` : null,
+          ].filter(Boolean).join(' · ');
+          aiModelMeta.innerHTML = `${badges}<br><span style="color:var(--ph-text-muted)">${_escape(note)}</span>`;
+        };
+
+        aiModelSel?.addEventListener('change', updateModelMeta);
+
+        const onBackendChange = async () => {
           const v = aiBackendSel.value;
           if (aiEndpointWrap) aiEndpointWrap.style.display = (v === 'Ollama (Local, Free)') ? 'block' : 'none';
           if (aiKeyWrap)      aiKeyWrap.style.display      = (v && v !== 'Ollama (Local, Free)') ? 'block' : 'none';
-          // Auto-fill default model only if the field is empty
-          if (aiModelInp && !aiModelInp.value.trim() && AI_DEFAULT_MODELS[v]) {
-            aiModelInp.value = AI_DEFAULT_MODELS[v];
+          if (!v) {
+            if (aiModelSel) aiModelSel.innerHTML = '<option value="">— Disabled —</option>';
+            if (aiModelMeta) aiModelMeta.textContent = 'Pick a backend to see recommended models.';
+            return;
           }
-        });
+          await loadCatalog();
+          // On a fresh backend pick, default to the catalog's recommended model
+          // unless the saved model already belongs to this backend's catalog.
+          const list   = modelCatalog.data[v] || [];
+          const saved  = (s.ai_model || '').trim();
+          const inList = list.some(m => m.id === saved);
+          const next   = inList ? saved : (modelCatalog.defaults[v] || (list.find(m => m.is_default)?.id) || saved);
+          populateModelSelect(v, next);
+        };
+        aiBackendSel?.addEventListener('change', onBackendChange);
+
+        // Initial population for the backend that was already selected on load.
+        if (aiBackendSel?.value) {
+          loadCatalog().then(() => populateModelSelect(aiBackendSel.value, s.ai_model || ''));
+        }
 
         wrap.querySelector('#settingsForm').addEventListener('submit', async (e) => {
           e.preventDefault();
@@ -17005,6 +22489,17 @@ const Pages = {
         data[cb.name] = cb.checked ? 1 : 0;
       });
       data.items_per_page = parseInt(data.items_per_page) || 20;
+
+      // Cash management numeric casts
+      ['max_cash_variance', 'cash_drop_approval_threshold', 'cash_pickup_approval_threshold'].forEach(k => {
+        if (k in data) data[k] = parseFloat(data[k]) || 0;
+      });
+      // Pickup destinations child table
+      const pdRows = form.querySelectorAll('.pd-row');
+      data.pickup_destinations = Array.from(pdRows).map(r => ({
+        label:   r.querySelector('.pd-label')?.value.trim()   || '',
+        account: r.querySelector('.pd-account')?.value.trim() || '',
+      })).filter(r => r.label && r.account);
 
       // Build payment_mode_accounts from mop_* inputs
       try {
@@ -17790,6 +23285,9 @@ const Pages = {
       this._container = container;
       this._boot = boot;
       this._sym = boot.settings?.currency_symbol || '₨';
+      this._canManage = (boot.roles || []).some(r =>
+        ['Pharmacy Owner', 'System Manager', 'Pharmacy Manager'].includes(r));
+      this._activeTab = 'session';
       container.innerHTML = `
         <div class="ph-page-header">
           <div>
@@ -17797,10 +23295,99 @@ const Pages = {
             <p class="ph-page-subtitle">Open or close your cashier shift to manage POS invoices.</p>
           </div>
         </div>
-        <div id="posSessionBody" style="max-width:860px">
+        <div id="posSessionPinBanner"></div>
+        ${this._canManage ? `
+          <div class="ph-tabs" id="posSessionTabs" style="margin-bottom:var(--ph-space-4)">
+            <button class="ph-tab is-active" data-tab="session">${icon('lock')} POS Session</button>
+            <button class="ph-tab" data-tab="profile">${icon('plus-circle')} Create POS Profile</button>
+            <button class="ph-tab" data-tab="setup">${icon('tool')} Payment Account Setup</button>
+          </div>` : ''}
+        <div id="posSessionBody" style="width:100%">
           <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
         </div>`;
+
+      if (this._canManage) {
+        container.querySelectorAll('.ph-tab[data-tab]').forEach(t => {
+          t.addEventListener('click', () => {
+            if (this._activeTab === t.dataset.tab) return;
+            container.querySelectorAll('.ph-tab[data-tab]').forEach(x => x.classList.remove('is-active'));
+            t.classList.add('is-active');
+            this._activeTab = t.dataset.tab;
+            this._render();
+          });
+        });
+      }
       this._load();
+      this._renderPinBanner();
+    },
+
+    async _renderPinBanner() {
+      try {
+        const info = await API.call('pharmacy_pos.pharmacy_pos.api.supervisor.has_supervisor_pin', {});
+        const el = this._container?.querySelector('#posSessionPinBanner');
+        if (!el) return;
+        if (!info.eligible || info.has_pin) { el.innerHTML = ''; return; }
+        el.innerHTML = `
+          <div class="ph-alert ph-alert-warning" style="display:flex;align-items:center;gap:12px;margin-bottom:var(--ph-space-4)">
+            ${icon('shield')}
+            <div style="flex:1">
+              <strong>Set your Supervisor PIN</strong>
+              <div style="font-size:var(--ph-text-sm);color:var(--ph-text-secondary)">You can approve variance overrides, no-sales, and over-limit cash ops at any terminal — but you need a 4–6 digit PIN first.</div>
+            </div>
+            <button class="ph-btn ph-btn-primary ph-btn-sm" id="pinSetBtn">${icon('shield')} Set PIN</button>
+          </div>`;
+        el.querySelector('#pinSetBtn')?.addEventListener('click', () => this._openSetPinModal(false));
+      } catch (_e) {}
+    },
+
+    _openSetPinModal(hasPin) {
+      Modal.open({
+        title: `${icon('shield')} ${hasPin ? 'Change' : 'Set'} Supervisor PIN`,
+        body: `
+          <div style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+            <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">
+              Your PIN is 4–6 digits, numeric only. Stored bcrypt-hashed — nobody (not even the owner) can read it back. If you forget it, ask an admin to reset.
+            </div>
+            ${hasPin ? `
+              <div>
+                <label class="ph-label">Current PIN</label>
+                <input id="pinOld" type="password" inputmode="numeric" pattern="[0-9]*"
+                  class="ph-input" style="width:100%;box-sizing:border-box;letter-spacing:.4em;text-align:center" />
+              </div>` : ''}
+            <div>
+              <label class="ph-label">New PIN</label>
+              <input id="pinNew" type="password" inputmode="numeric" pattern="[0-9]*"
+                class="ph-input" style="width:100%;box-sizing:border-box;letter-spacing:.4em;text-align:center" />
+            </div>
+            <div>
+              <label class="ph-label">Confirm New PIN</label>
+              <input id="pinConfirm" type="password" inputmode="numeric" pattern="[0-9]*"
+                class="ph-input" style="width:100%;box-sizing:border-box;letter-spacing:.4em;text-align:center" />
+            </div>
+          </div>`,
+        footer: `
+          <button class="ph-btn ph-btn-secondary" id="pinCancel">Cancel</button>
+          <button class="ph-btn ph-btn-primary" id="pinSave">${icon('check-circle')} Save PIN</button>`,
+        size: 'sm',
+      });
+      document.getElementById('pinCancel')?.addEventListener('click', () => Modal.close());
+      document.getElementById('pinSave')?.addEventListener('click', async () => {
+        const oldPin = hasPin ? (document.getElementById('pinOld')?.value || '') : '';
+        const newPin = document.getElementById('pinNew')?.value || '';
+        const confirm = document.getElementById('pinConfirm')?.value || '';
+        if (!/^\d{4,6}$/.test(newPin)) { Toast.warning('PIN must be 4–6 digits', 'Invalid'); return; }
+        if (newPin !== confirm) { Toast.warning('PINs do not match', 'Mismatch'); return; }
+        try {
+          await API.call('pharmacy_pos.pharmacy_pos.api.supervisor.set_supervisor_pin', {
+            new_pin: newPin, old_pin: oldPin,
+          });
+          Modal.close();
+          Toast.success('Supervisor PIN saved.', 'Done');
+          this._renderPinBanner();
+        } catch (err) {
+          Toast.error(err.message, 'Failed');
+        }
+      });
     },
 
     cleanup() {},
@@ -17814,6 +23401,22 @@ const Pages = {
         this._profiles = profiles || [];
         // Only accept session if it carries a valid opening_entry value
         this._session = (session && session.opening_entry) ? session : null;
+
+        // Load the cash movements + Pharmacy Shift details for the open shift (non-fatal)
+        if (this._session) {
+          try {
+            const txRes = await API.call('pharmacy_pos.pharmacy_pos.api.shift_ops.get_shift_transactions', {});
+            this._transactions = txRes.transactions || [];
+          } catch (_e) { this._transactions = []; }
+          try {
+            const shiftRes = await API.call('pharmacy_pos.pharmacy_pos.api.cash.get_active_shift', {});
+            this._shift = shiftRes?.has_shift ? shiftRes.shift : null;
+          } catch (_e) { this._shift = null; }
+        } else {
+          this._transactions = [];
+          this._shift = null;
+        }
+
         this._render();
       } catch (err) {
         const body = this._container.querySelector('#posSessionBody');
@@ -17821,15 +23424,89 @@ const Pages = {
       }
     },
 
+    _renderCashMovements() {
+      const sym = this._sym;
+      const txs = this._transactions || [];
+      if (!txs.length) return '';
+
+      const typePill = (t) => {
+        if (t === 'Cash Drop')   return 'warning';
+        if (t === 'Cash Pickup') return 'warning';
+        if (t === 'No Sale')     return 'neutral';
+        return 'info';
+      };
+      const typeIcon = (t) => {
+        if (t === 'Cash Drop')   return 'arrow-down';
+        if (t === 'Cash Pickup') return 'arrow-up';
+        if (t === 'No Sale')     return 'lock';
+        return 'info';
+      };
+
+      const rows = txs.map(t => `
+        <tr>
+          <td style="padding:8px 12px;white-space:nowrap">
+            <span class="ph-pill ph-pill-${typePill(t.transaction_type)}" style="font-size:10px">
+              ${icon(typeIcon(t.transaction_type))} ${_escape(t.transaction_type)}
+            </span>
+          </td>
+          <td style="padding:8px 12px;font-size:11px;color:var(--ph-text-muted);white-space:nowrap">${_escape(String(t.transaction_time || '').slice(0, 16))}</td>
+          <td style="padding:8px 12px;text-align:right;font-weight:500;font-variant-numeric:tabular-nums">${t.amount > 0 ? `${sym} ${_fmt(t.amount)}` : '—'}</td>
+          <td style="padding:8px 12px;font-size:var(--ph-text-sm)">${_escape(t.reason || '—')}</td>
+          <td style="padding:8px 12px;font-size:11px;font-family:var(--ph-font-mono);color:var(--ph-text-muted)">
+            ${t.journal_entry ? _escape(t.journal_entry) : (t.approved_by ? `appr: ${_escape(t.approved_by.split('@')[0])}` : '')}
+          </td>
+        </tr>`).join('');
+
+      return `
+        <div class="ph-card" style="min-width:0">
+          <div class="ph-card-header" style="display:flex;justify-content:space-between;align-items:center">
+            <span class="ph-card-title">${icon('arrow-right-left')} Cash Movements <span style="color:var(--ph-text-muted);font-weight:400">(${txs.length})</span></span>
+          </div>
+          <div class="ph-card-body" style="padding:0;overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;min-width:540px">
+              <thead>
+                <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                  <th style="padding:8px 12px;text-align:left">Type</th>
+                  <th style="padding:8px 12px;text-align:left">When</th>
+                  <th style="padding:8px 12px;text-align:right">Amount</th>
+                  <th style="padding:8px 12px;text-align:left">Reason</th>
+                  <th style="padding:8px 12px;text-align:left">Ref</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>`;
+    },
+
     _render() {
       const body = this._container.querySelector('#posSessionBody');
       if (!body) return;
+
+      // Profile tab: show only the Create POS Profile form.
+      if (this._activeTab === 'profile' && this._canManage) {
+        body.innerHTML = this._renderCreateProfileTab();
+        this._bindOpenForm(body);
+        return;
+      }
+
+      // Setup tab: Payment Account Setup utility.
+      if (this._activeTab === 'setup' && this._canManage) {
+        body.innerHTML = this._renderSetupTab();
+        this._bindSetupTab(body);
+        return;
+      }
+
+      // Session tab (default)
       if (this._session) {
         body.innerHTML = this._renderActiveSession();
         body.querySelector('[data-new-sale]')?.addEventListener('click', () => App.router.navigate('/pharmacy/pos'));
         body.querySelector('[data-close-session]')?.addEventListener('click', () => this._showCloseModal());
         body.querySelector('[data-receive-payment]')?.addEventListener('click', () => this._showReceivePaymentModal());
         body.querySelector('[data-refresh]')?.addEventListener('click', () => window.location.reload());
+        body.querySelector('[data-cash-drop]')?.addEventListener('click',   () => this._showCashOpModal('drop'));
+        body.querySelector('[data-cash-pickup]')?.addEventListener('click', () => this._showCashOpModal('pickup'));
+        body.querySelector('[data-no-sale]')?.addEventListener('click',     () => this._showNoSaleModal());
         body.querySelector('#editProfileBtn')?.addEventListener('click', e => {
           this._openEditProfileModal(e.currentTarget.dataset.profile);
         });
@@ -17839,183 +23516,36 @@ const Pages = {
       }
     },
 
-    _renderActiveSession() {
-      const s = this._session;
-      const sym = this._sym;
-      const canManage = (this._boot?.roles || []).some(r =>
-        ['Pharmacy Owner', 'System Manager', 'Pharmacy Manager'].includes(r)
-      );
-      const startDate = s.period_start_date ? new Date(s.period_start_date).toLocaleString('en-PK', {
-        dateStyle: 'medium', timeStyle: 'short',
-      }) : '—';
-
-      const paymentRows = (s.payment_totals || []).map(p => `
-        <tr>
-          <td style="padding:10px 12px">${_escape(p.mode_of_payment)}</td>
-          <td style="padding:10px 12px;text-align:right;font-weight:500">${sym} ${_fmt(p.amount)}</td>
-        </tr>`).join('') || `<tr><td colspan="2" style="padding:12px;text-align:center;color:var(--ph-text-muted)">No invoices yet</td></tr>`;
-
+    /**
+     * HTML for the "Create POS Profile" tab. The same markup used to live
+     * at the bottom of the open-session view; it was lifted into its own
+     * tab so the Session view can stay focused on open/close operations.
+     */
+    _renderCreateProfileTab() {
       return `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-                    background:var(--ph-surface);border:1px solid var(--ph-border);border-radius:var(--ph-radius-lg);
-                    padding:12px 16px;margin-bottom:var(--ph-space-4);box-shadow:var(--ph-shadow-sm)">
-          <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">
-            Session&nbsp;<strong style="color:var(--ph-text)">${_escape(s.opening_entry)}</strong>&nbsp;is active
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <button class="ph-btn ph-btn-primary ph-btn-sm" data-new-sale>${icon('plus-circle')} New Sale</button>
-            <button class="ph-btn ph-btn-success ph-btn-sm" data-receive-payment>${icon('credit-card')} Receive Payment</button>
-            <button class="ph-btn ph-btn-info ph-btn-sm" data-refresh>${icon('refresh-cw')} Refresh</button>
-            <button class="ph-btn ph-btn-danger ph-btn-sm" data-close-session>${icon('log-out')} Close Session</button>
-          </div>
+        <div style="margin-bottom:var(--ph-space-4);padding:10px 14px;background:rgba(59,130,246,.06);border-radius:8px;display:flex;align-items:center;gap:10px;font-size:var(--ph-text-sm)">
+          ${icon('info')}
+          <div>Create a new POS Profile to make it available in the Session tab's profile dropdown.</div>
         </div>
-
-        <div class="ph-2col" style="margin-bottom:var(--ph-space-4)">
-          <!-- Session Info -->
-          <div class="ph-card">
-            <div class="ph-card-header"><span class="ph-card-title">${icon('info')} Session Info</span></div>
-            <div class="ph-card-body" style="display:flex;flex-direction:column;gap:12px">
-              <div style="display:flex;justify-content:space-between">
-                <span style="color:var(--ph-text-muted);font-size:var(--ph-text-sm)">Entry ID</span>
-                <span style="font-weight:500;font-size:var(--ph-text-sm)">${_escape(s.opening_entry)}</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center">
-                <span style="color:var(--ph-text-muted);font-size:var(--ph-text-sm)">POS Profile</span>
-                <span style="display:flex;align-items:center;gap:8px">
-                  <span style="font-weight:500;font-size:var(--ph-text-sm)">${_escape(s.pos_profile || '—')}</span>
-                  ${canManage && s.pos_profile ? `<button class="ph-btn ph-btn-ghost ph-btn-sm" id="editProfileBtn"
-                    style="padding:2px 8px;font-size:11px;line-height:1.5;white-space:nowrap"
-                    data-profile="${_escape(s.pos_profile)}"
-                    title="Edit this POS Profile">${icon('edit-2')} Edit</button>` : ''}
-                </span>
-              </div>
-              <div style="display:flex;justify-content:space-between">
-                <span style="color:var(--ph-text-muted);font-size:var(--ph-text-sm)">Company</span>
-                <span style="font-weight:500;font-size:var(--ph-text-sm)">${_escape(s.company || '—')}</span>
-              </div>
-              <div style="display:flex;justify-content:space-between">
-                <span style="color:var(--ph-text-muted);font-size:var(--ph-text-sm)">Opened At</span>
-                <span style="font-weight:500;font-size:var(--ph-text-sm)">${_escape(startDate)}</span>
-              </div>
-              <div style="border-top:1px solid var(--ph-border);padding-top:12px;display:flex;gap:24px">
-                <div style="text-align:center">
-                  <div style="font-size:1.6rem;font-weight:700;color:var(--ph-primary)">${s.invoice_count}</div>
-                  <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Invoices</div>
-                </div>
-                <div style="text-align:center">
-                  <div style="font-size:1.6rem;font-weight:700;color:var(--ph-primary)">${sym} ${_fmt(s.total_sales)}</div>
-                  <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Total Sales</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Payment Summary -->
-          <div class="ph-card">
-            <div class="ph-card-header"><span class="ph-card-title">${icon('banknote')} Payment Summary</span></div>
-            <div class="ph-card-body" style="padding:0">
-              <table style="width:100%;border-collapse:collapse">
-                <thead>
-                  <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
-                    <th style="padding:8px 12px;text-align:left;font-weight:600">Mode</th>
-                    <th style="padding:8px 12px;text-align:right;font-weight:600">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>${paymentRows}</tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Opening balance details -->
-        ${(s.balance_details || []).length ? `
-        <div class="ph-card">
-          <div class="ph-card-header"><span class="ph-card-title">${icon('wallet')} Opening Balance</span></div>
-          <div class="ph-card-body" style="padding:0">
-            <table style="width:100%;border-collapse:collapse">
-              <thead>
-                <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
-                  <th style="padding:8px 12px;text-align:left;font-weight:600">Mode of Payment</th>
-                  <th style="padding:8px 12px;text-align:right;font-weight:600">Opening Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${(s.balance_details || []).map(b => `
-                  <tr style="border-top:1px solid var(--ph-border)">
-                    <td style="padding:10px 12px">${_escape(b.mode_of_payment)}</td>
-                    <td style="padding:10px 12px;text-align:right">${sym} ${_fmt(b.opening_amount)}</td>
-                  </tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>` : ''}`;
+        ${this._createProfileCardHTML({ hasProfiles: this._profiles.length > 0, alwaysOpen: true })}`;
     },
 
-    _renderOpenForm() {
-      const hasProfiles  = this._profiles.length > 0;
-      const canManage    = (this._boot?.roles || []).some(r =>
-        ['Pharmacy Owner', 'System Manager', 'Pharmacy Manager'].includes(r)
-      );
-
-      const noProfilesCard = !hasProfiles ? `
-        <div class="ph-card" style="max-width:520px;margin-bottom:var(--ph-space-4)">
-          <div class="ph-card-body" style="display:flex;align-items:flex-start;gap:16px">
-            <div style="font-size:2rem;line-height:1;flex-shrink:0;padding-top:2px">🏷️</div>
-            <div>
-              <div style="font-weight:600;margin-bottom:6px">No POS Profiles Configured</div>
-              <p style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);margin:0">
-                ${canManage
-                  ? 'Create a POS Profile below to get started. It will be available immediately after creation.'
-                  : 'Ask your Pharmacy Manager to create a POS Profile before you can open a session.'
-                }
-              </p>
-            </div>
-          </div>
-        </div>` : '';
-
-      const openSessionCard = hasProfiles ? `
-        <div class="ph-card" style="max-width:520px;margin-bottom:var(--ph-space-4)">
-          <div class="ph-card-header"><span class="ph-card-title">${icon('log-in')} Open New Session</span></div>
-          <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
-            <div>
-              <label class="ph-label">POS Profile <span style="color:var(--ph-danger)">*</span></label>
-              <select id="posProfileSelect" class="ph-input" style="width:100%;box-sizing:border-box">
-                <option value="">— Select Profile —</option>
-                ${this._profiles.map(p =>
-                  `<option value="${_escape(p.name)}">${_escape(p.name)}${p.company ? ' — ' + _escape(p.company) : ''}</option>`
-                ).join('')}
-              </select>
-              ${canManage ? `<div id="posProfileEditWrap" style="display:none;margin-top:8px">
-                <button id="posProfileEditBtn" class="ph-btn ph-btn-ghost ph-btn-sm"
-                  style="font-size:var(--ph-text-xs)">
-                  ${icon('edit-2')} Edit Profile
-                </button>
-              </div>` : ''}
-            </div>
-            <div id="openingAmountsWrap" style="display:none">
-              <div style="font-weight:500;margin-bottom:10px;font-size:var(--ph-text-sm)">
-                Opening Balance <span style="color:var(--ph-text-muted);font-weight:400">(optional)</span>
-              </div>
-              <div id="openingAmountsGrid" style="display:flex;flex-direction:column;gap:10px"></div>
-            </div>
-            <div id="posOpenLoading" style="display:none;text-align:center;padding:8px">
-              <div class="ph-spinner ph-spinner-sm"></div>
-            </div>
-            <div style="display:flex;justify-content:flex-end;padding-top:4px">
-              <button id="btnOpenSession" class="ph-btn ph-btn-primary" disabled style="min-width:160px">
-                ${icon('log-in')} Open Session
-              </button>
-            </div>
-          </div>
-        </div>` : '';
-
-      const createProfileCard = canManage ? `
-        <div class="ph-card" style="max-width:760px" id="posCreateProfileCard">
+    /**
+     * Factored create-profile card markup. `alwaysOpen` skips the collapse
+     * toggle and renders the form body expanded — used by the dedicated
+     * Profile tab. Pre-existing callers (legacy) pass it as part of the
+     * open-form flow with `alwaysOpen: false`.
+     */
+    _createProfileCardHTML({ hasProfiles, alwaysOpen = false }) {
+      const showToggle = hasProfiles && !alwaysOpen;
+      const hiddenAttr = showToggle ? 'hidden' : '';
+      return `
+        <div class="ph-card" style="width:100%" id="posCreateProfileCard">
           <div class="ph-card-header">
             <span class="ph-card-title">${icon('plus-circle')} ${hasProfiles ? 'Create New POS Profile' : 'Create POS Profile'}</span>
-            ${hasProfiles ? `<button class="ph-btn ph-btn-ghost ph-btn-sm" id="toggleCreateProfile">${icon('chevron-down')} Show</button>` : ''}
+            ${showToggle ? `<button class="ph-btn ph-btn-ghost ph-btn-sm" id="toggleCreateProfile">${icon('chevron-down')} Show</button>` : ''}
           </div>
-          <div id="createProfileBody" ${hasProfiles ? 'hidden' : ''}>
+          <div id="createProfileBody" ${hiddenAttr}>
             <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-5)">
 
               <!-- ① Basic Setup -->
@@ -18174,26 +23704,407 @@ const Pages = {
               </div>
             </div>
           </div>
+        </div>`;
+    },
+
+    /**
+     * HTML for the Pharmacy Shift overview — cashier, shift type/schedule,
+     * team roster with running hours, running labor cost. Rendered only
+     * when there's a linked Pharmacy Shift for the active POS session.
+     */
+    _renderShiftInfoCard() {
+      const sym = this._sym;
+      const sh  = this._shift;
+      if (!sh) return '';
+
+      const team = sh.employees || [];
+      const now  = Date.now();
+
+      // Running stats: in/out counts and total worked hours so far
+      const checkedOut = team.filter(t => t.left_at).length;
+      const stillIn    = team.length - checkedOut;
+      const totalHours = team.reduce((sum, t) => {
+        const s = t.joined_at ? new Date(t.joined_at).getTime() : 0;
+        const e = t.left_at ? new Date(t.left_at).getTime() : now;
+        if (!s || e <= s) return sum;
+        return sum + (e - s) / 3600000;
+      }, 0);
+
+      // Running labor cost for an open shift — compute client-side since
+      // the stored labor_cost only updates on close / checkout.
+      let runningLabor = 0;
+      team.forEach(t => {
+        const start = t.joined_at ? new Date(t.joined_at).getTime() : 0;
+        const end   = t.left_at ? new Date(t.left_at).getTime() : now;
+        if (!start || end <= start) return;
+        const h = (end - start) / 3600000;
+        const rate = parseFloat(t.hourly_rate || 0);
+        const ptype = (t.pay_type || 'Hourly');
+        if (ptype === 'Salaried + OT') {
+          runningLabor += Math.max(0, h - 8) * rate;
+        } else {
+          runningLabor += h * rate;
+        }
+      });
+
+      const teamRows = team.length ? team.map(t => {
+        const start = t.joined_at ? new Date(t.joined_at).getTime() : 0;
+        const end   = t.left_at ? new Date(t.left_at).getTime() : now;
+        const hours = (start && end > start) ? ((end - start) / 3600000) : 0;
+        const joinedLabel = t.joined_at ? String(t.joined_at).slice(11, 16) : '—';
+        const leftLabel   = t.left_at   ? String(t.left_at).slice(11, 16)   : '<span style="color:var(--ph-success);font-weight:600">in</span>';
+        return `<tr style="border-top:1px solid var(--ph-border)">
+          <td style="padding:8px 12px;font-size:var(--ph-text-sm);font-weight:500">${_escape(t.employee_name || t.employee || '')}</td>
+          <td style="padding:8px 12px;font-size:12px;color:var(--ph-text-muted)">${_escape(t.role_in_shift || '—')}</td>
+          <td style="padding:8px 12px;font-size:12px;color:var(--ph-text-muted)">${_escape(t.pay_type || 'Hourly')}</td>
+          <td style="padding:8px 12px;font-size:12px;font-variant-numeric:tabular-nums">${_escape(joinedLabel)}</td>
+          <td style="padding:8px 12px;font-size:12px;font-variant-numeric:tabular-nums">${leftLabel}</td>
+          <td style="padding:8px 12px;text-align:right;font-variant-numeric:tabular-nums;font-weight:500">${hours.toFixed(2)}h</td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="6" style="padding:16px;text-align:center;color:var(--ph-text-muted);font-size:var(--ph-text-sm)">No teammates logged for this shift. Add some from <a href="/pharmacy/employees">Employee Management</a>.</td></tr>`;
+
+      return `
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4);background:linear-gradient(135deg,rgba(139,92,246,.06),transparent 55%)">
+          <div class="ph-card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <span class="ph-card-title">${icon('users-round')} Shift
+              <span style="font-weight:400;color:var(--ph-text-muted);font-size:13px">· ${_escape(sh.name)}</span>
+              ${sh.shift_type ? `<span class="ph-pill" style="background:rgba(139,92,246,.12);color:#8B5CF6;font-size:10px;padding:3px 10px;margin-left:6px">${_escape(sh.shift_type)}</span>` : ''}
+            </span>
+            <a class="ph-btn ph-btn-ghost ph-btn-sm" href="/pharmacy/shifts" title="Open Shift History" style="font-size:12px">${icon('arrow-right')} Shift History</a>
+          </div>
+
+          <!-- Shift KPI row -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--ph-border)">
+            ${[
+              { label:'Team size',       value: `${team.length}`, ic:'users',        color:'#8B5CF6' },
+              { label:'Clocked in',      value: `${stillIn}`,     ic:'user-check',   color:'#10B981' },
+              { label:'Checked out',     value: `${checkedOut}`,  ic:'user-x',       color:'#6B7280' },
+              { label:'Total worked',    value: `${totalHours.toFixed(1)}h`, ic:'clock', color:'#3B82F6' },
+              { label:'Running labor',   value: `${sym} ${_fmt(runningLabor)}`, ic:'banknote', color:'#F59E0B' },
+            ].map(k => `
+              <div style="background:var(--ph-surface);padding:12px 14px;display:flex;align-items:center;gap:10px">
+                <span style="width:32px;height:32px;border-radius:8px;background:${k.color}18;color:${k.color};display:grid;place-items:center;flex-shrink:0">${icon(k.ic)}</span>
+                <div style="min-width:0">
+                  <div style="font-size:10px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.05em">${k.label}</div>
+                  <div style="font-weight:700;font-size:var(--ph-text-md);font-variant-numeric:tabular-nums">${k.value}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+
+          <!-- Team roster -->
+          <div style="overflow-x:auto;border-top:1px solid var(--ph-border)">
+            <table style="width:100%;border-collapse:collapse;min-width:620px">
+              <thead>
+                <tr style="background:var(--ph-surface-2);font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                  <th style="padding:8px 12px;text-align:left;font-weight:600">Employee</th>
+                  <th style="padding:8px 12px;text-align:left;font-weight:600">Role</th>
+                  <th style="padding:8px 12px;text-align:left;font-weight:600">Pay Type</th>
+                  <th style="padding:8px 12px;text-align:left;font-weight:600">Joined</th>
+                  <th style="padding:8px 12px;text-align:left;font-weight:600">Left</th>
+                  <th style="padding:8px 12px;text-align:right;font-weight:600">Hours</th>
+                </tr>
+              </thead>
+              <tbody>${teamRows}</tbody>
+            </table>
+          </div>
+
+          <!-- Footer meta -->
+          <div style="border-top:1px solid var(--ph-border);padding:8px 14px;background:var(--ph-surface-2);display:flex;flex-wrap:wrap;gap:16px;font-size:11px;color:var(--ph-text-muted)">
+            <span>${icon('user')} Cashier: <strong style="color:var(--ph-text)">${_escape(sh.cashier_name || sh.cashier || '—')}</strong></span>
+            ${sh.opening_time ? `<span>${icon('clock')} opened ${_escape(String(sh.opening_time).slice(0,16))}</span>` : ''}
+            <span style="margin-left:auto">${icon('info')} Running totals update when you refresh. Final labor cost is computed at shift close.</span>
+          </div>
+        </div>`;
+    },
+
+    _renderActiveSession() {
+      const s = this._session;
+      const sym = this._sym;
+      const canManage = (this._boot?.roles || []).some(r =>
+        ['Pharmacy Owner', 'System Manager', 'Pharmacy Manager'].includes(r)
+      );
+      const startDate = s.period_start_date ? new Date(s.period_start_date).toLocaleString('en-PK', {
+        dateStyle: 'medium', timeStyle: 'short',
+      }) : '—';
+
+      // Session duration ("3h 12m")
+      const durationLabel = (() => {
+        if (!s.period_start_date) return '—';
+        const ms = Date.now() - new Date(s.period_start_date).getTime();
+        if (ms < 0) return '—';
+        const h = Math.floor(ms / 3600000);
+        const m = Math.floor((ms % 3600000) / 60000);
+        return h > 0 ? `${h}h ${m}m` : `${m}m`;
+      })();
+
+      const avgTicket = s.invoice_count > 0 ? (s.total_sales / s.invoice_count) : 0;
+
+      const paymentRows = (s.payment_totals || []).map(p => `
+        <tr style="border-top:1px solid var(--ph-border)">
+          <td style="padding:10px 14px;font-size:var(--ph-text-sm);font-weight:500">${_escape(p.mode_of_payment)}</td>
+          <td style="padding:10px 14px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums">${sym} ${_fmt(p.amount)}</td>
+        </tr>`).join('') || `<tr><td colspan="2" style="padding:14px;text-align:center;color:var(--ph-text-muted);font-size:var(--ph-text-sm)">No invoices yet</td></tr>`;
+
+      return `
+        <!-- Hero / Session Header ─────────────────────────────── -->
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4);background:linear-gradient(135deg,rgba(13,148,136,.08),rgba(13,148,136,0) 55%);overflow:hidden">
+          <div class="ph-card-body" style="display:flex;gap:var(--ph-space-4);align-items:stretch;flex-wrap:wrap">
+            <div style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span style="width:40px;height:40px;border-radius:12px;background:var(--ph-primary);color:#fff;display:grid;place-items:center;flex-shrink:0">${icon('lock')}</span>
+                <div style="min-width:0">
+                  <div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.06em">Active POS Session</div>
+                  <div style="font-weight:700;font-size:var(--ph-text-lg);font-family:var(--ph-font-mono);word-break:break-all">${_escape(s.opening_entry)}</div>
+                </div>
+                <span class="ph-pill ph-pill-success" style="font-size:10px;align-self:center">● Live</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:var(--ph-text-sm);color:var(--ph-text-muted)">
+                <div style="display:flex;align-items:center;gap:6px">${icon('user')} ${_escape(s.pos_profile || '—')}</div>
+                <div style="display:flex;align-items:center;gap:6px">${icon('briefcase')} ${_escape(s.company || '—')}</div>
+                <div style="display:flex;align-items:center;gap:6px">${icon('clock')} opened ${_escape(startDate)}</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end">
+              <button class="ph-btn ph-btn-primary ph-btn-sm" data-new-sale>${icon('plus-circle')} New Sale</button>
+              <button class="ph-btn ph-btn-success ph-btn-sm" data-receive-payment>${icon('credit-card')} Receive Payment</button>
+              ${canManage && s.pos_profile ? `<button class="ph-btn ph-btn-vibrant ph-btn-sm" id="editProfileBtn" data-profile="${_escape(s.pos_profile)}" title="Edit this POS Profile">${icon('edit-2')} Edit Profile</button>` : ''}
+              <button class="ph-btn ph-btn-info ph-btn-sm" data-refresh title="Reload session data">${icon('refresh-cw')}</button>
+              <button class="ph-btn ph-btn-danger ph-btn-sm" data-close-session>${icon('log-out')} Close</button>
+            </div>
+          </div>
+          <!-- Cash ops row: secondary actions, visually separated -->
+          <div style="border-top:1px solid var(--ph-border);padding:10px var(--ph-space-4);background:var(--ph-surface-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <span style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.06em;margin-right:4px">Cash Operations</span>
+            <button class="ph-btn ph-btn-warning ph-btn-sm" data-cash-drop>${icon('arrow-down')} Cash Drop</button>
+            <button class="ph-btn ph-btn-warning ph-btn-sm" data-cash-pickup>${icon('arrow-up')} Pickup</button>
+            <button class="ph-btn ph-btn-secondary ph-btn-sm" data-no-sale>${icon('lock')} No-Sale</button>
+          </div>
+        </div>
+
+        ${this._renderShiftInfoCard()}
+
+        <!-- KPI stat tiles (responsive 1/2/4 columns) — moved below the
+             Shift card so the human/team context sits at eye-level first,
+             and the session's running numbers sit just above the details. -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--ph-space-3);margin-bottom:var(--ph-space-4)">
+          ${[
+            { label:'Invoices',      value: Number(s.invoice_count||0).toLocaleString(), icon:'shopping-cart',  color:'#3B82F6' },
+            { label:'Total Sales',   value: `${sym} ${_fmt(s.total_sales)}`,             icon:'trending-up',    color:'#0D9488' },
+            { label:'Avg Ticket',    value: `${sym} ${_fmt(avgTicket)}`,                 icon:'banknote',       color:'#F59E0B' },
+            { label:'Session Time',  value: durationLabel,                               icon:'clock',          color:'#8B5CF6' },
+          ].map(k => `
+            <div class="ph-card" style="padding:14px 16px;display:flex;align-items:center;gap:12px">
+              <div style="width:40px;height:40px;border-radius:10px;background:${k.color}18;color:${k.color};display:grid;place-items:center;flex-shrink:0">${icon(k.icon)}</div>
+              <div style="min-width:0;flex:1">
+                <div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">${k.label}</div>
+                <div style="font-weight:700;font-size:var(--ph-text-lg);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${k.value}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+
+        <!-- Content cards — horizontal row that stacks responsively.
+             repeat(auto-fit,minmax(320px,1fr)) → 3 cols on wide screens,
+             2 cols on tablets, 1 col stacked on mobile.  ─────────── -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--ph-space-4);align-items:start;margin-bottom:var(--ph-space-4)">
+          <div class="ph-card" style="min-width:0">
+            <div class="ph-card-header"><span class="ph-card-title">${icon('banknote')} Payment Summary</span></div>
+            <div class="ph-card-body" style="padding:0;overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;min-width:260px">
+                <thead>
+                  <tr style="background:var(--ph-surface-2);font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                    <th style="padding:8px 14px;text-align:left;font-weight:600">Mode</th>
+                    <th style="padding:8px 14px;text-align:right;font-weight:600">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>${paymentRows}</tbody>
+                ${(s.payment_totals || []).length ? `
+                <tfoot>
+                  <tr style="background:var(--ph-surface-2);font-weight:700;border-top:2px solid var(--ph-border)">
+                    <td style="padding:10px 14px;font-size:var(--ph-text-sm)">Total</td>
+                    <td style="padding:10px 14px;text-align:right;font-variant-numeric:tabular-nums">${sym} ${_fmt(s.total_sales)}</td>
+                  </tr>
+                </tfoot>` : ''}
+              </table>
+            </div>
+          </div>
+
+          ${(s.balance_details || []).length ? `
+          <div class="ph-card" style="min-width:0">
+            <div class="ph-card-header"><span class="ph-card-title">${icon('wallet')} Opening Balance</span></div>
+            <div class="ph-card-body" style="padding:0;overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;min-width:260px">
+                <thead>
+                  <tr style="background:var(--ph-surface-2);font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                    <th style="padding:8px 14px;text-align:left;font-weight:600">Mode of Payment</th>
+                    <th style="padding:8px 14px;text-align:right;font-weight:600">Opening</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${(s.balance_details || []).map(b => `
+                    <tr style="border-top:1px solid var(--ph-border)">
+                      <td style="padding:10px 14px;font-size:var(--ph-text-sm)">${_escape(b.mode_of_payment)}</td>
+                      <td style="padding:10px 14px;text-align:right;font-weight:500;font-variant-numeric:tabular-nums">${sym} ${_fmt(b.opening_amount)}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>` : `
+          <div class="ph-card" style="min-width:0">
+            <div class="ph-card-header"><span class="ph-card-title">${icon('wallet')} Opening Balance</span></div>
+            <div class="ph-card-body" style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);text-align:center;padding:24px">
+              ${icon('info')} No opening balance recorded.
+            </div>
+          </div>`}
+
+          <!-- Cash Movements sits in the same row; wraps below when narrow.
+               The inner card itself has its own horizontal overflow for
+               the 5-column table.                                       -->
+          <div style="min-width:0">${this._renderCashMovements() || `
+            <div class="ph-card">
+              <div class="ph-card-header"><span class="ph-card-title">${icon('arrow-right-left')} Cash Movements</span></div>
+              <div class="ph-card-body" style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);text-align:center;padding:24px">
+                ${icon('info')} No cash movements yet.
+              </div>
+            </div>`}</div>
+        </div>`;
+    },
+
+    _renderOpenForm() {
+      const hasProfiles  = this._profiles.length > 0;
+      const canManage    = (this._boot?.roles || []).some(r =>
+        ['Pharmacy Owner', 'System Manager', 'Pharmacy Manager'].includes(r)
+      );
+
+      const noProfilesCard = !hasProfiles ? `
+        <div class="ph-card" style="width:100%;min-width:0">
+          <div class="ph-card-body" style="display:flex;align-items:flex-start;gap:16px">
+            <div style="font-size:2rem;line-height:1;flex-shrink:0;padding-top:2px">🏷️</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:6px">No POS Profiles Configured</div>
+              <p style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);margin:0">
+                ${canManage
+                  ? 'Create a POS Profile below to get started. It will be available immediately after creation.'
+                  : 'Ask your Pharmacy Manager to create a POS Profile before you can open a session.'
+                }
+              </p>
+            </div>
+          </div>
         </div>` : '';
 
-      const fixAccountsCard = canManage ? `
-        <div class="ph-card" style="max-width:520px;margin-bottom:var(--ph-space-4)">
-          <div class="ph-card-body" style="display:flex;align-items:flex-start;gap:16px">
-            <div style="flex-shrink:0;padding-top:2px;color:var(--ph-warning)">${icon('alert-triangle')}</div>
-            <div style="flex:1">
-              <div style="font-weight:600;margin-bottom:4px">Payment Account Setup</div>
-              <p style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);margin:0 0 12px">
-                If opening or closing a session fails with a <em>"missing account"</em> error,
-                run this once to assign default Cash / Bank accounts to all payment modes.
-              </p>
-              <button id="btnFixPayAccounts" class="ph-btn ph-btn-secondary ph-btn-sm">
-                ${icon('tool')} Fix Payment Accounts
+      const openSessionCard = hasProfiles ? `
+        <div class="ph-card" style="width:100%;min-width:0">
+          <div class="ph-card-header"><span class="ph-card-title">${icon('log-in')} Open New Session</span></div>
+          <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
+            <div>
+              <label class="ph-label">POS Profile <span style="color:var(--ph-danger)">*</span></label>
+              <select id="posProfileSelect" class="ph-input" style="width:100%;box-sizing:border-box">
+                <option value="">— Select Profile —</option>
+                ${this._profiles.map(p =>
+                  `<option value="${_escape(p.name)}">${_escape(p.name)}${p.company ? ' — ' + _escape(p.company) : ''}</option>`
+                ).join('')}
+              </select>
+              ${canManage ? `<div id="posProfileEditWrap" style="display:none;margin-top:10px">
+                <button id="posProfileEditBtn" class="ph-btn ph-btn-vibrant ph-btn-sm" title="Edit the selected POS Profile">
+                  ${icon('edit-2')} Edit Profile
+                </button>
+              </div>` : ''}
+            </div>
+            <div id="openingAmountsWrap" style="display:none">
+              <div style="font-weight:500;margin-bottom:10px;font-size:var(--ph-text-sm)">
+                Opening Balance <span style="color:var(--ph-text-muted);font-weight:400">(optional)</span>
+              </div>
+              <div id="openingAmountsGrid" style="display:flex;flex-direction:column;gap:10px"></div>
+            </div>
+            <div>
+              <label class="ph-label">Shift Type <span style="color:var(--ph-text-muted);font-weight:400">(optional)</span></label>
+              <select id="posShiftTypeSelect" class="ph-input" style="width:100%;box-sizing:border-box">
+                <option value="">— no shift template —</option>
+              </select>
+              <div id="posShiftTypeHint" style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Pick a shift template to pre-select the people usually assigned.</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px">
+                <label class="ph-label" style="margin-bottom:0">Team on this shift <span style="color:var(--ph-text-muted);font-weight:400">(optional)</span></label>
+                <span style="font-size:11px;color:var(--ph-text-muted)"><span id="posEmpCount">0</span> selected · ${icon('info')} auto clock-in at open</span>
+              </div>
+              <input type="search" id="posEmpSearch" class="ph-input ph-input-sm" placeholder="Search employees…" style="width:100%;box-sizing:border-box;margin-bottom:6px" />
+              <div id="posEmpList" class="ph-2col-sm" style="gap:6px;max-height:220px;overflow-y:auto;padding:2px">
+                <div style="grid-column:1/-1;font-size:12px;color:var(--ph-text-muted);text-align:center;padding:8px">Loading employees…</div>
+              </div>
+            </div>
+            <div id="posOpenLoading" style="display:none;text-align:center;padding:8px">
+              <div class="ph-spinner ph-spinner-sm"></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;padding-top:4px">
+              <button id="btnOpenSession" class="ph-btn ph-btn-primary" disabled style="min-width:160px">
+                ${icon('log-in')} Open Session
               </button>
             </div>
           </div>
         </div>` : '';
 
-      return noProfilesCard + openSessionCard + fixAccountsCard + createProfileCard;
+
+      // Session-tab layout: stack the "no profiles" callout (if any) on top,
+      // then the Open Session form fills the rest. Payment Account Setup
+      // now lives in its own tab.
+      return `
+        ${noProfilesCard ? `<div style="margin-bottom:var(--ph-space-4)">${noProfilesCard}</div>` : ''}
+        <div style="width:100%">${openSessionCard}</div>`;
+    },
+
+    /**
+     * HTML for the "Payment Account Setup" tab. Lets a manager fix the
+     * common "missing account" errors by auto-assigning default Cash /
+     * Bank accounts to every Mode of Payment.
+     */
+    _renderSetupTab() {
+      return `
+        <div class="ph-card" style="width:100%">
+          <div class="ph-card-header"><span class="ph-card-title">${icon('tool')} Payment Account Setup</span></div>
+          <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
+            <div style="display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:rgba(245,158,11,.08);border-radius:8px">
+              <div style="color:var(--ph-warning);flex-shrink:0;padding-top:1px">${icon('alert-triangle')}</div>
+              <div style="font-size:var(--ph-text-sm);line-height:1.55">
+                <div style="font-weight:600;margin-bottom:4px">When to run this</div>
+                If opening or closing a session fails with a
+                <em>"missing account"</em> or <em>"default account not set"</em> error,
+                run this once to auto-assign default <strong>Cash / Bank</strong>
+                accounts to every Mode of Payment for the current company.
+              </div>
+            </div>
+
+            <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">
+              This is a safe, idempotent operation — running it twice has no extra effect.
+              It only writes account mappings that are missing; existing mappings are left alone.
+            </div>
+
+            <div style="display:flex;justify-content:flex-start">
+              <button id="btnFixPayAccounts" class="ph-btn ph-btn-primary">
+                ${icon('tool')} Run Payment Account Setup
+              </button>
+            </div>
+          </div>
+        </div>`;
+    },
+
+    _bindSetupTab(body) {
+      const btn = body.querySelector('#btnFixPayAccounts');
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        if (!confirm('Assign default Cash / Bank accounts to every Mode of Payment for the current company?')) return;
+        const orig = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Running…`;
+        try {
+          await API.call('pharmacy_pos.pharmacy_pos.api.pos.setup_mode_of_payment_accounts', {});
+          Toast.success('Default accounts assigned to all payment modes.', 'Setup Complete');
+        } catch (err) {
+          Toast.error(err.message, 'Setup Failed');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = orig;
+        }
+      });
     },
 
     _bindOpenForm(body) {
@@ -18254,6 +24165,19 @@ const Pages = {
             const mop = inp.getAttribute('data-mop');
             if (mop) opening_amounts[mop] = parseFloat(inp.value) || 0;
           });
+          const shiftType = body.querySelector('#posShiftTypeSelect')?.value || '';
+          const empIds = [...body.querySelectorAll('.pos-emp-cb:checked')].map(c => c.value);
+
+          // Soft-enforce max_employees from the selected shift type
+          try {
+            const opt = body.querySelector('#posShiftTypeSelect').selectedOptions[0];
+            const st  = opt?.dataset.json ? JSON.parse(opt.dataset.json) : null;
+            const maxE = parseInt(st?.max_employees || 0, 10);
+            if (maxE > 0 && empIds.length > maxE) {
+              if (!confirm(`This shift template allows up to ${maxE} people; you picked ${empIds.length}. Proceed anyway?`)) return;
+            }
+          } catch(_) {}
+
           btnOpen.disabled = true;
           const orig = btnOpen.innerHTML;
           btnOpen.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Opening…`;
@@ -18261,8 +24185,10 @@ const Pages = {
             await API.call('pharmacy_pos.pharmacy_pos.api.pos.open_pos_session', {
               pos_profile: prof,
               opening_amounts: JSON.stringify(opening_amounts),
+              shift_type: shiftType || null,
+              employee_ids: JSON.stringify(empIds),
             });
-            Toast.success('POS session opened.', 'Session Opened');
+            Toast.success(`POS session opened${empIds.length ? ` with ${empIds.length} teammate${empIds.length !== 1 ? 's' : ''}` : ''}.`, 'Session Opened');
             await this._load();
           } catch (err) {
             Toast.error(err.message, 'Failed to Open Session');
@@ -18271,6 +24197,77 @@ const Pages = {
           }
         });
       }
+
+      // ── Populate shift types + employees for the open form ─────────
+      (async () => {
+        try {
+          const [shiftTypes, employees] = await Promise.all([
+            Pages._loadShiftTypes(true),
+            Pages._loadActiveEmployees(true),
+          ]);
+          const stSel = body.querySelector('#posShiftTypeSelect');
+          const stHint = body.querySelector('#posShiftTypeHint');
+          if (stSel) {
+            (shiftTypes || []).forEach(st => {
+              const opt = document.createElement('option');
+              opt.value = st.name;
+              const start = (st.start_time || '').slice(0, 5);
+              const end   = (st.end_time   || '').slice(0, 5);
+              opt.textContent = (start && end)
+                ? `${st.shift_name}  ·  ${start} – ${end}`
+                : st.shift_name;
+              opt.dataset.json = JSON.stringify(st);
+              stSel.appendChild(opt);
+            });
+            stSel.addEventListener('change', () => {
+              let st = null;
+              try { st = stSel.selectedOptions[0]?.dataset.json ? JSON.parse(stSel.selectedOptions[0].dataset.json) : null; } catch(_) {}
+              if (stHint) stHint.textContent = Pages._shiftTypeHint(st);
+              // Pre-check employees whose default shift matches
+              body.querySelectorAll('.pos-emp-row').forEach(row => {
+                if (st && row.dataset.defaultShift === st.name) {
+                  const cb = row.querySelector('.pos-emp-cb');
+                  if (cb && !cb.checked) cb.checked = true;
+                }
+              });
+              updateCount();
+            });
+          }
+
+          const list = body.querySelector('#posEmpList');
+          if (list) {
+            if (!(employees || []).length) {
+              list.innerHTML = `<div style="grid-column:1/-1;font-size:12px;color:var(--ph-text-muted);text-align:center;padding:8px">No active employees. Add them in <a href="/pharmacy/employees">Employee Management</a>.</div>`;
+            } else {
+              list.innerHTML = employees.map(e => `
+                <label class="pos-emp-row" data-emp-search="${_escape(((e.employee_name||'')+' '+(e.employee_code||'')+' '+(e.designation||'')).toLowerCase())}"
+                       data-default-shift="${_escape(e.default_shift_type || '')}"
+                       style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--ph-border);border-radius:6px;cursor:pointer">
+                  <input type="checkbox" class="pos-emp-cb" value="${_escape(e.name)}" style="width:14px;height:14px" />
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:var(--ph-text-sm);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_escape(e.employee_name || e.name)}</div>
+                    <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(e.designation || '')}</div>
+                  </div>
+                </label>`).join('');
+            }
+          }
+
+          const countEl = body.querySelector('#posEmpCount');
+          const updateCount = () => {
+            if (countEl) countEl.textContent = String(body.querySelectorAll('.pos-emp-cb:checked').length);
+          };
+          body.querySelectorAll('.pos-emp-cb').forEach(cb => cb.addEventListener('change', updateCount));
+
+          body.querySelector('#posEmpSearch')?.addEventListener('input', (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            body.querySelectorAll('.pos-emp-row').forEach(row => {
+              row.style.display = !q || row.dataset.empSearch.includes(q) ? '' : 'none';
+            });
+          });
+        } catch (err) {
+          console.warn('load shift/employees failed', err);
+        }
+      })();
 
       // ── Create POS Profile form ────────────────────────────────────
       const toggleBtn  = body.querySelector('#toggleCreateProfile');
@@ -19062,6 +25059,174 @@ const Pages = {
       _printReceivePaymentReceipt(opts);
     },
 
+    /* ── Cash Drop / Cash Pickup modal ────────────────────────── */
+    async _showCashOpModal(mode) {
+      const isDrop = mode === 'drop';
+      const sym    = this._sym;
+      let cfg, destinations = [];
+      try {
+        cfg = await API.call('pharmacy_pos.pharmacy_pos.api.shift_ops.get_cash_ops_config', {});
+        if (!isDrop) {
+          destinations = await API.call('pharmacy_pos.pharmacy_pos.api.shift_ops.get_pickup_destinations', {});
+        }
+      } catch (err) {
+        Toast.error(err.message, 'Config error'); return;
+      }
+
+      if (isDrop && !cfg.cash_safe_account_set) {
+        Toast.error('Cash Safe Account is not configured. Pharmacy Settings → Cash Management.', 'Not configured');
+        return;
+      }
+      if (!isDrop && !destinations.length) {
+        Toast.error('No pickup destinations configured. Pharmacy Settings → Cash Pickup Destinations.', 'Not configured');
+        return;
+      }
+
+      const title   = isDrop ? 'Cash Drop (Till → Safe)' : 'Cash Pickup (Till → Destination)';
+      const btnLbl  = isDrop ? 'Post Cash Drop' : 'Post Pickup';
+      const btnCls  = 'ph-btn-warning';
+      const threshold = isDrop ? cfg.drop_threshold : cfg.pickup_threshold;
+      const threshHelp = threshold > 0
+        ? `<div style="font-size:11px;color:var(--ph-text-muted)">Amounts over ${sym} ${_fmt(threshold)} need supervisor approval.</div>`
+        : '';
+
+      const destOpts = destinations.map(d =>
+        `<option value="${_escape(d.label)}">${_escape(d.label)}</option>`
+      ).join('');
+
+      Modal.open({
+        title: `${icon(isDrop ? 'arrow-down' : 'arrow-up')} ${title}`,
+        body: `
+          <div style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+            <div style="background:var(--ph-primary-muted);padding:10px 12px;border-radius:6px;font-size:var(--ph-text-sm);display:flex;align-items:flex-start;gap:8px">
+              ${icon('info')}
+              <div>
+                ${isDrop
+                  ? 'Move cash out of the till into the Cash Safe account. A Journal Entry will be posted automatically.'
+                  : 'Move cash out of the till to a configured destination account. A Journal Entry will be posted automatically.'}
+              </div>
+            </div>
+            ${isDrop ? '' : `
+              <div>
+                <label class="ph-label">Destination <span style="color:var(--ph-danger)">*</span></label>
+                <select id="cashOpDest" class="ph-input" style="width:100%;box-sizing:border-box">
+                  ${destOpts}
+                </select>
+              </div>`}
+            <div>
+              <label class="ph-label">Amount (${sym}) <span style="color:var(--ph-danger)">*</span></label>
+              <input id="cashOpAmount" type="number" class="ph-input" value="0" min="0.01" step="0.01"
+                style="width:100%;box-sizing:border-box;text-align:right;font-size:1.1rem;font-weight:600" />
+              ${threshHelp}
+            </div>
+            <div>
+              <label class="ph-label">Reason</label>
+              <textarea id="cashOpReason" class="ph-input" rows="2"
+                style="width:100%;box-sizing:border-box;resize:none"
+                placeholder="${isDrop ? 'e.g. Drawer getting full, dropping to safe' : 'e.g. Paid supplier in cash'}"></textarea>
+            </div>
+          </div>`,
+        footer: `
+          <button class="ph-btn ph-btn-secondary" id="cashOpCancel">Cancel</button>
+          <button class="ph-btn ${btnCls}" id="cashOpSubmit">${icon('check-circle')} ${btnLbl}</button>`,
+        size: 'sm',
+      });
+
+      document.getElementById('cashOpCancel')?.addEventListener('click', () => Modal.close());
+      document.getElementById('cashOpSubmit')?.addEventListener('click', async () => {
+        const amount = parseFloat(document.getElementById('cashOpAmount')?.value || 0) || 0;
+        const reason = document.getElementById('cashOpReason')?.value || '';
+        const dest   = isDrop ? '' : (document.getElementById('cashOpDest')?.value || '');
+        if (amount <= 0) { Toast.warning('Amount must be greater than zero', 'Validation'); return; }
+        if (!isDrop && !dest) { Toast.warning('Pick a destination', 'Validation'); return; }
+
+        // If above threshold, collect supervisor PIN first.
+        let approver_user, approver_pin;
+        if (threshold > 0 && amount > threshold) {
+          Modal.close();
+          const creds = await SupervisorPin.prompt({
+            title: isDrop ? 'Approve Cash Drop' : 'Approve Cash Pickup',
+            reason: `Amount ${sym} ${_fmt(amount)} exceeds the ${sym} ${_fmt(threshold)} limit.`,
+            actionLabel: isDrop ? 'Approve Drop' : 'Approve Pickup',
+          });
+          if (!creds) { Toast.info('Action cancelled.'); return; }
+          approver_user = creds.approver;
+          approver_pin  = creds.pin;
+        }
+
+        const btn = document.getElementById('cashOpSubmit');
+        if (btn) { btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`; }
+        try {
+          const method = isDrop
+            ? 'pharmacy_pos.pharmacy_pos.api.shift_ops.add_cash_drop'
+            : 'pharmacy_pos.pharmacy_pos.api.shift_ops.add_cash_pickup';
+          const args = isDrop
+            ? { amount, reason, approver_user, approver_pin }
+            : { amount, reason, destination_label: dest, approver_user, approver_pin };
+          const res = await API.call(method, args);
+          Modal.close();
+          Toast.success(
+            isDrop ? `Dropped ${sym} ${_fmt(amount)} to safe.` : `Picked up ${sym} ${_fmt(amount)} for ${dest}.`,
+            res.journal_entry ? `JE ${res.journal_entry}` : 'Posted',
+          );
+          this._load();
+        } catch (err) {
+          Toast.error(err.message, 'Failed');
+          if (btn) { btn.disabled = false; btn.innerHTML = `${icon('check-circle')} ${btnLbl}`; }
+        }
+      });
+    },
+
+    /* ── No-Sale modal ────────────────────────────────────────── */
+    _showNoSaleModal() {
+      Modal.open({
+        title: `${icon('lock')} No-Sale (Open Drawer)`,
+        body: `
+          <div style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+            <div style="background:var(--ph-warning-bg,#FEF3C7);padding:10px 12px;border-radius:6px;font-size:var(--ph-text-sm);display:flex;align-items:flex-start;gap:8px;color:#92400E">
+              ${icon('alert-triangle')}
+              <div>
+                Opens the drawer without ringing a sale. A supervisor PIN is
+                required and every attempt is logged.
+              </div>
+            </div>
+            <div>
+              <label class="ph-label">Reason <span style="color:var(--ph-danger)">*</span></label>
+              <textarea id="noSaleReason" class="ph-input" rows="2"
+                style="width:100%;box-sizing:border-box;resize:none"
+                placeholder="e.g. Giving change to a passer-by"></textarea>
+            </div>
+          </div>`,
+        footer: `
+          <button class="ph-btn ph-btn-secondary" id="noSaleCancel">Cancel</button>
+          <button class="ph-btn ph-btn-warning" id="noSaleSubmit">${icon('shield')} Request Approval</button>`,
+        size: 'sm',
+      });
+      document.getElementById('noSaleCancel')?.addEventListener('click', () => Modal.close());
+      document.getElementById('noSaleSubmit')?.addEventListener('click', async () => {
+        const reason = document.getElementById('noSaleReason')?.value?.trim() || '';
+        if (!reason) { Toast.warning('Reason is required', 'Validation'); return; }
+        Modal.close();
+        const creds = await SupervisorPin.prompt({
+          title: 'Approve No-Sale',
+          reason: `Cashier wants to open the drawer: "${reason}".`,
+          actionLabel: 'Approve No-Sale',
+        });
+        if (!creds) return;
+        try {
+          await API.call('pharmacy_pos.pharmacy_pos.api.shift_ops.record_no_sale', {
+            reason,
+            approver_user: creds.approver,
+            approver_pin:  creds.pin,
+          });
+          Toast.success('No-sale logged. Drawer may be opened.', 'Approved');
+          this._load();
+        } catch (err) {
+          Toast.error(err.message, 'Rejected');
+        }
+      });
+    },
+
     async _showCloseModal() {
       if (!this._session?.opening_entry) {
         Toast.error('No active session found. Please refresh the page.', 'Error');
@@ -19079,19 +25244,53 @@ const Pages = {
       }
 
       const sym = this._sym;
+      const denomsOn = !!summary.enable_denomination_count;
 
-      const rows = (summary.reconciliation || []).map(r => `
+      // Blind close for Cash: hide Expected + pre-fill 0, diff is NOT shown
+      // live (cashier should count first, not shoot for the expected number).
+      const rows = (summary.reconciliation || []).map(r => {
+        const isCash = (r.mode_of_payment || '').toLowerCase() === 'cash';
+        const expectedCell = isCash
+          ? `<td style="padding:10px 12px;text-align:right;color:var(--ph-text-muted);font-style:italic" title="Hidden for blind close">—</td>`
+          : `<td style="padding:10px 12px;text-align:right;color:var(--ph-text-muted)">${sym} ${_fmt(r.expected_amount)}</td>`;
+        const inputEl = isCash
+          ? `<input type="number" class="ph-input close-amt" data-mop="${_escape(r.mode_of_payment)}" data-cash="1"
+                value="0" min="0" step="0.01"
+                ${denomsOn ? 'readonly' : ''}
+                style="width:120px;text-align:right;${denomsOn ? 'background:var(--ph-surface-2)' : ''}" />`
+          : `<input type="number" class="ph-input close-amt" data-mop="${_escape(r.mode_of_payment)}"
+                value="${r.expected_amount.toFixed(2)}" min="0" step="0.01"
+                style="width:120px;text-align:right" />`;
+        const diffCell = isCash
+          ? `<td class="diff-cell" style="padding:10px 12px;text-align:right;font-weight:500;color:var(--ph-text-muted);font-style:italic">hidden</td>`
+          : `<td class="diff-cell" style="padding:10px 12px;text-align:right;font-weight:500">0.00</td>`;
+        return `
         <tr data-mop="${_escape(r.mode_of_payment)}" style="border-top:1px solid var(--ph-border)">
-          <td style="padding:10px 12px;font-weight:500">${_escape(r.mode_of_payment)}</td>
+          <td style="padding:10px 12px;font-weight:500">${_escape(r.mode_of_payment)}${isCash ? ` <span class="ph-pill ph-pill-info" style="font-size:9px;margin-left:4px">Blind</span>` : ''}</td>
           <td style="padding:10px 12px;text-align:right;color:var(--ph-text-muted)">${sym} ${_fmt(r.opening_amount)}</td>
-          <td style="padding:10px 12px;text-align:right;color:var(--ph-text-muted)">${sym} ${_fmt(r.expected_amount)}</td>
-          <td style="padding:10px 12px">
-            <input type="number" class="ph-input close-amt" data-mop="${_escape(r.mode_of_payment)}"
-              value="${r.expected_amount.toFixed(2)}" min="0" step="0.01"
-              style="width:120px;text-align:right" />
-          </td>
-          <td class="diff-cell" style="padding:10px 12px;text-align:right;font-weight:500">0.00</td>
-        </tr>`).join('');
+          ${expectedCell}
+          <td style="padding:10px 12px">${inputEl}</td>
+          ${diffCell}
+        </tr>`;
+      }).join('');
+
+      // Denomination grid (Pakistan notes/coins)
+      const denomList = [5000, 1000, 500, 100, 50, 20, 10, 5, 2, 1];
+      const denomGridHTML = denomsOn ? `
+        <div style="margin-top:14px;border:1px solid var(--ph-border);border-radius:var(--ph-radius);padding:12px;background:var(--ph-surface-2)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong style="font-size:var(--ph-text-sm)">${icon('banknote')} Cash Count by Denomination</strong>
+            <span style="font-size:11px;color:var(--ph-text-muted)">Counted cash: <strong id="denomSum" style="color:var(--ph-primary)">${sym} 0.00</strong></span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+            ${denomList.map(d => `
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:11px">
+                <span style="color:var(--ph-text-muted)">${sym} ${d.toLocaleString()}</span>
+                <input type="number" class="ph-input ph-input-sm denom-qty" data-denom="${d}"
+                  value="0" min="0" step="1" style="width:100%;text-align:right;box-sizing:border-box" />
+              </label>`).join('')}
+          </div>
+        </div>` : '';
 
       const receivedRows = (summary.payments_received || []).map(r => `
         <tr style="border-top:1px solid var(--ph-border)">
@@ -19123,6 +25322,7 @@ const Pages = {
           </table>
         </div>
         <div id="closeDiffSummary" style="margin-top:12px;text-align:right;font-size:var(--ph-text-sm);color:var(--ph-text-muted)"></div>
+        ${denomGridHTML}
 
         <div style="font-size:var(--ph-text-sm);font-weight:600;margin:16px 0 6px;color:var(--ph-text-secondary)">
           ${icon('credit-card')} Payments Received (kept separate from sales)
@@ -19154,26 +25354,70 @@ const Pages = {
 
       footerEl.querySelector('#btnCancelClose').addEventListener('click', () => Modal.close());
 
-      footerEl.querySelector('#btnConfirmClose').addEventListener('click', async e => {
+      const _collectClosePayload = () => {
         const closing_amounts = {};
         Modal._body.querySelectorAll('.close-amt').forEach(input => {
           closing_amounts[input.getAttribute('data-mop')] = parseFloat(input.value) || 0;
         });
+        const counted_denominations = {};
+        if (denomsOn) {
+          Modal._body.querySelectorAll('.denom-qty').forEach(inp => {
+            const d = inp.getAttribute('data-denom');
+            const q = parseInt(inp.value || '0', 10) || 0;
+            if (q > 0) counted_denominations[d] = q;
+          });
+        }
+        return { closing_amounts, counted_denominations };
+      };
 
+      const _attemptClose = async (btn, extraArgs = {}) => {
+        const { closing_amounts, counted_denominations } = _collectClosePayload();
+        const args = {
+          opening_entry:   this._session.opening_entry,
+          closing_amounts: JSON.stringify(closing_amounts),
+          blind_close:     1,  // Cash is blind by policy (Q4 = B)
+          ...extraArgs,
+        };
+        if (denomsOn && Object.keys(counted_denominations).length) {
+          args.counted_denominations = JSON.stringify(counted_denominations);
+        }
+        return API.call('pharmacy_pos.pharmacy_pos.api.pos.close_pos_session', args);
+      };
+
+      footerEl.querySelector('#btnConfirmClose').addEventListener('click', async e => {
         const btn = e.currentTarget;
         btn.disabled = true;
         btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Closing…`;
 
         try {
-          const result = await API.call('pharmacy_pos.pharmacy_pos.api.pos.close_pos_session', {
-            opening_entry: this._session.opening_entry,
-            closing_amounts: JSON.stringify(closing_amounts),
-          });
+          const result = await _attemptClose(btn);
           Modal.close();
           Toast.success(`Session closed: ${result.closing_entry}`, 'Session Closed');
           this._session = null;
           await this._load();
         } catch (err) {
+          // If backend wants supervisor PIN for variance, prompt and retry once.
+          if ((err.message || '').match(/Supervisor PIN approval is required/i)) {
+            const creds = await SupervisorPin.prompt({
+              title: 'Approve Variance',
+              reason: err.message,
+              actionLabel: 'Approve & Close',
+            });
+            if (!creds) { btn.disabled = false; btn.innerHTML = `${icon('check-circle')} Confirm Close`; return; }
+            try {
+              const result = await _attemptClose(btn, {
+                approver_user: creds.approver,
+                approver_pin:  creds.pin,
+              });
+              Modal.close();
+              Toast.success(`Session closed with variance approval: ${result.closing_entry}`, 'Session Closed');
+              this._session = null;
+              await this._load();
+              return;
+            } catch (err2) {
+              err = err2;
+            }
+          }
           // Replace modal body with an inline error panel + recovery options
           Modal._body.innerHTML = `
             <div style="display:flex;flex-direction:column;gap:14px">
@@ -19206,10 +25450,7 @@ const Pages = {
             retryBtn.disabled = true;
             retryBtn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Closing…`;
             try {
-              const result = await API.call('pharmacy_pos.pharmacy_pos.api.pos.close_pos_session', {
-                opening_entry: this._session.opening_entry,
-                closing_amounts: JSON.stringify(closing_amounts),
-              });
+              const result = await _attemptClose(retryBtn);
               Modal.close();
               Toast.success(`Session closed: ${result.closing_entry}`, 'Session Closed');
               this._session = null;
@@ -19227,11 +25468,7 @@ const Pages = {
             forceBtn.disabled = true;
             forceBtn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Force Closing…`;
             try {
-              const result = await API.call('pharmacy_pos.pharmacy_pos.api.pos.close_pos_session', {
-                opening_entry: this._session.opening_entry,
-                closing_amounts: JSON.stringify(closing_amounts),
-                force: 1,
-              });
+              const result = await _attemptClose(forceBtn, { force: 1 });
               Modal.close();
               Toast.warning(
                 `Session force-closed. Please review POS Closing Entry ${_escape(result.closing_entry)} in ERPNext.`,
@@ -19249,9 +25486,24 @@ const Pages = {
         }
       });
 
-      // Live diff calculation on closing amount inputs
+      // Live diff calculation on closing amount inputs (skip blind Cash)
       Modal._body.addEventListener('input', (e) => {
+        // Denomination grid → auto-sum into the Cash row
+        if (e.target.classList.contains('denom-qty')) {
+          let total = 0;
+          Modal._body.querySelectorAll('.denom-qty').forEach(inp => {
+            const d = parseInt(inp.getAttribute('data-denom'), 10) || 0;
+            const q = parseInt(inp.value || '0', 10) || 0;
+            total += d * q;
+          });
+          const sumEl = document.getElementById('denomSum');
+          if (sumEl) sumEl.textContent = `${sym} ${_fmt(total)}`;
+          const cashInput = Modal._body.querySelector('.close-amt[data-cash="1"]');
+          if (cashInput) cashInput.value = total.toFixed(2);
+          return;
+        }
         if (!e.target.classList.contains('close-amt')) return;
+        if (e.target.getAttribute('data-cash') === '1') return; // Cash is blind
         const mop = e.target.getAttribute('data-mop');
         const rec = (summary.reconciliation || []).find(r => r.mode_of_payment === mop);
         const expected = rec ? rec.expected_amount : 0;
@@ -19297,8 +25549,8 @@ const Pages = {
           </div>
           <div class="ph-page-actions">
             <button class="ph-btn ph-btn-primary ph-btn-sm" id="plNewListBtn">${icon('plus-circle')} New List</button>
-            <button class="ph-btn ph-btn-secondary ph-btn-sm" id="plExportBtn" disabled>${icon('download')} Export</button>
-            <button class="ph-btn ph-btn-ghost ph-btn-sm" id="plImportBtn" disabled>${icon('upload')} Import</button>
+            <button class="ph-btn ph-btn-sm" id="plExportBtn" disabled style="background:#3B82F6;color:#fff;border-color:#3B82F6">${icon('download')} Export</button>
+            <button class="ph-btn ph-btn-sm" id="plImportBtn" disabled style="background:#3B82F6;color:#fff;border-color:#3B82F6">${icon('upload')} Import</button>
           </div>
         </div>
 
@@ -19450,7 +25702,7 @@ const Pages = {
               <tr>
                 <th>Medicine</th>
                 <th class="ph-hide-mobile">Generic / Form</th>
-                <th style="text-align:right" title="Click any value to edit standard rate">Std. Rate ${icon('pencil')}</th>
+                <th style="text-align:right" title="Click any value to edit standard rate">Std. Rate <span style="color:#3B82F6">${icon('pencil')}</span></th>
                 <th style="text-align:right;min-width:140px">
                   Price in <strong>${_escape(this._currentPL)}</strong>
                 </th>
@@ -19475,7 +25727,7 @@ const Pages = {
                     <div class="pl-std-view" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ph-text-muted);font-size:var(--ph-text-sm)"
                       data-item="${_escape(item.item_code)}" data-std="${item.standard_rate != null ? Number(item.standard_rate).toFixed(2) : ''}" title="Click to edit standard rate">
                       <span class="pl-std-label">${item.standard_rate ? `${sym} ${Number(item.standard_rate).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2})}` : '—'}</span>
-                      <span style="opacity:0.4">${icon('pencil')}</span>
+                      <span style="color:#3B82F6;opacity:0.85">${icon('pencil')}</span>
                     </div>
                     <div class="pl-std-edit" style="display:none;align-items:center;gap:4px">
                       <input type="number" class="ph-input ph-input-sm pl-std-input" min="0" step="0.01"
@@ -19489,7 +25741,7 @@ const Pages = {
                     <div class="pl-price-view" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"
                       data-item="${_escape(item.item_code)}" data-price="${_escape(priceVal)}" title="Click to edit">
                       <span class="pl-price-label" style="font-weight:600;color:${hasPrice ? 'var(--ph-text)' : 'var(--ph-text-muted)'}">${displayPrice}</span>
-                      <span style="color:var(--ph-text-muted);opacity:0.5">${icon('pencil')}</span>
+                      <span style="color:#3B82F6;opacity:0.85">${icon('pencil')}</span>
                     </div>
                     <div class="pl-price-edit" style="display:none;align-items:center;gap:4px">
                       <input type="number" class="ph-input ph-input-sm pl-price-input" min="0" step="0.01"
@@ -20302,6 +26554,708 @@ const Pages = {
     },
   },
 
+  /* ── Shift Management (shift types) ──────────────────────────── */
+  'shift-management': {
+    title: 'Shift Management',
+    breadcrumbs: [
+      { label: 'Dashboard', path: '/pharmacy' },
+      { label: 'Shift Management', path: '/pharmacy/shift-management' },
+    ],
+    _DAYS: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    _COLORS: ['#0D9488','#3B82F6','#8B5CF6','#F59E0B','#EF4444','#EC4899','#10B981','#6B7280'],
+
+    render(container, path, boot) {
+      this._container = container;
+      this._boot = boot;
+      container.innerHTML = `
+        <div class="ph-page-header">
+          <div>
+            <h1 class="ph-page-title">${icon('calendar-clock')} Shift Management</h1>
+            <p class="ph-page-subtitle">Create the shift templates (Morning, Evening, Night…) that cashiers pick when opening the register.</p>
+          </div>
+          <div class="ph-page-actions">
+            <button class="ph-btn ph-btn-info ph-btn-sm" id="stRefresh">${icon('refresh-cw')} Refresh</button>
+            <button class="ph-btn ph-btn-new ph-btn-sm" id="stAdd">${icon('plus-circle')} New Shift Type</button>
+          </div>
+        </div>
+        <div id="stGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--ph-space-3)">
+          <div style="grid-column:1/-1;display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
+        </div>`;
+      container.querySelector('#stRefresh').addEventListener('click', () => this._load());
+      container.querySelector('#stAdd').addEventListener('click', () => this._openForm(null));
+      this._load();
+    },
+
+    async _load() {
+      const grid = this._container.querySelector('#stGrid');
+      grid.innerHTML = `<div style="grid-column:1/-1;display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
+      try {
+        const rows = await API.call('pharmacy_pos.pharmacy_pos.api.shift_type.list_shift_types', { include_disabled: 1 });
+        Pages._shiftTypesCache = rows;
+        if (!rows.length) {
+          grid.innerHTML = `
+            <div class="ph-empty" style="grid-column:1/-1;padding:var(--ph-space-8)">
+              ${icon('calendar-clock','ph-empty-icon')}
+              <p class="ph-empty-title">No shift types yet</p>
+              <p style="color:var(--ph-text-muted);font-size:var(--ph-text-sm)">Click <strong>New Shift Type</strong> to create one.</p>
+            </div>`;
+          return;
+        }
+        grid.innerHTML = rows.map(r => {
+          const color = r.color || '#0D9488';
+          const days  = (r.days_of_week || '').split(',').filter(Boolean);
+          return `<div class="ph-card" style="border-top:3px solid ${color};opacity:${r.enabled ? '1' : '.55'}">
+            <div class="ph-card-body" style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="font-weight:700;font-size:var(--ph-text-lg)">${_escape(r.shift_name)}</div>
+                <span class="ph-pill ph-pill-${r.enabled ? 'success' : 'neutral'}" style="font-size:10px">${r.enabled ? 'Active' : 'Disabled'}</span>
+              </div>
+              <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted);display:flex;align-items:center;gap:8px">
+                ${icon('clock')} ${_escape(r.start_time.slice(0,5))} – ${_escape(r.end_time.slice(0,5))}
+                ${parseInt(r.grace_period_minutes || 0, 10) > 0 ? ` · ${r.grace_period_minutes}m grace` : ''}
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                ${this._DAYS.map(d => `<span style="padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;background:${days.includes(d) ? color+'22' : 'var(--ph-surface-2)'};color:${days.includes(d) ? color : 'var(--ph-text-muted)'}">${d}</span>`).join('')}
+              </div>
+              ${parseInt(r.max_employees || 0, 10) > 0 ? `<div style="font-size:12px;color:var(--ph-text-muted)">${icon('users')} max ${r.max_employees} employees</div>` : ''}
+              ${r.notes ? `<div style="font-size:12px;color:var(--ph-text-muted);padding-top:6px;border-top:1px solid var(--ph-border)">${_escape(r.notes)}</div>` : ''}
+              <div style="display:flex;gap:6px;margin-top:4px">
+                <button class="ph-btn ph-btn-edit ph-btn-sm st-edit" data-name="${_escape(r.name)}" title="Edit shift type">${icon('pencil')} Edit</button>
+                <button class="ph-btn ph-btn-sm st-toggle" data-name="${_escape(r.name)}" title="${r.enabled ? 'Disable this shift type' : 'Enable this shift type'}"
+                  style="background:${r.enabled ? 'rgba(245,158,11,.15)' : 'rgba(16,185,129,.15)'};color:${r.enabled ? '#D97706' : '#059669'};border-color:${r.enabled ? 'rgba(245,158,11,.4)' : 'rgba(16,185,129,.4)'}">${r.enabled ? icon('eye-off') : icon('eye')}</button>
+                <button class="ph-btn ph-btn-delete ph-btn-sm st-delete" data-name="${_escape(r.name)}" title="Delete this shift type" style="margin-left:auto">${icon('trash-2')}</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+        grid.querySelectorAll('.st-edit').forEach(b => b.addEventListener('click', () => {
+          const row = rows.find(r => r.name === b.dataset.name);
+          if (row) this._openForm(row);
+        }));
+        grid.querySelectorAll('.st-toggle').forEach(b => b.addEventListener('click', async () => {
+          try {
+            await API.call('pharmacy_pos.pharmacy_pos.api.shift_type.toggle_shift_type', { name: b.dataset.name });
+            Toast.success('Updated.');
+            this._load();
+          } catch (err) { Toast.error(err.message, 'Failed'); }
+        }));
+        grid.querySelectorAll('.st-delete').forEach(b => b.addEventListener('click', async () => {
+          if (!confirm(`Delete shift type "${b.dataset.name}"? Shifts using it must not exist.`)) return;
+          try {
+            await API.call('pharmacy_pos.pharmacy_pos.api.shift_type.delete_shift_type', { name: b.dataset.name });
+            Toast.success('Deleted.');
+            this._load();
+          } catch (err) { Toast.error(err.message, 'Delete Failed'); }
+        }));
+      } catch (err) {
+        grid.innerHTML = `<div class="ph-alert ph-alert-danger" style="grid-column:1/-1">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    _openForm(row) {
+      const isEdit = !!row;
+      row = row || { shift_name:'', start_time:'09:00:00', end_time:'17:00:00', days_of_week:'Mon,Tue,Wed,Thu,Fri,Sat', max_employees:0, grace_period_minutes:0, color:'#0D9488', enabled:1, notes:'' };
+      const days = (row.days_of_week || '').split(',').filter(Boolean);
+      // Normalize time strings to zero-padded "HH:MM" for <input type="time">.
+      // Python's str(timedelta) drops the leading zero on single-digit hours
+      // ("8:00:00"), which renders invalid in the time input.
+      const toTimeInput = (v) => {
+        const s = String(v || '').trim();
+        const m = s.match(/^(\d{1,2}):(\d{2})/);
+        return m ? `${String(m[1]).padStart(2,'0')}:${m[2]}` : '';
+      };
+      const startVal = toTimeInput(row.start_time);
+      const endVal   = toTimeInput(row.end_time);
+
+      Modal.open({
+        title: isEdit ? `${icon('edit-3')} Edit Shift Type` : `${icon('plus-circle')} New Shift Type`,
+        body: `
+          <form id="stForm" style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+            <div class="ph-form-group">
+              <label class="ph-label">Name <span style="color:var(--ph-danger)">*</span></label>
+              <input class="ph-input" name="shift_name" value="${_escape(row.shift_name)}" ${isEdit ? 'readonly' : ''} required placeholder="Morning / Evening / Night" />
+              ${isEdit ? '<div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Renaming is disabled to protect existing shift records.</div>' : ''}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--ph-space-3)">
+              <div class="ph-form-group">
+                <label class="ph-label">Start <span style="color:var(--ph-danger)">*</span></label>
+                <input class="ph-input" type="time" name="start_time" value="${_escape(startVal)}" required />
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">End <span style="color:var(--ph-danger)">*</span></label>
+                <input class="ph-input" type="time" name="end_time" value="${_escape(endVal)}" required />
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">Grace (min)</label>
+                <input class="ph-input" type="number" name="grace_period_minutes" value="${parseInt(row.grace_period_minutes||0,10)}" min="0" />
+              </div>
+            </div>
+            <div class="ph-form-group">
+              <label class="ph-label">Applicable Days</label>
+              <div id="stDayButtons" style="display:flex;flex-wrap:wrap;gap:6px">
+                ${this._DAYS.map(d => `
+                  <button type="button" class="st-day-btn" data-day="${d}"
+                    style="padding:6px 14px;border-radius:999px;border:1px solid var(--ph-border);background:${days.includes(d) ? row.color+'22' : 'var(--ph-surface-2)'};color:${days.includes(d) ? row.color : 'var(--ph-text-muted)'};font-weight:600;cursor:pointer">${d}</button>`).join('')}
+              </div>
+              <div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Click a day to toggle. Leave none selected to treat this as a template only.</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-3)">
+              <div class="ph-form-group">
+                <label class="ph-label">Max Employees <span style="color:var(--ph-text-muted);font-weight:normal">(0 = unlimited)</span></label>
+                <input class="ph-input" type="number" name="max_employees" value="${parseInt(row.max_employees||0,10)}" min="0" />
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">Badge Color</label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap" id="stColorRow">
+                  ${this._COLORS.map(c => `<button type="button" class="st-color-btn" data-color="${c}" style="width:28px;height:28px;border-radius:50%;background:${c};border:${row.color === c ? '3px solid var(--ph-text)' : '2px solid var(--ph-border)'};cursor:pointer"></button>`).join('')}
+                </div>
+                <input type="hidden" name="color" value="${_escape(row.color)}" />
+              </div>
+            </div>
+            <div class="ph-form-group">
+              <label class="ph-label">Notes</label>
+              <textarea class="ph-input" name="notes" rows="2" style="width:100%;box-sizing:border-box;resize:none">${_escape(row.notes || '')}</textarea>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:var(--ph-text-sm)">
+              <input type="checkbox" name="enabled" ${row.enabled ? 'checked' : ''} style="width:16px;height:16px" />
+              Enabled (show in Open Shift dropdown)
+            </label>
+          </form>`,
+        footer: `
+          <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
+          <button class="ph-btn ph-btn-primary" id="stSaveBtn">${icon('save')} ${isEdit ? 'Update' : 'Create'}</button>`,
+        size: 'md',
+      });
+
+      const body = document.getElementById('phModalBody');
+      body.querySelectorAll('.st-day-btn').forEach(btn => btn.addEventListener('click', () => {
+        const active = btn.style.background !== 'var(--ph-surface-2)';
+        const colorInp = body.querySelector('input[name=color]').value;
+        if (active) {
+          btn.style.background = 'var(--ph-surface-2)';
+          btn.style.color = 'var(--ph-text-muted)';
+        } else {
+          btn.style.background = colorInp + '22';
+          btn.style.color = colorInp;
+        }
+      }));
+      body.querySelectorAll('.st-color-btn').forEach(btn => btn.addEventListener('click', () => {
+        const c = btn.dataset.color;
+        body.querySelector('input[name=color]').value = c;
+        body.querySelectorAll('.st-color-btn').forEach(b => b.style.border = b.dataset.color === c ? '3px solid var(--ph-text)' : '2px solid var(--ph-border)');
+        // Refresh day badge colors
+        body.querySelectorAll('.st-day-btn').forEach(b => {
+          const onBg = b.style.background !== 'var(--ph-surface-2)';
+          if (onBg) { b.style.background = c + '22'; b.style.color = c; }
+        });
+      }));
+
+      document.getElementById('stSaveBtn')?.addEventListener('click', async () => {
+        const f = document.getElementById('stForm');
+        const fd = new FormData(f);
+        const dayBtns = body.querySelectorAll('.st-day-btn');
+        const days = [...dayBtns].filter(b => b.style.background !== 'var(--ph-surface-2)').map(b => b.dataset.day);
+        // Normalize "HH:MM" from <input type="time"> to "HH:MM:SS" that
+        // MySQL accepts; drop empty strings so we don't send literal ":00".
+        const toSqlTime = (v) => {
+          const t = (v || '').trim();
+          if (!t) return '';
+          return /^\d{2}:\d{2}$/.test(t) ? `${t}:00` : t;
+        };
+        const payload = {
+          name: isEdit ? row.name : '',
+          shift_name: (fd.get('shift_name') || '').trim(),
+          start_time: toSqlTime(fd.get('start_time')),
+          end_time:   toSqlTime(fd.get('end_time')),
+          days_of_week: days.join(','),
+          max_employees: fd.get('max_employees') || 0,
+          grace_period_minutes: fd.get('grace_period_minutes') || 0,
+          color: fd.get('color') || '#0D9488',
+          enabled: fd.get('enabled') ? 1 : 0,
+          notes: fd.get('notes') || '',
+        };
+        if (!payload.shift_name) { Toast.warning('Name is required', 'Validation'); return; }
+        if (!payload.start_time || !payload.end_time) { Toast.warning('Start Time and End Time are required', 'Validation'); return; }
+        const btn = document.getElementById('stSaveBtn');
+        btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`;
+        try {
+          await API.call('pharmacy_pos.pharmacy_pos.api.shift_type.save_shift_type', payload);
+          Modal.close();
+          Toast.success(isEdit ? 'Shift type updated.' : 'Shift type created.');
+          this._load();
+        } catch (err) {
+          Toast.error(err.message, 'Save Failed');
+          btn.disabled = false; btn.innerHTML = `${icon('save')} ${isEdit ? 'Update' : 'Create'}`;
+        }
+      });
+    },
+  },
+
+  /* ── Employee Management ─────────────────────────────────────── */
+  employees: {
+    title: 'Employee Management',
+    breadcrumbs: [
+      { label: 'Dashboard', path: '/pharmacy' },
+      { label: 'Employees', path: '/pharmacy/employees' },
+    ],
+    _designations: [],
+    _page: 1, _pageSize: 25, _search: '', _designationFilter: '', _activeOnly: 1,
+
+    async render(container, path, boot) {
+      this._container = container; this._boot = boot;
+      this._designations = await API.call('pharmacy_pos.pharmacy_pos.api.employee.get_designation_suggestions', {}) || [];
+      container.innerHTML = `
+        <div class="ph-page-header">
+          <div>
+            <h1 class="ph-page-title">${icon('users-round')} Employee Management</h1>
+            <p class="ph-page-subtitle" id="empSubtitle">Loading…</p>
+          </div>
+          <div class="ph-page-actions">
+            <button class="ph-btn ph-btn-info ph-btn-sm" id="empRefresh">${icon('refresh-cw')} Refresh</button>
+            <button class="ph-btn ph-btn-new ph-btn-sm" id="empAdd">${icon('user-plus')} New Employee</button>
+          </div>
+        </div>
+
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+          <div class="ph-card-body" style="padding:var(--ph-space-3);display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:center">
+            <div style="flex:1;min-width:220px;position:relative">
+              <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ph-text-muted);pointer-events:none">${icon('search')}</span>
+              <input type="search" id="empSearch" class="ph-input" placeholder="Search by name, code, phone, CNIC…" style="padding-left:34px;width:100%;box-sizing:border-box" />
+            </div>
+            <select id="empDesig" class="ph-input ph-input-sm" style="width:180px">
+              <option value="">All designations</option>
+              ${this._designations.map(d => `<option value="${_escape(d.value)}">${_escape(d.label)}</option>`).join('')}
+            </select>
+            <label style="display:flex;align-items:center;gap:6px;font-size:var(--ph-text-sm);cursor:pointer">
+              <input type="checkbox" id="empActive" checked style="width:16px;height:16px" /> Active only
+            </label>
+          </div>
+        </div>
+
+        <div class="ph-card">
+          <div class="ph-card-body" style="padding:0">
+            <div id="empTableWrap"><div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div></div>
+          </div>
+        </div>
+        <div class="ph-pagination" id="empPagination"></div>`;
+
+      container.querySelector('#empSearch').addEventListener('input', _debounce(() => {
+        this._search = container.querySelector('#empSearch').value.trim();
+        this._page = 1; this._load();
+      }, 350));
+      container.querySelector('#empDesig').addEventListener('change', () => {
+        this._designationFilter = container.querySelector('#empDesig').value;
+        this._page = 1; this._load();
+      });
+      container.querySelector('#empActive').addEventListener('change', () => {
+        this._activeOnly = container.querySelector('#empActive').checked ? 1 : 0;
+        this._page = 1; this._load();
+      });
+      container.querySelector('#empRefresh').addEventListener('click', () => this._load());
+      container.querySelector('#empAdd').addEventListener('click', () => this._openForm(null));
+      this._load();
+    },
+
+    async _load() {
+      const wrap = this._container.querySelector('#empTableWrap');
+      const sub  = this._container.querySelector('#empSubtitle');
+      wrap.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
+      try {
+        const result = await API.call('pharmacy_pos.pharmacy_pos.api.employee.list_employees', {
+          search: this._search, designation: this._designationFilter,
+          active_only: this._activeOnly, page: this._page, page_size: this._pageSize,
+        });
+        Pages._employeesCache = result.employees || [];
+        if (sub) sub.textContent = `${(result.total || 0).toLocaleString()} employee${(result.total || 0) !== 1 ? 's' : ''}`;
+        const rows = result.employees || [];
+        if (!rows.length) {
+          wrap.innerHTML = `<div class="ph-empty" style="padding:var(--ph-space-8)">${icon('users-round','ph-empty-icon')}<p class="ph-empty-title">No employees found</p></div>`;
+          this._container.querySelector('#empPagination').innerHTML = '';
+          return;
+        }
+        wrap.innerHTML = `<table class="ph-table">
+          <thead><tr>
+            <th>Employee</th>
+            <th class="ph-hide-mobile">Designation</th>
+            <th class="ph-hide-mobile">Phone</th>
+            <th>Login</th>
+            <th>Status</th>
+            <th style="width:220px"></th>
+          </tr></thead>
+          <tbody>
+            ${rows.map(e => `<tr data-name="${_escape(e.name)}" style="cursor:pointer">
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  ${e.photo ? `<img src="${_escape(e.photo)}" style="width:32px;height:32px;border-radius:50%;object-fit:cover" />` : `<div style="width:32px;height:32px;border-radius:50%;background:rgba(13,148,136,.1);color:var(--ph-primary);display:grid;place-items:center;font-weight:700;font-size:12px">${_escape(_initials(e.employee_name||''))}</div>`}
+                  <div>
+                    <div style="font-weight:500">${_escape(e.employee_name || '')}</div>
+                    <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(e.employee_code || e.name)}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="ph-hide-mobile">
+                <div style="display:flex;flex-direction:column;gap:3px">
+                  <span class="ph-pill ph-pill-info" style="font-size:10px">${_escape(e.designation || '—')}</span>
+                  <span style="font-size:10px;color:var(--ph-text-muted)">${_escape(e.pay_type || 'Hourly')}</span>
+                </div>
+              </td>
+              <td class="ph-hide-mobile" style="font-family:var(--ph-font-mono);font-size:var(--ph-text-sm)">${_escape(e.phone || '—')}</td>
+              <td>${e.linked_user
+                ? `<span class="ph-pill ph-pill-success" style="font-size:10px" title="${_escape(e.linked_user)}">${icon('user-check')} Active</span>`
+                : `<span class="ph-pill ph-pill-neutral" style="font-size:10px">No login</span>`}</td>
+              <td><span class="ph-pill ph-pill-${e.active ? 'success' : 'neutral'}" style="font-size:10px">${e.active ? 'Active' : 'Retired'}</span></td>
+              <td style="white-space:nowrap">
+                <div style="display:inline-flex;gap:6px;align-items:center">
+                  <button class="ph-btn ph-btn-edit ph-btn-sm emp-edit-btn" data-name="${_escape(e.name)}" title="Edit employee details">${icon('pencil')} Edit</button>
+                  ${!e.linked_user && e.email ? `<button class="ph-btn ph-btn-primary ph-btn-sm emp-mkuser-btn" data-name="${_escape(e.name)}" title="Create a login for this employee">${icon('user-plus')} Make as User</button>` : ''}
+                  ${!e.email && !e.linked_user ? `<span style="font-size:10px;color:var(--ph-text-muted);display:inline-flex;align-items:center;gap:3px" title="Add an email in Edit to enable login">${icon('info')} no email</span>` : ''}
+                  <button class="ph-btn ph-btn-ghost ph-btn-sm emp-toggle-btn" data-name="${_escape(e.name)}" title="${e.active ? 'Retire this employee' : 'Reactivate this employee'}">${e.active ? icon('user-x') : icon('user-check')}</button>
+                </div>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+        wrap.querySelectorAll('tr[data-name]').forEach(tr => {
+          tr.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            this._openForm(rows.find(r => r.name === tr.dataset.name));
+          });
+        });
+        wrap.querySelectorAll('.emp-edit-btn').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this._openForm(rows.find(r => r.name === b.dataset.name));
+        }));
+        wrap.querySelectorAll('.emp-mkuser-btn').forEach(b => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this._makeUser(rows.find(r => r.name === b.dataset.name));
+        }));
+        wrap.querySelectorAll('.emp-toggle-btn').forEach(b => b.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          try {
+            await API.call('pharmacy_pos.pharmacy_pos.api.employee.toggle_active', { name: b.dataset.name });
+            Toast.success('Updated.');
+            this._load();
+          } catch (err) { Toast.error(err.message, 'Failed'); }
+        }));
+        // Pagination
+        const pages = Math.ceil((result.total || 0) / this._pageSize);
+        const pg = this._container.querySelector('#empPagination');
+        if (pg) {
+          pg.innerHTML = pages > 1 ? `
+            ${this._page > 1 ? `<button class="ph-btn ph-btn-ghost ph-btn-sm" id="empPrev">${icon('chevron-left')}</button>` : ''}
+            <span style="font-size:var(--ph-text-sm);padding:0 8px">Page ${this._page} of ${pages}</span>
+            ${this._page < pages ? `<button class="ph-btn ph-btn-ghost ph-btn-sm" id="empNext">${icon('chevron-right')}</button>` : ''}
+          ` : '';
+          pg.querySelector('#empPrev')?.addEventListener('click', () => { this._page--; this._load(); });
+          pg.querySelector('#empNext')?.addEventListener('click', () => { this._page++; this._load(); });
+        }
+      } catch (err) {
+        wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:16px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    async _openForm(row) {
+      const isEdit = !!row;
+      let fullRow = row || {};
+      if (isEdit) {
+        try { fullRow = await API.call('pharmacy_pos.pharmacy_pos.api.employee.get_employee', { name: row.name }); }
+        catch (err) { Toast.error(err.message, 'Load Failed'); return; }
+      }
+      const r = fullRow;
+      const shiftTypes = await Pages._loadShiftTypes(true);
+      const desigChips = this._designations.map(d => `
+        <button type="button" class="emp-desig-chip" data-value="${_escape(d.value)}"
+          style="padding:5px 12px;border-radius:14px;border:1px solid var(--ph-border);background:${(r.designation||'')===d.value ? 'rgba(13,148,136,.1)' : 'var(--ph-surface-2)'};color:${(r.designation||'')===d.value ? 'var(--ph-primary)' : 'var(--ph-text-muted)'};font-size:12px;font-weight:500;cursor:pointer">${_escape(d.label)}</button>`).join('');
+
+      Modal.open({
+        title: isEdit ? `${icon('edit-3')} Edit Employee` : `${icon('user-plus')} New Employee`,
+        body: `
+          <form id="empForm" style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-3)">
+              <div class="ph-form-group">
+                <label class="ph-label">Full Name <span style="color:var(--ph-danger)">*</span></label>
+                <input class="ph-input" name="employee_name" value="${_escape(r.employee_name||'')}" required />
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">Staff Code</label>
+                <input class="ph-input" name="employee_code" value="${_escape(r.employee_code||'')}" placeholder="e.g. PHM-014" />
+              </div>
+            </div>
+
+            <div class="ph-form-group">
+              <label class="ph-label">Designation</label>
+              <div id="empDesigChips" style="display:flex;flex-wrap:wrap;gap:6px">${desigChips}</div>
+              <input type="hidden" name="designation" value="${_escape(r.designation||'')}" />
+              <div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">${icon('info')} Used to pre-fill their role in shift and the login role when you make them a user.</div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--ph-space-3)">
+              <div class="ph-form-group">
+                <label class="ph-label">Phone</label>
+                <input class="ph-input" name="phone" value="${_escape(r.phone||'')}" placeholder="+92 300…" />
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">Email</label>
+                <input class="ph-input" type="email" name="email" value="${_escape(r.email||'')}" placeholder="needed for login" />
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">CNIC</label>
+                <input class="ph-input" name="cnic" value="${_escape(r.cnic||'')}" />
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-3)">
+              <div class="ph-form-group">
+                <label class="ph-label">Joining Date</label>
+                <input class="ph-input" type="date" name="joining_date" value="${_escape((r.joining_date||'').slice(0,10))}" />
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">Default Shift Type</label>
+                <select class="ph-input" name="default_shift_type">
+                  <option value="">—</option>
+                  ${shiftTypes.map(st => `<option value="${_escape(st.name)}" ${(r.default_shift_type||'')===st.name?'selected':''}>${_escape(st.shift_name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="ph-form-group">
+              <label class="ph-label">Pay Type <span style="color:var(--ph-danger)">*</span></label>
+              <div id="empPayTypeRadios" role="radiogroup" style="display:flex;flex-wrap:wrap;gap:6px">
+                ${['Hourly','Salaried','Salaried + OT'].map(pt => {
+                  const selected = (r.pay_type || 'Hourly') === pt;
+                  return `<button type="button" class="emp-paytype-chip" role="radio" aria-checked="${selected}" data-value="${_escape(pt)}"
+                    style="display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--ph-border);background:${selected?'rgba(13,148,136,.1)':'var(--ph-surface-2)'};color:${selected?'var(--ph-primary)':'var(--ph-text-muted)'};font-weight:500;font-size:13px;cursor:pointer">
+                    <span style="width:10px;height:10px;border-radius:50%;border:2px solid ${selected?'var(--ph-primary)':'var(--ph-text-muted)'};background:${selected?'var(--ph-primary)':'transparent'};box-shadow:${selected?'inset 0 0 0 2px #fff':'none'}"></span>
+                    ${_escape(pt)}
+                  </button>`;
+                }).join('')}
+              </div>
+              <input type="hidden" name="pay_type" value="${_escape(r.pay_type || 'Hourly')}" />
+              <div id="empPayTypeHint" style="font-size:11px;color:var(--ph-text-muted);margin-top:6px"></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--ph-space-3)">
+              <div class="ph-form-group" id="empSalaryGroup">
+                <label class="ph-label">Monthly Salary</label>
+                <input class="ph-input" type="number" name="salary" value="${parseFloat(r.salary||0)}" min="0" step="0.01" />
+                <div id="empSalaryHint" style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">&nbsp;</div>
+              </div>
+              <div class="ph-form-group" id="empHourlyGroup">
+                <label class="ph-label" id="empHourlyLabel">Hourly Rate</label>
+                <input class="ph-input" type="number" name="hourly_rate" value="${parseFloat(r.hourly_rate||0)}" min="0" step="0.01" />
+                <div id="empHourlyHint" style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">&nbsp;</div>
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">Photo URL</label>
+                <input class="ph-input" name="photo" value="${_escape(r.photo||'')}" placeholder="/files/…" />
+              </div>
+            </div>
+
+            <div class="ph-form-group">
+              <label class="ph-label">Address</label>
+              <textarea class="ph-input" name="address" rows="2" style="width:100%;box-sizing:border-box;resize:none">${_escape(r.address||'')}</textarea>
+            </div>
+
+            <details style="border:1px solid var(--ph-border);border-radius:8px;padding:8px 12px">
+              <summary style="cursor:pointer;font-weight:500">Emergency Contact</summary>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--ph-space-3);margin-top:var(--ph-space-2)">
+                <input class="ph-input" name="emergency_contact_name" value="${_escape(r.emergency_contact_name||'')}" placeholder="Name" />
+                <input class="ph-input" name="emergency_contact_phone" value="${_escape(r.emergency_contact_phone||'')}" placeholder="Phone" />
+                <input class="ph-input" name="emergency_contact_relation" value="${_escape(r.emergency_contact_relation||'')}" placeholder="Relation" />
+              </div>
+            </details>
+
+            <div class="ph-form-group">
+              <label class="ph-label">Notes</label>
+              <textarea class="ph-input" name="notes" rows="2" style="width:100%;box-sizing:border-box;resize:none">${_escape(r.notes||'')}</textarea>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:8px;font-size:var(--ph-text-sm)">
+              <input type="checkbox" name="active" ${r.active !== 0 ? 'checked' : ''} style="width:16px;height:16px" /> Active
+            </label>
+
+            ${isEdit && r.linked_user ? `
+              <div style="padding:10px 12px;background:rgba(16,185,129,.08);border-radius:8px;font-size:var(--ph-text-sm)">
+                ${icon('user-check')} Linked to login <strong>${_escape(r.linked_user)}</strong>.
+              </div>` : ''}
+          </form>`,
+        footer: `
+          <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
+          ${isEdit && !r.linked_user && r.email ? `<button class="ph-btn ph-btn-info" id="empMakeUserBtn">${icon('user-plus')} Make as User</button>` : ''}
+          <button class="ph-btn ph-btn-primary" id="empSaveBtn">${icon('save')} ${isEdit ? 'Update' : 'Create'}</button>`,
+        size: 'lg',
+      });
+
+      const body = document.getElementById('phModalBody');
+      body.querySelectorAll('.emp-desig-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          body.querySelectorAll('.emp-desig-chip').forEach(c => {
+            c.style.background = 'var(--ph-surface-2)';
+            c.style.color = 'var(--ph-text-muted)';
+          });
+          chip.style.background = 'rgba(13,148,136,.1)';
+          chip.style.color = 'var(--ph-primary)';
+          body.querySelector('input[name=designation]').value = chip.dataset.value;
+        });
+      });
+
+      // ── Pay Type: radio-button toggle + live derivation ───────────
+      const STANDARD_MONTHLY_HOURS = 208;
+      const payTypeInp   = body.querySelector('input[name=pay_type]');
+      const payHint      = body.querySelector('#empPayTypeHint');
+      const salaryInp    = body.querySelector('input[name=salary]');
+      const salaryGroup  = body.querySelector('#empSalaryGroup');
+      const salaryHint   = body.querySelector('#empSalaryHint');
+      const hourlyInp    = body.querySelector('input[name=hourly_rate]');
+      const hourlyLabel  = body.querySelector('#empHourlyLabel');
+      const hourlyHint   = body.querySelector('#empHourlyHint');
+
+      const applyPayType = (pt) => {
+        payTypeInp.value = pt;
+        body.querySelectorAll('.emp-paytype-chip').forEach(chip => {
+          const on = chip.dataset.value === pt;
+          chip.setAttribute('aria-checked', on ? 'true' : 'false');
+          chip.style.background = on ? 'rgba(13,148,136,.1)' : 'var(--ph-surface-2)';
+          chip.style.color      = on ? 'var(--ph-primary)' : 'var(--ph-text-muted)';
+          const dot = chip.querySelector('span');
+          if (dot) {
+            dot.style.border     = `2px solid ${on ? 'var(--ph-primary)' : 'var(--ph-text-muted)'}`;
+            dot.style.background = on ? 'var(--ph-primary)' : 'transparent';
+            dot.style.boxShadow  = on ? 'inset 0 0 0 2px #fff' : 'none';
+          }
+        });
+
+        if (pt === 'Hourly') {
+          salaryGroup.style.opacity = '.5';
+          salaryInp.disabled = true;
+          salaryInp.value = 0;
+          salaryHint.textContent = 'Not paid for hourly staff.';
+          hourlyInp.disabled = false;
+          hourlyLabel.textContent = 'Hourly Rate';
+          hourlyHint.textContent = 'Paid per hour worked. Labor cost = hours × rate.';
+          payHint.textContent = 'Paid for actual hours worked. hourly_rate drives per-shift labor cost directly.';
+        } else if (pt === 'Salaried') {
+          salaryGroup.style.opacity = '1';
+          salaryInp.disabled = false;
+          salaryHint.textContent = 'Fixed monthly salary. Divided by 208h (26×8) for cost allocation.';
+          hourlyInp.disabled = true;
+          hourlyLabel.innerHTML = `Hourly Rate <span style="font-size:10px;color:var(--ph-text-muted);font-weight:normal">(auto · salary ÷ 208)</span>`;
+          hourlyInp.value = Math.round((parseFloat(salaryInp.value || 0) / STANDARD_MONTHLY_HOURS) * 100) / 100;
+          hourlyHint.textContent = 'Auto-derived for cost allocation only — this person is actually paid the flat monthly salary.';
+          payHint.textContent = 'Flat monthly pay. Hourly rate is auto-derived so shift cost reporting still works.';
+        } else { // Salaried + OT
+          salaryGroup.style.opacity = '1';
+          salaryInp.disabled = false;
+          salaryHint.textContent = 'Flat monthly salary covers up to 8h per shift.';
+          hourlyInp.disabled = false;
+          hourlyLabel.innerHTML = `OT Rate per Hour <span style="font-size:10px;color:var(--ph-danger);font-weight:normal">above 8h/shift</span>`;
+          hourlyHint.textContent = 'Only hours beyond 8/shift cost this rate on top of salary. Shift labor cost = max(0, hours − 8) × OT rate.';
+          payHint.textContent = 'Flat monthly salary + overtime paid at OT rate for anything above 8h in a single shift.';
+        }
+      };
+
+      body.querySelectorAll('.emp-paytype-chip').forEach(chip => {
+        chip.addEventListener('click', () => applyPayType(chip.dataset.value));
+      });
+      salaryInp?.addEventListener('input', () => {
+        if (payTypeInp.value === 'Salaried') {
+          hourlyInp.value = Math.round((parseFloat(salaryInp.value || 0) / STANDARD_MONTHLY_HOURS) * 100) / 100;
+        }
+      });
+      applyPayType(payTypeInp.value || 'Hourly');
+
+      document.getElementById('empSaveBtn')?.addEventListener('click', async () => {
+        const f = document.getElementById('empForm');
+        const fd = new FormData(f);
+        const payload = {
+          name: isEdit ? r.name : '',
+          employee_name: (fd.get('employee_name')||'').trim(),
+          employee_code: (fd.get('employee_code')||'').trim(),
+          designation: (fd.get('designation')||'').trim(),
+          phone: (fd.get('phone')||'').trim(),
+          email: (fd.get('email')||'').trim(),
+          cnic: (fd.get('cnic')||'').trim(),
+          joining_date: fd.get('joining_date') || null,
+          default_shift_type: fd.get('default_shift_type') || '',
+          pay_type: fd.get('pay_type') || 'Hourly',
+          hourly_rate: fd.get('hourly_rate') || 0,
+          salary: fd.get('salary') || 0,
+          address: fd.get('address') || '',
+          emergency_contact_name: fd.get('emergency_contact_name') || '',
+          emergency_contact_phone: fd.get('emergency_contact_phone') || '',
+          emergency_contact_relation: fd.get('emergency_contact_relation') || '',
+          photo: fd.get('photo') || '',
+          notes: fd.get('notes') || '',
+          active: fd.get('active') ? 1 : 0,
+        };
+        if (!payload.employee_name) { Toast.warning('Name is required', 'Validation'); return; }
+        const btn = document.getElementById('empSaveBtn');
+        btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`;
+        try {
+          await API.call('pharmacy_pos.pharmacy_pos.api.employee.save_employee', payload);
+          Modal.close();
+          Toast.success(isEdit ? 'Employee updated.' : 'Employee created.');
+          this._load();
+        } catch (err) {
+          Toast.error(err.message, 'Save Failed');
+          btn.disabled = false; btn.innerHTML = `${icon('save')} ${isEdit ? 'Update' : 'Create'}`;
+        }
+      });
+
+      document.getElementById('empMakeUserBtn')?.addEventListener('click', () => {
+        Modal.close();
+        this._makeUser(r);
+      });
+    },
+
+    async _makeUser(emp) {
+      if (!emp) return;
+      if (!emp.email) { Toast.warning('Add an email to this employee first.', 'No Email'); return; }
+      const roleMap = { 'Cashier':'Cashier','Pharmacist':'Pharmacist','Picker':'Picker','Reviewer':'Reviewer','Handover Employee':'Handover Employee','Supervisor':'Pharmacy Manager','Store Manager':'Store Manager','Inventory Manager':'Inventory Manager','Purchase Manager':'Purchase Manager','Accountant':'Accountant','Auditor':'Auditor','Pharmacy Manager':'Pharmacy Manager','Pharmacy Owner':'Pharmacy Owner' };
+      const guessedRole = roleMap[emp.designation] || 'Cashier';
+      Modal.open({
+        title: `${icon('user-plus')} Create Login for ${_escape(emp.employee_name)}`,
+        body: `
+          <div style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+            <div style="padding:10px 12px;background:rgba(59,130,246,.08);border-radius:8px;font-size:var(--ph-text-sm)">
+              ${icon('info')} An account will be created with email <strong>${_escape(emp.email)}</strong>. If a user already exists with this email, we'll link it instead.
+            </div>
+            <div class="ph-form-group">
+              <label class="ph-label">Pharmacy Role to Assign</label>
+              <select class="ph-input" id="mkUserRole">
+                ${['Cashier','Pharmacist','Picker','Reviewer','Handover Employee','Store Manager','Inventory Manager','Purchase Manager','Accountant','Auditor','Pharmacy Manager','Pharmacy Owner'].map(r => `<option value="${_escape(r)}" ${r===guessedRole?'selected':''}>${_escape(r)}</option>`).join('')}
+              </select>
+              <div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">We suggested <strong>${_escape(guessedRole)}</strong> based on their designation.</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:var(--ph-text-sm)">
+              <input type="checkbox" id="mkUserWelcome" checked style="width:16px;height:16px" />
+              Send welcome email so they can set their own password
+            </label>
+          </div>`,
+        footer: `
+          <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
+          <button class="ph-btn ph-btn-primary" id="mkUserSubmit">${icon('user-plus')} Create Login</button>`,
+        size: 'sm',
+      });
+      document.getElementById('mkUserSubmit')?.addEventListener('click', async () => {
+        const role = document.getElementById('mkUserRole').value;
+        const welcome = document.getElementById('mkUserWelcome').checked ? 1 : 0;
+        const btn = document.getElementById('mkUserSubmit');
+        btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`;
+        try {
+          const result = await API.call('pharmacy_pos.pharmacy_pos.api.employee.make_user',
+            { name: emp.name, send_welcome: welcome, role_override: role });
+          Modal.close();
+          Toast.success(result.message || 'Login created.', 'Make as User');
+          this._load();
+        } catch (err) {
+          Toast.error(err.message, 'Failed');
+          btn.disabled = false; btn.innerHTML = `${icon('user-plus')} Create Login`;
+        }
+      });
+    },
+  },
+
 };
 
 /* ================================================================
@@ -20499,6 +27453,8 @@ const App = {
       credit: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
       cash: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
       shifts: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
+      'shift-management': ['Pharmacy Manager','Pharmacy Owner','System Manager'],
+      employees: ['Pharmacy Manager','Pharmacy Owner','System Manager'],
       payments: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
       reports: ['Pharmacy Manager','Pharmacy Owner','Accountant','Auditor','System Manager'],
       'payment-modes': ['Pharmacy Manager','Pharmacy Owner','System Manager'],
@@ -20548,6 +27504,8 @@ const App = {
       .register('/pharmacy/reports/batch',     this._guardedPage('reports',           Pages['reports/batch']))
       .register('/pharmacy/reports',           this._guardedPage('reports',           Pages['reports/sales']))
       .register('/pharmacy/shifts',            this._guardedPage('shifts',            Pages.shifts))
+      .register('/pharmacy/shift-management',  this._guardedPage('shift-management',  Pages['shift-management']))
+      .register('/pharmacy/employees',         this._guardedPage('employees',         Pages.employees))
       .register('/pharmacy/payment-modes',      this._guardedPage('payment-modes',     Pages['payment-modes']))
       .register('/pharmacy/price-lists',       this._guardedPage('price-lists',       Pages['price-lists']))
       .register('/pharmacy/imports',           this._guardedPage('imports',           Pages.imports))

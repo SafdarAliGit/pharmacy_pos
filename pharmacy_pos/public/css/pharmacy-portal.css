@@ -1118,6 +1118,10 @@ body {
 .ph-btn-danger { background: var(--ph-danger); color: #fff; border-color: var(--ph-danger); }
 .ph-btn-danger:hover:not(:disabled) { background: #DC2626; border-color: #DC2626; }
 
+/* Danger outline — red text on white; on hover flips to red bg + white text. */
+.ph-btn-danger-outline { background: #ffffff; color: var(--ph-danger); border-color: var(--ph-danger); }
+.ph-btn-danger-outline:hover:not(:disabled) { background: var(--ph-danger); color: #ffffff; border-color: var(--ph-danger); }
+
 .ph-btn-warning { background: #f59e0b; color: #fff; border-color: #f59e0b; font-weight: 600; }
 .ph-btn-warning:hover:not(:disabled) { background: #d97706; border-color: #d97706; }
 
@@ -1166,6 +1170,78 @@ body {
 .ph-btn-xs { height: 24px; padding: 0 var(--ph-space-2); font-size: 11px; gap: 3px; }
 .ph-btn-sm { height: 32px; padding: 0 var(--ph-space-3); font-size: var(--ph-text-xs); }
 .ph-btn-lg { height: 46px; padding: 0 var(--ph-space-6); font-size: var(--ph-text-md); }
+
+/* ── Action-semantic buttons — uniform across every page ─────────────
+   One color per action type so Edit always looks like Edit, Delete
+   always looks like Delete, etc. Pair any of these with `.ph-btn`
+   (and optionally `.ph-btn-sm` / `.ph-btn-xs`). Icons inherit the
+   button text color so they stay in step automatically. */
+
+.ph-btn-edit {
+  background: #8B5CF6 !important;      /* violet */
+  color: #fff !important;
+  border-color: #8B5CF6 !important;
+  font-weight: 600;
+}
+.ph-btn-edit:hover:not(:disabled) {
+  background: #7C3AED !important;
+  border-color: #7C3AED !important;
+}
+.ph-btn-edit svg { color: #fff; }
+
+.ph-btn-delete {
+  background: #DC2626 !important;      /* red */
+  color: #fff !important;
+  border-color: #DC2626 !important;
+  font-weight: 600;
+}
+.ph-btn-delete:hover:not(:disabled) {
+  background: #B91C1C !important;
+  border-color: #B91C1C !important;
+}
+.ph-btn-delete svg { color: #fff; }
+
+.ph-btn-new {
+  background: #0D9488 !important;      /* teal (brand primary) */
+  color: #fff !important;
+  border-color: #0D9488 !important;
+  font-weight: 600;
+}
+.ph-btn-new:hover:not(:disabled) {
+  background: #0F766E !important;
+  border-color: #0F766E !important;
+}
+.ph-btn-new svg { color: #fff; }
+
+.ph-btn-view {
+  background: #3B82F6 !important;      /* blue */
+  color: #fff !important;
+  border-color: #3B82F6 !important;
+  font-weight: 600;
+}
+.ph-btn-view:hover:not(:disabled) {
+  background: #2563EB !important;
+  border-color: #2563EB !important;
+}
+.ph-btn-view svg { color: #fff; }
+
+/* ── Vibrant gradient button (used for "Edit Profile" in POS Session) ─ */
+.ph-btn-vibrant {
+  background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  font-weight: 700;
+  letter-spacing: .02em;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, .35), 0 1px 3px rgba(236, 72, 153, .25);
+  position: relative;
+}
+.ph-btn-vibrant:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7C3AED 0%, #DB2777 100%) !important;
+  box-shadow: 0 6px 18px rgba(139, 92, 246, .50), 0 2px 6px rgba(236, 72, 153, .35);
+  transform: translateY(-1px);
+}
+.ph-btn-vibrant:active:not(:disabled) { transform: translateY(0) scale(.98); }
+.ph-btn-vibrant svg { color: #fff; }
 
 /* Loading button */
 .ph-btn.is-loading { pointer-events: none; }
@@ -1338,6 +1414,210 @@ body {
 .ph-modal-sm { max-width: 380px; }
 .ph-modal-lg { max-width: 720px; }
 .ph-modal-xl { max-width: 960px; }
+.ph-modal-xxl { max-width: min(1400px, 96vw); }
+
+/* ── OCR Scan button — solid violet accent ───────────────────── */
+.ph-btn-ocr {
+  background: #7C3AED;
+  color: #fff;
+  border: 1px solid #6D28D9;
+  box-shadow: 0 2px 6px rgba(124,58,237,0.30);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background 160ms ease, box-shadow 200ms ease, transform 160ms ease;
+}
+.ph-btn-ocr:hover:not(:disabled) {
+  background: #6D28D9;
+  box-shadow: 0 4px 12px rgba(124,58,237,0.40);
+  transform: translateY(-1px);
+}
+.ph-btn-ocr:active:not(:disabled) { transform: translateY(0); background: #5B21B6; }
+.ph-btn-ocr svg { color: #fff; }
+
+/* ── OCR Wizard: extracted-rows table — responsive, flexible ──── */
+.ph-ocr-rows-wrap {
+  border: 1px solid var(--ph-border);
+  border-radius: 10px;
+  overflow: auto;
+  max-height: min(60vh, 560px);
+  background: var(--ph-surface);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+}
+.ph-ocr-rows-wrap table { width: 100%; min-width: 820px; border-collapse: separate; border-spacing: 0; }
+.ph-ocr-rows-wrap thead th {
+  position: sticky; top: 0; z-index: 2;
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  color: #475569;
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 10px 8px;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+.ph-ocr-rows-wrap tbody td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.ph-ocr-rows-wrap tbody tr:hover td { background: rgba(99,102,241,0.04); }
+.ph-ocr-rows-wrap tbody tr:last-child td { border-bottom: 0; }
+.ph-ocr-rows-wrap .ph-input { width: 100%; min-width: 0; }
+
+/* Row numbering — auto-counts via CSS so the sequence stays correct when
+   rows are inserted / removed without any JS. */
+.ph-ocr-rows-wrap tbody { counter-reset: ocr-rownum; }
+.ph-ocr-rows-wrap tbody tr[data-i] { counter-increment: ocr-rownum; }
+.ph-ocr-rows-wrap .ph-ocr-rownum-col,
+.ph-ocr-rows-wrap .ph-ocr-rownum {
+  width: 38px;
+  min-width: 38px;
+  text-align: center;
+}
+.ph-ocr-rows-wrap .ph-ocr-rownum {
+  font-weight: 600;
+  color: var(--ph-text-secondary);
+  background: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+.ph-ocr-rows-wrap .ph-ocr-rownum::before { content: counter(ocr-rownum); }
+
+/* White-bg "Remove" row button — large, visible, red-on-hover. */
+.ph-ocr-rows-wrap .ph-ocr-remove-col,
+.ph-ocr-rows-wrap .ph-ocr-remove-cell {
+  width: 52px;
+  min-width: 52px;
+  text-align: center;
+}
+.ph-row-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: #ffffff;
+  border: 1px solid var(--ph-border);
+  border-radius: 6px;
+  color: var(--ph-danger, #dc2626);
+  cursor: pointer;
+  box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.ph-row-remove svg { width: 18px; height: 18px; stroke-width: 2.5; }
+.ph-row-remove:hover {
+  background: var(--ph-danger, #dc2626);
+  border-color: var(--ph-danger, #dc2626);
+  color: #ffffff;
+  box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25);
+}
+.ph-row-remove:active { transform: translateY(1px); }
+
+/* OCR Wizard: date cell with inline accept tick.
+   Pending (default) = amber, Accepted (.is-accepted) = teal/primary.
+   Clicking the tick toggles state; editing the <input type=date> resets. */
+.ph-date-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.ph-date-cell > input { flex: 1; min-width: 0; }
+.ph-date-cell .ph-date-accept {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.ph-date-cell .ph-date-accept svg { width: 14px; height: 14px; }
+.ph-date-cell .ph-date-accept:hover { background: rgba(245, 158, 11, 0.22); }
+.ph-date-cell.is-accepted .ph-date-accept {
+  border-color: var(--ph-primary, #0D9488);
+  background: rgba(13, 148, 136, 0.14);
+  color: var(--ph-primary, #0D9488);
+}
+.ph-date-cell.is-accepted > input {
+  border-color: var(--ph-primary, #0D9488);
+  background: rgba(13, 148, 136, 0.04);
+}
+.ph-date-cell .ph-date-pick {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid #C7D2FE;
+  background: #EEF2FF;
+  color: #4F46E5;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.ph-date-cell .ph-date-pick svg { width: 14px; height: 14px; }
+.ph-date-cell .ph-date-pick:hover {
+  background: #4F46E5;
+  border-color: #4F46E5;
+  color: #ffffff;
+}
+
+/* Column-header tool buttons — transparent bg, color on the icon itself.
+   Hover tints the bg with the icon's own hue. */
+.ph-col-tools .ph-col-split,
+.ph-col-tools .ph-col-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  line-height: 1;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.ph-col-tools .ph-col-split svg,
+.ph-col-tools .ph-col-clear svg { width: 14px; height: 14px; }
+.ph-col-tools .ph-col-split { color: #4F46E5; }
+.ph-col-tools .ph-col-split:hover { background: rgba(79, 70, 229, 0.12); border-color: rgba(79, 70, 229, 0.3); }
+.ph-col-tools .ph-col-clear { color: #EF4444; }
+.ph-col-tools .ph-col-clear:hover { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); }
+
+/* Split-dialog inline edit inputs — make the editability obvious with a
+   left-border accent + focus ring. Three colour accents: amber for the
+   source/Before, indigo for After (left side of the split), green for the
+   new destination value. */
+.sp-edit-before, .sp-edit-src, .sp-edit-dst {
+  border-left-width: 3px !important;
+  background: #FAFBFF !important;
+}
+.sp-edit-before { border-left-color: #FCD34D !important; background: #FFFBEB !important; }
+.sp-edit-before:focus {
+  border-color: #D97706 !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15) !important;
+}
+.sp-edit-src { border-left-color: #C7D2FE !important; }
+.sp-edit-src:focus {
+  border-color: #4F46E5 !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15) !important;
+}
+.sp-edit-dst { border-left-color: #86EFAC !important; color: #047857; font-weight: 500; }
+.sp-edit-dst:focus {
+  border-color: #059669 !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15) !important;
+}
 
 .ph-modal-header {
   display: flex;
@@ -1368,6 +1648,34 @@ body {
   flex-shrink: 0;
   background: var(--ph-bg);
 }
+
+/* ── Modal button background colors (scoped — shape/behavior unchanged) ── */
+.ph-modal .ph-btn-primary        { background: var(--ph-primary);  border-color: var(--ph-primary);  color: #fff; }
+.ph-modal .ph-btn-primary:hover:not(:disabled) { background: var(--ph-primary-dark); border-color: var(--ph-primary-dark); }
+
+.ph-modal .ph-btn-secondary      { background: #F1F5F9; border-color: #CBD5E1; color: #334155; }
+.ph-modal .ph-btn-secondary:hover:not(:disabled) { background: #E2E8F0; border-color: #94A3B8; color: #1E293B; }
+
+.ph-modal .ph-btn-ghost          { background: #F8FAFC; border-color: transparent; color: #475569; }
+.ph-modal .ph-btn-ghost:hover:not(:disabled) { background: #E2E8F0; color: #1E293B; }
+
+.ph-modal .ph-btn-success        { background: #059669; border-color: #059669; color: #fff; }
+.ph-modal .ph-btn-success:hover:not(:disabled) { background: #047857; border-color: #047857; }
+
+.ph-modal .ph-btn-danger         { background: #EF4444; border-color: #EF4444; color: #fff; }
+.ph-modal .ph-btn-danger:hover:not(:disabled) { background: #DC2626; border-color: #DC2626; }
+
+.ph-modal .ph-btn-danger-outline { background: #fff;   border-color: #EF4444; color: #DC2626; }
+.ph-modal .ph-btn-danger-outline:hover:not(:disabled) { background: #FEF2F2; border-color: #DC2626; }
+
+.ph-modal .ph-btn-warning        { background: #F59E0B; border-color: #F59E0B; color: #fff; }
+.ph-modal .ph-btn-warning:hover:not(:disabled) { background: #D97706; border-color: #D97706; }
+
+.ph-modal .ph-btn-info           { background: #3B82F6; border-color: #3B82F6; color: #fff; }
+.ph-modal .ph-btn-info:hover:not(:disabled) { background: #2563EB; border-color: #2563EB; }
+
+.ph-modal .ph-btn-slate          { background: #F1F5F9; border-color: #CBD5E1; color: #334155; }
+.ph-modal .ph-btn-slate:hover:not(:disabled) { background: #E2E8F0; border-color: #94A3B8; }
 
 /* ── Modal info cards (readonly metadata row) ───────────────── */
 .ph-info-cards {
@@ -1850,26 +2158,9 @@ body {
 }
 
 /* ── View toggle ─────────────────────────────────────────────── */
-.ph-view-toggle {
-  display: flex;
-  border: 1.5px solid var(--ph-border);
-  border-radius: var(--ph-radius-sm);
-  overflow: hidden;
-}
-.ph-view-btn {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  background: var(--ph-surface);
-  border: none;
-  cursor: pointer;
-  color: var(--ph-text-muted);
-  transition: background var(--ph-transition), color var(--ph-transition);
-}
-.ph-view-btn svg { width: 16px; height: 16px; }
-.ph-view-btn:hover { background: var(--ph-bg); color: var(--ph-text); }
-.ph-view-btn.is-active { background: var(--ph-primary); color: #fff; }
+/* (legacy .ph-view-toggle definitions removed — see the authoritative
+    block near the bottom of the file.  Icon-only toggles elsewhere use
+    their own classes.) */
 
 /* ── Skeleton grid ───────────────────────────────────────────── */
 .ph-med-skeleton-grid {
@@ -2443,15 +2734,38 @@ body {
   flex-shrink: 0;
 }
 .ph-rx-header-title {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   color: #fff;
   font-size: var(--ph-text-sm);
   font-weight: 700;
   letter-spacing: .01em;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.ph-rx-header-title svg { width: 14px; height: 14px; opacity: .9; }
+.ph-rx-header-title svg { width: 14px; height: 14px; opacity: .9; flex-shrink: 0; }
+.ph-rx-header-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #92400E;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  border: 1px solid #FCD34D;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ph-rx-header-alert svg { width: 11px; height: 11px; color: #D97706; opacity: 1; flex-shrink: 0; }
 .ph-rx-collapse-btn {
   display: flex;
   align-items: center;
@@ -2731,6 +3045,22 @@ body {
 }
 .ph-pos-order-body::-webkit-scrollbar { width: 4px; }
 .ph-pos-order-body::-webkit-scrollbar-thumb { background: var(--ph-border-strong); border-radius: 2px; }
+
+/* Pinned action-button footer inside the order card */
+.ph-pos-order-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px var(--ph-space-4) var(--ph-space-3);
+  background: var(--ph-surface);
+  border-top: 1px solid var(--ph-border);
+}
+.ph-pos-order-footer-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 
 /* Compact inner elements for right panel */
 .ph-pos-order-body .ph-label        { font-size: 11px; margin-bottom: 3px; }
@@ -5770,21 +6100,8 @@ body {
   color: #94a3b8;
 }
 
-/* ── Refined view toggle ──────────────────────────────────────── */
-.ph-view-toggle {
-  border-radius: 10px;
-  border: 1.5px solid #e2e8f0;
-  overflow: hidden;
-}
-
-.ph-view-btn {
-  transition: all var(--ph-transition);
-}
-
-.ph-view-btn.is-active {
-  background: var(--ph-grad-primary-soft);
-  color: #fff;
-}
+/* (Another legacy .ph-view-toggle override — removed; the canonical
+    rule lives further down the file.) */
 
 /* ── Premium account autocomplete ────────────────────────────── */
 .ph-acc-ac-panel {
@@ -6278,3 +6595,367 @@ body {
   border-color: #f59e0b;
   color: #92400e;
 }
+
+/* ─── Purchase forms: advanced row drawer + More-options block ─── */
+.pf-more > summary { list-style: none; }
+.pf-more > summary::-webkit-details-marker { display: none; }
+.pf-more > summary::before {
+  content: '▸'; display: inline-block; margin-right: 6px;
+  transition: transform .15s ease;
+}
+.pf-more[open] > summary::before { transform: rotate(90deg); }
+.pf-more .pf-more-field .ph-label { font-size: 11px; margin-bottom: 4px; }
+
+.pf-row-adv > td { border-top: 0 !important; background: var(--ph-surface-2); }
+.pf-row-adv .pf-row-field .ph-label { font-size: 11px; margin-bottom: 4px; display: block; color: var(--ph-text-muted); }
+.pf-row-adv-td { padding: 0 !important; }
+.pf-row-adv-inner {
+  padding: 14px 18px;
+  border-left: 3px solid var(--ph-primary);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.pf-adv-section-label {
+  font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ph-text-muted);
+  display: flex; align-items: center; gap: 6px;
+  padding-top: 4px;
+}
+.pf-adv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+/* Batch card — highlighted so pharmacy users notice it */
+.pf-batch-card {
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.pf-batch-card-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 12px; font-weight: 600; color: #92400e;
+  margin-bottom: 10px;
+}
+.pf-batch-card-head svg { width: 14px; height: 14px; }
+.pf-batch-card-head .pf-batch-hint {
+  font-weight: 400; color: #78350f; opacity: .85; font-size: 11px;
+}
+.pf-batch-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 720px) {
+  .pf-batch-grid { grid-template-columns: 1fr; }
+}
+.po-row-toggle.is-open, .nri-toggle.is-open, .nii-toggle.is-open {
+  color: var(--ph-primary);
+}
+
+/* Modal body generous spacing + sticky footer for long purchase forms */
+.ph-modal-xxl .ph-modal-body { padding: var(--ph-space-5) var(--ph-space-6); }
+
+/* ─── Categories / Item-Group tree view ─── */
+.ph-cat-split {
+  display: grid;
+  grid-template-columns: minmax(360px, 1.3fr) 1fr;
+  gap: var(--ph-space-4);
+  align-items: start;
+}
+@media (max-width: 1024px) {
+  .ph-cat-split { grid-template-columns: 1fr; }
+}
+.ph-cat-left, .ph-cat-right { min-width: 0; }
+.ph-cat-tree-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; margin-bottom: 4px;
+  font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ph-text-muted);
+  border-bottom: 1px solid var(--ph-border);
+}
+.ph-cat-col {
+  width: 110px; text-align: right; font-weight: 500;
+  display: inline-flex; flex-direction: column; align-items: flex-end;
+  color: var(--ph-text);
+}
+.ph-cat-col-sm { width: 72px; }
+.ph-cat-col-sub {
+  font-size: 10px; color: var(--ph-text-muted);
+  font-weight: 400; margin-top: 2px;
+}
+.ph-cat-col-actions { width: 96px; display: flex; justify-content: flex-end; gap: 2px; }
+
+.ph-cat-tree-head .ph-cat-col,
+.ph-cat-tree-head .ph-cat-col-sm { font-weight: 600; color: var(--ph-text-muted); }
+
+.ph-cat-node { border-bottom: 1px solid rgba(0,0,0,.03); }
+.ph-cat-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px 8px 6px;
+  font-size: var(--ph-text-sm);
+  cursor: pointer; border-radius: 6px;
+  transition: background .12s;
+}
+.ph-cat-row:hover { background: var(--ph-surface-2); }
+.ph-cat-node.is-selected > .ph-cat-row {
+  background: rgba(13,148,136,.09);
+  box-shadow: inset 2px 0 0 var(--ph-primary);
+}
+.ph-cat-chev, .ph-cat-chev-placeholder {
+  width: 20px; height: 20px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ph-cat-chev {
+  border: none; background: transparent; cursor: pointer;
+  color: var(--ph-text-muted); padding: 0; border-radius: 4px;
+  transition: color .12s, background .12s, transform .15s;
+}
+.ph-cat-chev:hover { background: rgba(37,99,235,.08); color: var(--ph-primary); }
+
+.ph-cat-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  width: 26px; height: 26px; border-radius: 6px;
+  font-size: 14px;
+  transition: background .12s, color .12s;
+}
+/* Group (folder) — warm amber; opened state shifts to a brighter tone */
+.ph-cat-icon.is-group {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+.ph-cat-icon.is-group.is-open {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+/* Leaf (tag) — teal to match product-ness */
+.ph-cat-icon.is-leaf {
+  color: var(--ph-primary, #0d9488);
+  background: rgba(13, 148, 136, 0.1);
+  border: 1px solid rgba(13, 148, 136, 0.2);
+}
+.ph-cat-node.is-selected > .ph-cat-row .ph-cat-icon.is-group {
+  background: rgba(245, 158, 11, 0.28);
+  border-color: rgba(245, 158, 11, 0.55);
+}
+.ph-cat-node.is-selected > .ph-cat-row .ph-cat-icon.is-leaf {
+  background: rgba(13, 148, 136, 0.2);
+  border-color: rgba(13, 148, 136, 0.45);
+}
+
+/* Warehouse-tree icon colors: group = blue, stock location = teal.
+   Keeps the item-group amber/teal pair visually distinct from warehouses. */
+.ph-cat-icon.is-wh-group {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.25);
+}
+.ph-cat-icon.is-wh-group.is-open {
+  color: #1e40af;
+  background: rgba(37, 99, 235, 0.22);
+  border-color: rgba(37, 99, 235, 0.4);
+}
+.ph-cat-icon.is-wh-leaf {
+  color: #0f766e;
+  background: rgba(15, 118, 110, 0.1);
+  border: 1px solid rgba(15, 118, 110, 0.22);
+}
+.ph-cat-node.is-selected > .ph-cat-row .ph-cat-icon.is-wh-group {
+  background: rgba(37, 99, 235, 0.28);
+  border-color: rgba(37, 99, 235, 0.55);
+}
+.ph-cat-node.is-selected > .ph-cat-row .ph-cat-icon.is-wh-leaf {
+  background: rgba(15, 118, 110, 0.22);
+  border-color: rgba(15, 118, 110, 0.5);
+}
+
+/* Clickable rows in the warehouse detail items table */
+.wh-item-row:hover, .wh-flat-row:hover { background: var(--ph-surface-2); }
+/* Dark-ish text in group names reads better alongside amber folder */
+.ph-cat-node > .ph-cat-row .ph-cat-icon.is-group + * .ph-cat-label,
+.ph-cat-node > .ph-cat-row .ph-cat-icon.is-group ~ .ph-cat-label { font-weight: 600; }
+.ph-cat-label {
+  flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-weight: 500;
+}
+.ph-cat-empty-child {
+  font-size: var(--ph-text-xs); color: var(--ph-text-muted);
+  padding: 4px 0 6px;
+}
+.ph-icon-btn {
+  border: 1px solid transparent; background: transparent;
+  width: 26px; height: 26px; border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--ph-text-muted);
+}
+.ph-icon-btn:hover { background: var(--ph-surface-2); color: var(--ph-text); border-color: var(--ph-border); }
+/* Semantic colors for the row-action icon buttons */
+.ph-icon-btn.cat-add,
+.ph-icon-btn.wh-add    { color: #15803d; }
+.ph-icon-btn.cat-add:hover,
+.ph-icon-btn.wh-add:hover {
+  background: rgba(22, 163, 74, 0.1);
+  color: #166534;
+  border-color: rgba(22, 163, 74, 0.35);
+}
+.ph-icon-btn.cat-edit,
+.ph-icon-btn.wh-edit,
+.ph-icon-btn.cat-item-edit,
+.ph-icon-btn.wh-item-edit   { color: #1d4ed8; }
+.ph-icon-btn.cat-edit:hover,
+.ph-icon-btn.wh-edit:hover,
+.ph-icon-btn.cat-item-edit:hover,
+.ph-icon-btn.wh-item-edit:hover {
+  background: rgba(37, 99, 235, 0.1);
+  color: #1e40af;
+  border-color: rgba(37, 99, 235, 0.35);
+}
+.ph-icon-btn.cat-del,
+.ph-icon-btn.wh-del {
+  color: #991b1b;                         /* deeper red for stronger visual weight */
+  background: rgba(220, 38, 38, 0.06);
+  border-color: rgba(220, 38, 38, 0.18);
+}
+.ph-icon-btn.cat-del svg,
+.ph-icon-btn.wh-del svg {
+  stroke-width: 2.25;                     /* slightly heavier stroke for the trash */
+}
+.ph-icon-btn.cat-del:hover,
+.ph-icon-btn.wh-del:hover {
+  background: rgba(220, 38, 38, 0.16);
+  color: #7f1d1d;
+  border-color: rgba(220, 38, 38, 0.45);
+}
+.ph-icon-btn.wh-ledger,
+.ph-icon-btn.wh-item-ledger { color: #0e7490; }
+.ph-icon-btn.wh-ledger:hover,
+.ph-icon-btn.wh-item-ledger:hover {
+  background: rgba(14, 116, 144, 0.1);
+  color: #155e75;
+  border-color: rgba(14, 116, 144, 0.35);
+}
+
+/* Secondary toolbar (view toggle on the left, ghost actions on the right) */
+.ph-subtoolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--ph-space-3); flex-wrap: wrap;
+  margin: 10px 0 var(--ph-space-4);
+  padding: 8px 10px;
+  background: var(--ph-surface);
+  border: 1px solid var(--ph-border);
+  border-radius: 10px;
+}
+.ph-subtoolbar-right {
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+}
+
+/* Right-pane action bar in category/warehouse detail — never overlap */
+.ph-detail-actions {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+
+/* View toggle (Tree / Cards / Flat) — segmented control, sized to match .ph-btn-sm (32px).
+   Deliberately heavy on explicit resets so legacy rules can't force 34px squares
+   or clip the inner padding/gap. */
+.ph-view-toggle {
+  display: inline-flex;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid var(--ph-border);
+  border-radius: 10px;
+  background: var(--ph-surface-2);
+  overflow: visible;
+}
+.ph-view-toggle .ph-view-btn {
+  width: auto;            /* override legacy 34px */
+  height: auto;           /* override legacy 34px */
+  min-width: 0;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: var(--ph-text-muted);
+  font-size: var(--ph-text-xs);
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 7px;
+  white-space: nowrap;
+  transition: background .12s, color .12s, box-shadow .12s;
+  box-shadow: none;
+}
+.ph-view-toggle .ph-view-btn:hover:not(.is-active) {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--ph-text);
+}
+.ph-view-toggle .ph-view-btn.is-active {
+  background: var(--ph-surface);
+  color: var(--ph-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.ph-view-toggle .ph-view-btn svg {
+  width: 14px; height: 14px; flex-shrink: 0;
+}
+
+/* Card view for categories */
+.ph-cat-card2 {
+  background: var(--ph-surface);
+  border: 1px solid var(--ph-border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+  cursor: pointer; transition: transform .12s, box-shadow .12s, border-color .12s;
+  position: relative;
+}
+.ph-cat-card2:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.08);
+  border-color: var(--ph-primary);
+}
+.ph-cat-card2-top { display: flex; gap: 10px; align-items: flex-start; }
+.ph-cat-card2-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: rgba(13,148,136,.1); color: var(--ph-primary);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.ph-cat-card2-icon.is-group { background: rgba(37,99,235,.1); color: #2563eb; }
+.ph-cat-card2-title { font-weight: 700; font-size: var(--ph-text-base); }
+.ph-cat-card2-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  padding: 10px; background: var(--ph-surface-2); border-radius: 8px;
+  font-size: var(--ph-text-xs);
+}
+.ph-cat-card2-stats > div { display: flex; flex-direction: column; min-width: 0; }
+.ph-cat-card2-stats span { color: var(--ph-text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+.ph-cat-card2-stats strong { font-size: var(--ph-text-sm); color: var(--ph-text); font-weight: 700; }
+.ph-cat-card2-actions {
+  display: flex; gap: 2px; justify-content: flex-end;
+  border-top: 1px solid var(--ph-border); padding-top: 8px;
+}
+
+/* Clickable item rows in the category detail panel */
+.cat-item-row:hover { background: var(--ph-surface-2); }
+.cat-item-row td:first-child { max-width: 320px; }
+.cat-flat-row:hover { background: var(--ph-surface-2); }
+
+/* Grand-total chip shown below each purchase child table */
+.pf-grand-total-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; margin-top: 6px;
+  background: linear-gradient(90deg, rgba(37,99,235,.06), rgba(37,99,235,.02));
+  border: 1px solid var(--ph-border);
+  border-radius: 8px;
+  font-size: var(--ph-text-sm);
+}
+.pf-grand-total-bar .pf-gt-label { color: var(--ph-text-muted); font-weight: 500; }
+.pf-grand-total-bar .pf-gt-value { font-size: var(--ph-text-lg); font-weight: 700; color: var(--ph-primary); }
+.pf-grand-total-bar .pf-gt-meta { font-size: 11px; color: var(--ph-text-muted); }

@@ -36,7 +36,9 @@
   "section_payment_mapping", "payment_mode_accounts",
   "section_printing", "enable_receipt_printing", "receipt_header", "column_break_print", "receipt_footer", "receipt_width_mm",
   "section_ocr", "enable_ocr", "ocr_engine", "ocr_cloud_api_key", "ocr_cloud_region", "ocr_language", "ocr_preprocess", "column_break_ocr", "ocr_default_doctype", "ocr_min_confidence", "ocr_column_keywords",
-  "section_ai", "ai_backend", "ai_model", "ai_endpoint", "ai_api_key", "ai_trigger"
+  "section_ai", "ai_backend", "ai_model", "ai_endpoint", "ai_api_key", "ai_trigger",
+  "section_cash_mgmt", "cash_safe_account", "max_cash_variance", "column_break_cash_mgmt", "cash_drop_approval_threshold", "cash_pickup_approval_threshold",
+  "section_cash_pickup_dest", "pickup_destinations"
  ],
  "fields": [
   {
@@ -433,10 +435,59 @@
    "fieldname": "ai_trigger",
    "fieldtype": "Select",
    "label": "When to use AI",
-   "options": "Only when rule-based parser produces < 2 rows\nAlways\nOnly when user clicks \"Retry with AI\"",
+   "options": "Only when rule-based parser produces < 2 rows\nAlways\nOnly when user clicks \"Fix text with AI\"",
    "default": "Only when rule-based parser produces < 2 rows",
    "depends_on": "eval:doc.ai_backend",
    "description": "Running AI on every scan is slower and (for paid backends) costs money. Running it only on failures keeps the happy path fast."
+  },
+  {
+   "fieldname": "section_cash_mgmt",
+   "fieldtype": "Section Break",
+   "label": "Cash Management"
+  },
+  {
+   "fieldname": "cash_safe_account",
+   "fieldtype": "Link",
+   "label": "Cash Safe Account",
+   "options": "Account",
+   "description": "Destination account for cash drops. Must be a Cash-type account. Required if cash drops are enabled."
+  },
+  {
+   "fieldname": "max_cash_variance",
+   "fieldtype": "Currency",
+   "label": "Max Cash Variance (Fallback)",
+   "default": "0",
+   "description": "Used when the POS Profile has no Write-Off Amount set. Variances above this require supervisor approval."
+  },
+  {
+   "fieldname": "column_break_cash_mgmt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cash_drop_approval_threshold",
+   "fieldtype": "Currency",
+   "label": "Cash Drop Approval Threshold",
+   "default": "0",
+   "description": "Cash drops above this amount require supervisor PIN approval. 0 = always allow."
+  },
+  {
+   "fieldname": "cash_pickup_approval_threshold",
+   "fieldtype": "Currency",
+   "label": "Cash Pickup Approval Threshold",
+   "default": "0",
+   "description": "Cash pickups above this amount require supervisor PIN approval. 0 = always allow."
+  },
+  {
+   "fieldname": "section_cash_pickup_dest",
+   "fieldtype": "Section Break",
+   "label": "Cash Pickup Destinations"
+  },
+  {
+   "fieldname": "pickup_destinations",
+   "fieldtype": "Table",
+   "label": "Pickup Destinations",
+   "options": "Pharmacy Pickup Destination",
+   "description": "Friendly labels (e.g. \"Owner Withdrawal\", \"Pay Supplier\", \"Petty Cash\") that map to GL accounts. Cashier picks from these labels when recording a pickup."
   }
  ],
  "issingle": 1,

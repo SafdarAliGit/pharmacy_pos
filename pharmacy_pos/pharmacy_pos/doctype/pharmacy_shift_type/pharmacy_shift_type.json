@@ -1,0 +1,167 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:shift_name",
+ "creation": "2026-11-26 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "shift_name",
+  "enabled",
+  "color",
+  "column_break_1",
+  "start_time",
+  "end_time",
+  "grace_period_minutes",
+  "section_days",
+  "days_of_week",
+  "section_capacity",
+  "max_employees",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "shift_name",
+   "fieldtype": "Data",
+   "label": "Shift Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "description": "Example: Morning, Evening, Night. Used as the unique ID."
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1,
+   "description": "Uncheck to hide this shift type without deleting it."
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Data",
+   "label": "Badge Color",
+   "default": "#0D9488",
+   "description": "Hex color used for the shift chip in the UI (e.g. #0D9488)."
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "start_time",
+   "fieldtype": "Time",
+   "label": "Start Time",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "end_time",
+   "fieldtype": "Time",
+   "label": "End Time",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "End earlier than start means the shift crosses midnight."
+  },
+  {
+   "fieldname": "grace_period_minutes",
+   "fieldtype": "Int",
+   "label": "Grace Period (minutes)",
+   "default": "0",
+   "description": "Minutes an employee can be late before being flagged."
+  },
+  {
+   "fieldname": "section_days",
+   "fieldtype": "Section Break",
+   "label": "Applicable Days"
+  },
+  {
+   "fieldname": "days_of_week",
+   "fieldtype": "Data",
+   "label": "Days of Week",
+   "description": "Comma-separated day tokens (Mon,Tue,Wed,Thu,Fri,Sat,Sun). The portal renders this as toggle buttons.",
+   "default": "Mon,Tue,Wed,Thu,Fri,Sat"
+  },
+  {
+   "fieldname": "section_capacity",
+   "fieldtype": "Section Break",
+   "label": "Capacity"
+  },
+  {
+   "fieldname": "max_employees",
+   "fieldtype": "Int",
+   "label": "Max Employees",
+   "default": "0",
+   "description": "0 means unlimited. Soft-enforced in the Open Shift dialog."
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-11-26 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Pharmacy Pos",
+ "name": "Pharmacy Shift Type",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Pharmacy Owner",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Pharmacy Manager",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Cashier",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "sort_field": "shift_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "shift_name",
+ "track_changes": 1
+}

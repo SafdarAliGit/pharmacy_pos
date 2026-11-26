@@ -14,6 +14,16 @@
   "column_break_1",
   "opening_time",
   "closing_time",
+  "shift_type",
+  "section_team",
+  "employees",
+  "total_labor_cost",
+  "section_links",
+  "pos_opening_entry",
+  "pos_closing_entry",
+  "column_break_links",
+  "is_legacy",
+  "blind_close_used",
   "section_cash",
   "opening_cash",
   "total_sales",
@@ -22,7 +32,14 @@
   "total_orders",
   "expected_closing_cash",
   "actual_closing_cash",
+  "closing_cash_counted",
   "cash_variance",
+  "section_cash_count",
+  "cash_counts",
+  "section_transactions",
+  "transactions",
+  "section_approvals",
+  "approvals",
   "section_notes",
   "notes"
  ],
@@ -75,6 +92,69 @@
    "label": "Closing Time"
   },
   {
+   "fieldname": "shift_type",
+   "fieldtype": "Link",
+   "label": "Shift Type",
+   "options": "Pharmacy Shift Type",
+   "description": "Optional. Set when the shift is opened so working hours are compared against scheduled timings."
+  },
+  {
+   "fieldname": "section_team",
+   "fieldtype": "Section Break",
+   "label": "Team Working This Shift"
+  },
+  {
+   "fieldname": "employees",
+   "fieldtype": "Table",
+   "label": "Employees",
+   "options": "Pharmacy Shift Employee",
+   "description": "Picked at shift open; each row records join/leave time and computed working hours on close."
+  },
+  {
+   "fieldname": "total_labor_cost",
+   "fieldtype": "Currency",
+   "label": "Total Labor Cost",
+   "read_only": 1,
+   "description": "Sum of per-employee labor_cost (hours × hourly rate). Computed on shift close."
+  },
+  {
+   "fieldname": "section_links",
+   "fieldtype": "Section Break",
+   "label": "POS Session"
+  },
+  {
+   "fieldname": "pos_opening_entry",
+   "fieldtype": "Link",
+   "label": "POS Opening Entry",
+   "options": "POS Opening Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pos_closing_entry",
+   "fieldtype": "Link",
+   "label": "POS Closing Entry",
+   "options": "POS Closing Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_links",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_legacy",
+   "fieldtype": "Check",
+   "label": "Legacy (pre-POS Session)",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "blind_close_used",
+   "fieldtype": "Check",
+   "label": "Closed with Blind Cash Count",
+   "read_only": 1
+  },
+  {
    "fieldname": "section_cash",
    "fieldtype": "Section Break",
    "label": "Cash Summary"
@@ -120,9 +200,54 @@
    "label": "Actual Closing Cash"
   },
   {
+   "default": "0",
+   "fieldname": "closing_cash_counted",
+   "fieldtype": "Currency",
+   "label": "Counted Cash (Denomination Sum)",
+   "read_only": 1
+  },
+  {
    "fieldname": "cash_variance",
    "fieldtype": "Currency",
    "label": "Cash Variance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_cash_count",
+   "fieldtype": "Section Break",
+   "label": "Cash Denomination Count",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "cash_counts",
+   "fieldtype": "Table",
+   "label": "Denomination Breakdown",
+   "options": "Pharmacy Shift Cash Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_transactions",
+   "fieldtype": "Section Break",
+   "label": "Cash Transactions"
+  },
+  {
+   "fieldname": "transactions",
+   "fieldtype": "Table",
+   "label": "Drops / Pickups / No-Sales",
+   "options": "Pharmacy Shift Transaction",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_approvals",
+   "fieldtype": "Section Break",
+   "label": "Supervisor Approvals",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "approvals",
+   "fieldtype": "Table",
+   "label": "Approval Audit Log",
+   "options": "Pharmacy Shift Approval",
    "read_only": 1
   },
   {
@@ -138,7 +263,7 @@
  ],
  "issingle": 0,
  "links": [],
- "modified": "2026-11-14 00:00:00.000000",
+ "modified": "2026-11-25 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Pharmacy Pos",
  "name": "Pharmacy Shift",

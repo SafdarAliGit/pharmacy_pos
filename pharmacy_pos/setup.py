@@ -8,6 +8,8 @@ def after_install():
 	_allow_fractional_uoms()
 	_try_install_ocr_deps()
 	_ensure_supplier_ocr_field()
+	_ensure_supervisor_pin_fields()
+	_ensure_pos_profile_denom_field()
 
 
 def after_migrate():
@@ -17,6 +19,72 @@ def after_migrate():
 	_set_mode_of_payment_accounts()
 	_allow_fractional_uoms()
 	_ensure_supplier_ocr_field()
+	_ensure_supervisor_pin_fields()
+	_ensure_pos_profile_denom_field()
+
+
+def _ensure_supervisor_pin_fields():
+	"""Add PIN + lockout tracking fields on User.
+
+	The PIN is stored as a Password fieldtype — Frappe bcrypts it on save and
+	never returns it over any API. Lockout bookkeeping is kept alongside so a
+	compromised terminal can't brute-force a manager PIN.
+	"""
+	try:
+		from frappe.custom.doctype.custom_field.custom_field import create_custom_field
+		create_custom_field("User", {
+			"fieldname":   "pharmacy_supervisor_pin",
+			"label":       "Pharmacy Supervisor PIN",
+			"fieldtype":   "Password",
+			"insert_after": "mute_sounds",
+			"description": "4–6 digit PIN used to approve variance overrides, no-sales, and above-threshold cash ops at the POS terminal. Hashed at rest.",
+			"read_only":   0,
+			"hidden":      0,
+		})
+		create_custom_field("User", {
+			"fieldname":    "pharmacy_pin_locked_until",
+			"label":        "Supervisor PIN Locked Until",
+			"fieldtype":    "Datetime",
+			"insert_after": "pharmacy_supervisor_pin",
+			"description":  "Set by the PIN verifier after too many failed attempts.",
+			"read_only":    1,
+			"hidden":       1,
+		})
+		create_custom_field("User", {
+			"fieldname":    "pharmacy_pin_fail_count",
+			"label":        "Supervisor PIN Fail Count",
+			"fieldtype":    "Int",
+			"insert_after": "pharmacy_pin_locked_until",
+			"read_only":    1,
+			"hidden":       1,
+		})
+		create_custom_field("User", {
+			"fieldname":    "pharmacy_pin_first_fail_time",
+			"label":        "Supervisor PIN First Fail At",
+			"fieldtype":    "Datetime",
+			"insert_after": "pharmacy_pin_fail_count",
+			"read_only":    1,
+			"hidden":       1,
+		})
+	except Exception:
+		pass
+
+
+def _ensure_pos_profile_denom_field():
+	"""Toggle on POS Profile that decides whether the close screen shows a
+	cash denomination grid (default ON) or a single counted-amount input."""
+	try:
+		from frappe.custom.doctype.custom_field.custom_field import create_custom_field
+		create_custom_field("POS Profile", {
+			"fieldname":    "enable_denomination_count",
+			"label":        "Enable Cash Denomination Count at Close",
+			"fieldtype":    "Check",
+			"default":      "1",
+			"insert_after": "write_off_limit",
+			"description":  "When ON, the close-shift screen shows a per-denomination count grid for cash. OFF = single amount input.",
+		})
+	except Exception:
+		pass
 
 
 def _ensure_supplier_ocr_field():

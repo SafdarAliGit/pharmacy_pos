@@ -3,6 +3,69 @@ from frappe import _
 from frappe.utils import cint, flt, today, add_days, nowtime
 
 
+# ──────────────────────────────────────────────────────────────────────
+#  Item-row helpers — shared by PO / PR / PI create endpoints
+# ──────────────────────────────────────────────────────────────────────
+
+_ITEM_OPTIONAL_FIELDS = (
+	"warehouse",
+	"description",
+	"cost_center",
+	"project",
+	"item_tax_template",
+)
+
+
+def _apply_optional_item_fields(row_dict, it):
+	"""Copy optional per-item fields (warehouse/discount/etc.) from the payload
+	`it` onto the child-table dict `row_dict` when present.  Also handles the
+	discount pair so the total discount is consistent."""
+	for f in _ITEM_OPTIONAL_FIELDS:
+		val = it.get(f)
+		if val:
+			row_dict[f] = val
+	disc_pct = flt(it.get("discount_percentage") or 0)
+	disc_amt = flt(it.get("discount_amount") or 0)
+	if disc_pct:
+		row_dict["discount_percentage"] = disc_pct
+	if disc_amt and not disc_pct:
+		row_dict["discount_amount"] = disc_amt
+
+
+def _resolve_or_create_batch(item_code, batch_id, expiry_date="", mfg_date="", supplier=""):
+	"""Return the Batch doc `name` for (item_code, batch_id), creating one if
+	missing.  Empty batch_id returns ''."""
+	batch_id = (batch_id or "").strip()
+	if not batch_id:
+		return ""
+	existing = frappe.db.get_value("Batch", {"batch_id": batch_id, "item": item_code}, "name")
+	if existing:
+		return existing
+	b = frappe.new_doc("Batch")
+	b.item               = item_code
+	b.batch_id           = batch_id
+	if expiry_date:
+		b.expiry_date        = expiry_date
+	if mfg_date:
+		b.manufacturing_date = mfg_date
+	if supplier:
+		b.supplier           = supplier
+	b.flags.ignore_permissions = True
+	b.insert()
+	return b.name
+
+
+def _apply_header_extras(doc, extras, allowed):
+	"""Set header-level fields on `doc` from the `extras` dict, filtered by
+	`allowed` (a tuple of field names)."""
+	if not extras:
+		return
+	for f in allowed:
+		val = extras.get(f)
+		if val not in (None, ""):
+			setattr(doc, f, val)
+
+
 def _get_company():
 	try:
 		s = frappe.get_single("Pharmacy Settings")
@@ -46,20 +109,54 @@ def _get_buying_price_list():
 	return pl or "Standard Buying"
 
 
+_SUPPLIER_SORTS = {
+	"name_asc":   "s.supplier_name ASC",
+	"name_desc":  "s.supplier_name DESC",
+	"balance_desc": "balance DESC, s.supplier_name ASC",
+	"balance_asc":  "balance ASC, s.supplier_name ASC",
+	"po_desc":    "po_count DESC, s.supplier_name ASC",
+	"recent":     "last_po_date DESC, s.supplier_name ASC",
+	"created_desc": "s.creation DESC",
+}
+
+
 @frappe.whitelist()
-def get_suppliers(search="", page=1, page_size=20):
-	"""List suppliers with basic info."""
+def get_suppliers(search="", group="", supplier_type="", status="active",
+                  sort_by="name_asc", page=1, page_size=20):
+	"""List suppliers with rich metadata.
+
+	`status` — active | disabled | all
+	`sort_by` — one of _SUPPLIER_SORTS keys
+	"""
 	page = max(1, cint(page))
 	page_size = min(max(1, cint(page_size)), 100)
 	offset = (page - 1) * page_size
 
-	conds = ["s.disabled = 0"]
+	conds = []
 	vals = {}
-	if search:
-		conds.append("(s.supplier_name LIKE %(sq)s OR s.name LIKE %(sq)s)")
-		vals["sq"] = f"%{search}%"
+	status = (status or "active").lower()
+	if status == "active":
+		conds.append("s.disabled = 0")
+	elif status == "disabled":
+		conds.append("s.disabled = 1")
+	# "all" → no filter
 
-	where = " AND ".join(conds)
+	if search:
+		conds.append(
+			"(s.supplier_name LIKE %(sq)s OR s.name LIKE %(sq)s "
+			"OR s.mobile_no LIKE %(sq)s OR s.email_id LIKE %(sq)s)"
+		)
+		vals["sq"] = f"%{search}%"
+	if group:
+		conds.append("s.supplier_group = %(grp)s")
+		vals["grp"] = group
+	if supplier_type:
+		conds.append("s.supplier_type = %(styp)s")
+		vals["styp"] = supplier_type
+
+	where = (" AND ".join(conds)) if conds else "1=1"
+	order = _SUPPLIER_SORTS.get(sort_by, _SUPPLIER_SORTS["name_asc"])
+
 	total = frappe.db.sql(
 		f"SELECT COUNT(*) FROM `tabSupplier` s WHERE {where}", vals
 	)[0][0]
@@ -67,22 +164,169 @@ def get_suppliers(search="", page=1, page_size=20):
 	rows = frappe.db.sql(
 		f"""
 		SELECT s.name, s.supplier_name, s.supplier_group, s.country,
-		       s.supplier_type, s.default_currency,
+		       s.supplier_type, s.default_currency, s.mobile_no, s.email_id,
+		       s.disabled, s.creation,
 		       (SELECT COUNT(*) FROM `tabPurchase Order` po
 		        WHERE po.supplier = s.name AND po.docstatus = 1) AS po_count,
+		       (SELECT MAX(po.transaction_date) FROM `tabPurchase Order` po
+		        WHERE po.supplier = s.name AND po.docstatus = 1) AS last_po_date,
 		       COALESCE((SELECT SUM(pi.outstanding_amount)
 		        FROM `tabPurchase Invoice` pi
 		        WHERE pi.supplier = s.name AND pi.docstatus = 1
 		          AND pi.outstanding_amount > 0), 0) AS balance
 		FROM `tabSupplier` s
 		WHERE {where}
-		ORDER BY s.supplier_name ASC
+		ORDER BY {order}
 		LIMIT %(lim)s OFFSET %(off)s
 		""",
 		{**vals, "lim": page_size, "off": offset},
 		as_dict=True,
 	)
+	for r in rows:
+		r["last_po_date"] = str(r["last_po_date"]) if r.get("last_po_date") else ""
+		r["creation"]     = str(r["creation"])[:10] if r.get("creation") else ""
 	return {"suppliers": rows, "total": int(total), "page": page}
+
+
+@frappe.whitelist()
+def get_supplier_filter_options():
+	"""Dropdown options for the Suppliers page filter bar."""
+	groups = frappe.db.sql(
+		"""
+		SELECT sg.name, COUNT(s.name) AS cnt
+		FROM `tabSupplier Group` sg
+		LEFT JOIN `tabSupplier` s ON s.supplier_group = sg.name AND s.disabled = 0
+		WHERE sg.is_group = 0
+		GROUP BY sg.name
+		ORDER BY sg.name
+		""",
+		as_dict=True,
+	)
+	types = frappe.db.sql(
+		"""SELECT DISTINCT supplier_type FROM `tabSupplier`
+		   WHERE supplier_type IS NOT NULL AND supplier_type != ''
+		   ORDER BY supplier_type""",
+		as_dict=True,
+	)
+	return {
+		"groups": groups,
+		"types":  [t["supplier_type"] for t in types],
+	}
+
+
+@frappe.whitelist()
+def get_supplier_detail(name):
+	"""Full supplier profile — info, running totals, recent POs/PIs/payments."""
+	if not frappe.db.exists("Supplier", name):
+		frappe.throw(_("Supplier not found"))
+
+	s = frappe.get_doc("Supplier", name)
+
+	totals = frappe.db.sql(
+		"""
+		SELECT
+			(SELECT COUNT(*) FROM `tabPurchase Order` po
+			 WHERE po.supplier = %(n)s AND po.docstatus = 1) AS po_count,
+			(SELECT COUNT(*) FROM `tabPurchase Receipt` pr
+			 WHERE pr.supplier = %(n)s AND pr.docstatus = 1) AS pr_count,
+			(SELECT COUNT(*) FROM `tabPurchase Invoice` pi
+			 WHERE pi.supplier = %(n)s AND pi.docstatus = 1) AS pi_count,
+			(SELECT COALESCE(SUM(pi.grand_total), 0) FROM `tabPurchase Invoice` pi
+			 WHERE pi.supplier = %(n)s AND pi.docstatus = 1) AS lifetime_purchases,
+			(SELECT COALESCE(SUM(pi.outstanding_amount), 0) FROM `tabPurchase Invoice` pi
+			 WHERE pi.supplier = %(n)s AND pi.docstatus = 1
+			   AND pi.outstanding_amount > 0) AS outstanding,
+			(SELECT COALESCE(SUM(pi.outstanding_amount), 0) FROM `tabPurchase Invoice` pi
+			 WHERE pi.supplier = %(n)s AND pi.docstatus = 1
+			   AND pi.outstanding_amount > 0
+			   AND pi.due_date IS NOT NULL AND pi.due_date < CURDATE()) AS overdue,
+			(SELECT COALESCE(SUM(pe.paid_amount), 0) FROM `tabPayment Entry` pe
+			 WHERE pe.party_type = 'Supplier' AND pe.party = %(n)s
+			   AND pe.payment_type = 'Pay' AND pe.docstatus = 1) AS lifetime_paid,
+			(SELECT MAX(po.transaction_date) FROM `tabPurchase Order` po
+			 WHERE po.supplier = %(n)s AND po.docstatus = 1) AS last_po_date,
+			(SELECT MAX(pe.posting_date) FROM `tabPayment Entry` pe
+			 WHERE pe.party_type = 'Supplier' AND pe.party = %(n)s
+			   AND pe.payment_type = 'Pay' AND pe.docstatus = 1) AS last_payment_date
+		""",
+		{"n": name},
+		as_dict=True,
+	)[0]
+
+	recent_pos = frappe.db.sql(
+		"""SELECT po.name, po.transaction_date, po.grand_total,
+		          po.currency, po.status, po.docstatus
+		   FROM `tabPurchase Order` po
+		   WHERE po.supplier = %(n)s AND po.docstatus < 2
+		   ORDER BY po.transaction_date DESC, po.name DESC
+		   LIMIT 10""",
+		{"n": name},
+		as_dict=True,
+	)
+	recent_pis = frappe.db.sql(
+		"""SELECT pi.name, pi.posting_date, pi.due_date, pi.grand_total,
+		          pi.outstanding_amount, pi.currency, pi.status, pi.docstatus,
+		          pi.bill_no
+		   FROM `tabPurchase Invoice` pi
+		   WHERE pi.supplier = %(n)s AND pi.docstatus < 2
+		   ORDER BY pi.posting_date DESC, pi.name DESC
+		   LIMIT 10""",
+		{"n": name},
+		as_dict=True,
+	)
+	recent_payments = frappe.db.sql(
+		"""SELECT pe.name, pe.posting_date, pe.paid_amount,
+		          pe.mode_of_payment, pe.remarks
+		   FROM `tabPayment Entry` pe
+		   WHERE pe.party_type = 'Supplier' AND pe.party = %(n)s
+		     AND pe.payment_type = 'Pay' AND pe.docstatus = 1
+		   ORDER BY pe.posting_date DESC, pe.name DESC
+		   LIMIT 10""",
+		{"n": name},
+		as_dict=True,
+	)
+
+	for r in recent_pos:
+		r["transaction_date"] = str(r["transaction_date"]) if r.get("transaction_date") else ""
+	for r in recent_pis:
+		r["posting_date"] = str(r["posting_date"]) if r.get("posting_date") else ""
+		r["due_date"]     = str(r["due_date"])     if r.get("due_date")     else ""
+	for r in recent_payments:
+		r["posting_date"] = str(r["posting_date"]) if r.get("posting_date") else ""
+
+	for k in ("last_po_date", "last_payment_date"):
+		totals[k] = str(totals[k]) if totals.get(k) else ""
+
+	return {
+		"name":           s.name,
+		"supplier_name":  s.supplier_name,
+		"supplier_group": s.supplier_group or "",
+		"supplier_type":  s.supplier_type or "",
+		"country":        s.country or "",
+		"mobile_no":      s.mobile_no or "",
+		"email_id":       s.email_id or "",
+		"tax_id":         getattr(s, "tax_id", "") or "",
+		"disabled":       cint(s.disabled or 0),
+		"default_currency": s.default_currency or "",
+		"creation":       str(s.creation)[:10] if s.creation else "",
+		"totals":         totals,
+		"recent_pos":     recent_pos,
+		"recent_pis":     recent_pis,
+		"recent_payments": recent_payments,
+	}
+
+
+@frappe.whitelist()
+def toggle_supplier_disabled(name, disabled=1):
+	"""Enable / disable a supplier."""
+	if not frappe.db.exists("Supplier", name):
+		frappe.throw(_("Supplier not found"))
+	doc = frappe.get_doc("Supplier", name)
+	doc.disabled = 1 if cint(disabled) else 0
+	doc.flags.ignore_permissions = True
+	doc.save()
+	frappe.db.commit()
+	return {"name": doc.name, "disabled": cint(doc.disabled)}
 
 
 @frappe.whitelist()
@@ -254,7 +498,8 @@ def get_purchase_receipt_detail(name):
 
 
 @frappe.whitelist()
-def create_supplier(supplier_name, supplier_group="", mobile_no="", email_id="", country=""):
+def create_supplier(supplier_name, supplier_group="", supplier_type="",
+                    mobile_no="", email_id="", country="", tax_id=""):
 	"""Create a new Supplier."""
 	supplier_name = (supplier_name or "").strip()
 	if not supplier_name:
@@ -269,9 +514,13 @@ def create_supplier(supplier_name, supplier_group="", mobile_no="", email_id="",
 	doc.supplier_group = supplier_group or (
 		frappe.db.get_value("Supplier Group", {"is_group": 0}, "name") or "All Supplier Groups"
 	)
+	if supplier_type:
+		doc.supplier_type = supplier_type
 	doc.mobile_no = (mobile_no or "").strip()
-	doc.email_id = (email_id or "").strip()
-	doc.country = country or ""
+	doc.email_id  = (email_id  or "").strip()
+	doc.country   = country or ""
+	if tax_id:
+		doc.tax_id = tax_id
 	doc.flags.ignore_permissions = True
 	doc.insert()
 	frappe.db.commit()
@@ -279,7 +528,8 @@ def create_supplier(supplier_name, supplier_group="", mobile_no="", email_id="",
 
 
 @frappe.whitelist()
-def update_supplier(name, supplier_name, mobile_no="", email_id="", country=""):
+def update_supplier(name, supplier_name, supplier_group="", supplier_type="",
+                    mobile_no="", email_id="", country="", tax_id=""):
 	"""Update an existing Supplier."""
 	supplier_name = (supplier_name or "").strip()
 	if not supplier_name:
@@ -287,10 +537,15 @@ def update_supplier(name, supplier_name, mobile_no="", email_id="", country=""):
 
 	doc = frappe.get_doc("Supplier", name)
 	doc.supplier_name = supplier_name
+	if supplier_group:
+		doc.supplier_group = supplier_group
+	if supplier_type:
+		doc.supplier_type = supplier_type
 	doc.mobile_no = (mobile_no or "").strip()
-	doc.email_id = (email_id or "").strip()
+	doc.email_id  = (email_id  or "").strip()
 	if country:
 		doc.country = country
+	doc.tax_id = tax_id or ""
 	doc.flags.ignore_permissions = True
 	doc.save()
 	frappe.db.commit()
@@ -333,6 +588,7 @@ def get_items_for_po(search="", supplier="", page=1, page_size=30):
 	rows = frappe.db.sql(
 		f"""
 		SELECT i.name AS item_code, i.item_name, i.stock_uom AS uom,
+		       COALESCE(i.has_batch_no, 0) AS has_batch_no,
 		       COALESCE(i.last_purchase_rate, 0) AS last_purchase_rate,
 		       COALESCE(i.standard_rate, 0) AS standard_rate,
 		       {pl_col}
@@ -383,9 +639,107 @@ def get_warehouses():
 
 
 @frappe.whitelist()
-def create_purchase_order(supplier, items, delivery_date=None, notes="", warehouse=""):
-	"""Create a draft Purchase Order following conventions."""
-	items = frappe.parse_json(items) if isinstance(items, str) else items
+def get_purchase_form_lookups():
+	"""One call returns every lookup list the PO/PR/PI forms need so the SPA
+	doesn't fan out N GETs on every "New Purchase" click."""
+	company = _get_company()
+
+	def _safe(doctype, fields, filters=None, order_by="name asc", limit=200):
+		try:
+			return frappe.get_all(doctype, fields=fields, filters=filters or {},
+			                       order_by=order_by, limit=limit)
+		except Exception:
+			return []
+
+	taxes_templates = _safe(
+		"Purchase Taxes and Charges Template",
+		["name", "title", "is_default", "disabled"],
+		filters={"disabled": 0, "company": company} if company else {"disabled": 0},
+	)
+	cost_centers = _safe(
+		"Cost Center",
+		["name", "cost_center_name"],
+		filters={"is_group": 0, "disabled": 0, "company": company} if company else {"is_group": 0, "disabled": 0},
+	)
+	projects = _safe(
+		"Project",
+		["name", "project_name", "status"],
+		filters={"status": ["in", ["Open", "Overdue"]]},
+	)
+	item_tax_templates = _safe(
+		"Item Tax Template",
+		["name", "title"],
+		filters={"disabled": 0, "company": company} if company else {"disabled": 0},
+	)
+	letter_heads = _safe(
+		"Letter Head",
+		["name"],
+		filters={"disabled": 0},
+	)
+	payment_terms_templates = _safe(
+		"Payment Terms Template",
+		["name"],
+	)
+	terms = _safe(
+		"Terms and Conditions",
+		["name", "title"],
+		filters={"disabled": 0, "buying": 1},
+	)
+
+	return {
+		"company":                 company,
+		"default_warehouse":       _get_warehouse(),
+		"taxes_templates":         taxes_templates,
+		"cost_centers":            cost_centers,
+		"projects":                projects,
+		"item_tax_templates":      item_tax_templates,
+		"letter_heads":            letter_heads,
+		"payment_terms_templates": payment_terms_templates,
+		"terms":                   terms,
+	}
+
+
+@frappe.whitelist()
+def get_item_batches(item_code, search=""):
+	"""Return existing batches for an item (for inline batch-picker on PR/PI)."""
+	if not item_code:
+		return []
+	conds = ["b.item = %(ic)s", "b.disabled = 0"]
+	vals  = {"ic": item_code}
+	if search:
+		conds.append("(b.batch_id LIKE %(sq)s OR b.name LIKE %(sq)s)")
+		vals["sq"] = f"%{search}%"
+	where = " AND ".join(conds)
+	return frappe.db.sql(
+		f"""
+		SELECT b.name, b.batch_id, b.expiry_date, b.manufacturing_date
+		FROM `tabBatch` b
+		WHERE {where}
+		ORDER BY COALESCE(b.expiry_date, '9999-12-31') ASC, b.creation DESC
+		LIMIT 50
+		""",
+		vals,
+		as_dict=True,
+	)
+
+
+_PO_HEADER_EXTRAS = (
+	"taxes_and_charges", "tc_name", "cost_center", "project",
+	"letter_head", "apply_discount_on",
+	"additional_discount_percentage", "discount_amount",
+)
+
+
+@frappe.whitelist()
+def create_purchase_order(supplier, items, delivery_date=None, notes="", warehouse="", extras=None):
+	"""Create a draft Purchase Order following conventions.
+
+	`extras` is an optional dict of header-level overrides: taxes_and_charges,
+	tc_name, cost_center, project, letter_head, apply_discount_on,
+	additional_discount_percentage, discount_amount.
+	"""
+	items  = frappe.parse_json(items)  if isinstance(items, str)  else items
+	extras = frappe.parse_json(extras) if isinstance(extras, str) else (extras or {})
 	if not items:
 		frappe.throw(_("At least one item is required"))
 	if not supplier:
@@ -407,13 +761,15 @@ def create_purchase_order(supplier, items, delivery_date=None, notes="", warehou
 	doc.buying_price_list = buying_price_list
 	doc.terms             = notes or ""
 
+	_apply_header_extras(doc, extras, _PO_HEADER_EXTRAS)
+
 	for it in items:
 		item_code = it.get("item_code")
 		if not item_code:
 			continue
 		uom = it.get("uom") or frappe.db.get_value("Item", item_code, "stock_uom") or "Nos"
 		item_wh = it.get("warehouse") or warehouse
-		doc.append("items", {
+		row = {
 			"item_code":          item_code,
 			"item_name":          it.get("item_name") or frappe.db.get_value("Item", item_code, "item_name") or item_code,
 			"qty":                flt(it.get("qty", 1)),
@@ -421,9 +777,11 @@ def create_purchase_order(supplier, items, delivery_date=None, notes="", warehou
 			"stock_uom":          frappe.db.get_value("Item", item_code, "stock_uom") or uom,
 			"conversion_factor":  flt(it.get("conversion_factor") or 1),
 			"rate":               flt(it.get("rate") or it.get("last_purchase_rate") or 0),
-			"schedule_date":      delivery_date,
+			"schedule_date":      it.get("schedule_date") or delivery_date,
 			"warehouse":          item_wh,
-		})
+		}
+		_apply_optional_item_fields(row, it)
+		doc.append("items", row)
 
 	doc.flags.ignore_permissions = True
 	doc.flags.ignore_mandatory   = True
@@ -984,10 +1342,13 @@ def get_purchase_invoice_detail(name):
 
 
 @frappe.whitelist()
-def create_purchase_invoice_from_pr(pr_name, items=None):
+def create_purchase_invoice_from_pr(pr_name, items=None, extras=None):
 	"""
 	Create a draft Purchase Invoice from a submitted Purchase Receipt.
 	items: optional list of {item_code, qty, rate} to allow rate adjustments.
+	extras: optional header-level fields (bill_no, bill_date, due_date,
+	        remarks, taxes_and_charges, tc_name, cost_center, project,
+	        letter_head, payment_terms_template, additional_discount_*).
 	"""
 	pr = frappe.get_doc("Purchase Receipt", pr_name)
 	if pr.docstatus != 1:
@@ -1002,7 +1363,8 @@ def create_purchase_invoice_from_pr(pr_name, items=None):
 	if existing:
 		frappe.throw(_(f"An invoice already exists for {pr_name}: {existing[0][0]}"))
 
-	items = frappe.parse_json(items) if isinstance(items, str) else (items or [])
+	items  = frappe.parse_json(items)  if isinstance(items, str)  else (items or [])
+	extras = frappe.parse_json(extras) if isinstance(extras, str) else (extras or {})
 	rate_map = {}
 	for it in items:
 		if it.get("item_code"):
@@ -1017,9 +1379,13 @@ def create_purchase_invoice_from_pr(pr_name, items=None):
 	pi = frappe.new_doc("Purchase Invoice")
 	pi.supplier          = pr.supplier
 	pi.company           = company
-	pi.posting_date      = today()
+	pi.posting_date      = extras.get("posting_date") or today()
 	pi.currency          = pr.currency
 	pi.buying_price_list = pr.buying_price_list or buying_pl
+
+	_apply_header_extras(pi, extras, _PI_HEADER_EXTRAS)
+	if extras.get("bill_no") and not pi.bill_date:
+		pi.bill_date = extras.get("bill_date") or pi.posting_date
 
 	for pr_item in pr.items:
 		override = rate_map.get(pr_item.item_code, {})
@@ -1063,13 +1429,26 @@ def submit_purchase_invoice(name):
 	return {"name": pi.name, "status": pi.status}
 
 
+_PR_HEADER_EXTRAS = (
+	"bill_no", "bill_date",
+	"taxes_and_charges", "tc_name", "cost_center", "project",
+	"letter_head", "remarks", "apply_discount_on",
+	"additional_discount_percentage", "discount_amount",
+)
+
+
 @frappe.whitelist()
-def create_standalone_purchase_receipt_draft(supplier, posting_date, warehouse, items):
+def create_standalone_purchase_receipt_draft(supplier, posting_date, warehouse, items, extras=None):
 	"""
 	Create a draft Purchase Receipt without a source Purchase Order.
-	items: JSON list of {item_code, item_name, qty, rate, uom}
+	items: JSON list of {item_code, item_name, qty, rate, uom, warehouse,
+	                      discount_percentage, discount_amount, item_tax_template,
+	                      cost_center, project, description}
+	extras: optional header-level overrides (bill_no, bill_date, taxes_and_charges,
+	        tc_name, cost_center, project, letter_head, remarks, additional_discount_*).
 	"""
-	items = frappe.parse_json(items) if isinstance(items, str) else (items or [])
+	items  = frappe.parse_json(items)  if isinstance(items, str)  else (items or [])
+	extras = frappe.parse_json(extras) if isinstance(extras, str) else (extras or {})
 	if not items:
 		frappe.throw(_("At least one item is required"))
 
@@ -1083,6 +1462,9 @@ def create_standalone_purchase_receipt_draft(supplier, posting_date, warehouse, 
 	pr.posting_date      = posting_date or today()
 	pr.posting_time      = nowtime()
 	pr.buying_price_list = buying_pl
+	pr.set_warehouse     = def_wh
+
+	_apply_header_extras(pr, extras, _PR_HEADER_EXTRAS)
 
 	for it in items:
 		item_code = it.get("item_code")
@@ -1092,18 +1474,33 @@ def create_standalone_purchase_receipt_draft(supplier, posting_date, warehouse, 
 		if qty <= 0:
 			continue
 		item_doc = frappe.get_cached_doc("Item", item_code)
-		pr.append("items", {
+
+		batch_no = ""
+		if cint(item_doc.has_batch_no) and (it.get("batch_no") or it.get("batch_id")):
+			batch_no = _resolve_or_create_batch(
+				item_code,
+				it.get("batch_no") or it.get("batch_id"),
+				it.get("expiry_date") or "",
+				it.get("mfg_date") or "",
+				supplier,
+			)
+
+		row = {
 			"item_code":         item_code,
 			"item_name":         it.get("item_name") or item_doc.item_name,
 			"qty":               qty,
 			"received_qty":      qty,
 			"uom":               it.get("uom") or item_doc.stock_uom,
 			"stock_uom":         item_doc.stock_uom,
-			"conversion_factor": 1,
+			"conversion_factor": flt(it.get("conversion_factor") or 1),
 			"rate":              flt(it.get("rate") or 0),
 			"amount":            flt(it.get("rate") or 0) * qty,
-			"warehouse":         def_wh,
-		})
+			"warehouse":         it.get("warehouse") or def_wh,
+		}
+		if batch_no:
+			row["batch_no"] = batch_no
+		_apply_optional_item_fields(row, it)
+		pr.append("items", row)
 
 	if not pr.items:
 		frappe.throw(_("No valid items provided"))
@@ -1115,17 +1512,35 @@ def create_standalone_purchase_receipt_draft(supplier, posting_date, warehouse, 
 	return {"name": pr.name, "status": pr.status}
 
 
+_PI_HEADER_EXTRAS = (
+	"bill_no", "bill_date", "due_date",
+	"taxes_and_charges", "tc_name", "cost_center", "project",
+	"letter_head", "remarks",
+	"payment_terms_template", "apply_discount_on",
+	"additional_discount_percentage", "discount_amount",
+	"update_stock", "is_paid",
+)
+
+
 @frappe.whitelist()
-def create_standalone_purchase_invoice(supplier, posting_date, supplier_invoice_no, items):
+def create_standalone_purchase_invoice(supplier, posting_date, supplier_invoice_no, items, extras=None, warehouse=""):
 	"""
 	Create a draft Purchase Invoice without a source Purchase Receipt.
-	items: JSON list of {item_code, item_name, qty, rate, uom}
+	items: JSON list of {item_code, item_name, qty, rate, uom, warehouse,
+	                     batch_no, mfg_date, expiry_date,
+	                     discount_percentage, discount_amount,
+	                     item_tax_template, cost_center, project, description}
+	extras: header-level fields (bill_no, bill_date, due_date,
+	        taxes_and_charges, tc_name, cost_center, project, letter_head,
+	        remarks, payment_terms_template, additional_discount_*).
 	"""
-	items = frappe.parse_json(items) if isinstance(items, str) else (items or [])
+	items  = frappe.parse_json(items)  if isinstance(items, str)  else (items or [])
+	extras = frappe.parse_json(extras) if isinstance(extras, str) else (extras or {})
 	if not items:
 		frappe.throw(_("At least one item is required"))
 
 	company   = _get_company()
+	def_wh    = warehouse or _get_warehouse()
 	buying_pl = _get_buying_price_list()
 
 	pi = frappe.new_doc("Purchase Invoice")
@@ -1137,6 +1552,12 @@ def create_standalone_purchase_invoice(supplier, posting_date, supplier_invoice_
 		pi.bill_no   = supplier_invoice_no
 		pi.bill_date = posting_date or today()
 
+	_apply_header_extras(pi, extras, _PI_HEADER_EXTRAS)
+
+	update_stock = cint(getattr(pi, "update_stock", 0) or extras.get("update_stock") or 0)
+	if update_stock and not getattr(pi, "set_warehouse", None):
+		pi.set_warehouse = def_wh
+
 	for it in items:
 		item_code = it.get("item_code")
 		if not item_code:
@@ -1146,16 +1567,33 @@ def create_standalone_purchase_invoice(supplier, posting_date, supplier_invoice_
 			continue
 		item_doc = frappe.get_cached_doc("Item", item_code)
 		rate = flt(it.get("rate") or 0)
-		pi.append("items", {
+
+		batch_no = ""
+		if cint(item_doc.has_batch_no) and (it.get("batch_no") or it.get("batch_id")):
+			batch_no = _resolve_or_create_batch(
+				item_code,
+				it.get("batch_no") or it.get("batch_id"),
+				it.get("expiry_date") or "",
+				it.get("mfg_date") or "",
+				supplier,
+			)
+
+		row = {
 			"item_code":         item_code,
 			"item_name":         it.get("item_name") or item_doc.item_name,
 			"qty":               qty,
 			"uom":               it.get("uom") or item_doc.stock_uom,
 			"stock_uom":         item_doc.stock_uom,
-			"conversion_factor": 1,
+			"conversion_factor": flt(it.get("conversion_factor") or 1),
 			"rate":              rate,
 			"amount":            rate * qty,
-		})
+		}
+		if update_stock:
+			row["warehouse"] = it.get("warehouse") or def_wh
+		if batch_no:
+			row["batch_no"] = batch_no
+		_apply_optional_item_fields(row, it)
+		pi.append("items", row)
 
 	if not pi.items:
 		frappe.throw(_("No valid items provided"))

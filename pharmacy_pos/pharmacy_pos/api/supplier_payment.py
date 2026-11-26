@@ -70,7 +70,8 @@ def pay_supplier(supplier, invoices, amount, mode_of_payment,
                  remarks="", client_uuid=""):
     """
     Create and submit a Payment Entry (payment_type=Pay) for the given supplier invoices.
-    reference_no / reference_date are required when mode_of_payment type is Bank.
+    reference_no / reference_date are required for any mode_of_payment whose
+    type is not Cash (Bank, cheque, card, wallet, etc.).
     client_uuid prevents double-submission.
     """
     _check_permission()
@@ -124,13 +125,13 @@ def pay_supplier(supplier, invoices, amount, mode_of_payment,
     pe.party_name      = (
         frappe.db.get_value("Supplier", supplier, "supplier_name") or supplier
     )
-    # Validate bank reference fields
+    # Reference No / Date are mandatory for any non-Cash mode of payment
     mop_type = frappe.db.get_value("Mode of Payment", mode_of_payment, "type") or ""
-    if mop_type == "Bank":
+    if mop_type and mop_type != "Cash":
         if not cstr(reference_no).strip():
-            frappe.throw(_("Reference No is mandatory for Bank payments"))
+            frappe.throw(_("Reference No is mandatory for non-Cash payments"))
         if not reference_date:
-            frappe.throw(_("Reference Date is mandatory for Bank payments"))
+            frappe.throw(_("Reference Date is mandatory for non-Cash payments"))
 
     pe.company         = company
     pe.posting_date    = posting_date or today()

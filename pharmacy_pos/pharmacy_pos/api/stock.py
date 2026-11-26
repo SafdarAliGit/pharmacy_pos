@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.utils import cint, flt, add_days, today
 
 
@@ -82,6 +83,50 @@ def get_warehouses():
 		as_dict=True,
 	)
 	return rows
+
+
+@frappe.whitelist()
+def get_batch_summary(warehouse=""):
+	"""Aggregated counts for the Batch & Expiry page KPI tiles.
+
+	Buckets by days-to-expiry: expired / ≤30d / ≤90d / future / no-expiry.
+	Warehouse filter is optional — when supplied, only batches with qty in
+	that warehouse are counted.
+	"""
+	warehouse_join = ""
+	warehouse_where = ""
+	values = {}
+	if warehouse:
+		warehouse_join = "INNER JOIN `tabBin` b ON b.item_code = bt.item AND b.warehouse = %(wh)s"
+		warehouse_where = "AND b.actual_qty > 0"
+		values["wh"] = warehouse
+
+	rows = frappe.db.sql(
+		f"""
+		SELECT
+		  COUNT(*) AS total,
+		  SUM(CASE WHEN bt.expiry_date IS NULL THEN 1 ELSE 0 END) AS no_expiry,
+		  SUM(CASE WHEN bt.expiry_date IS NOT NULL AND bt.expiry_date < CURDATE() THEN 1 ELSE 0 END) AS expired,
+		  SUM(CASE WHEN bt.expiry_date IS NOT NULL AND bt.expiry_date >= CURDATE()
+		            AND DATEDIFF(bt.expiry_date, CURDATE()) <= 30 THEN 1 ELSE 0 END) AS expiring_30,
+		  SUM(CASE WHEN bt.expiry_date IS NOT NULL AND bt.expiry_date >= CURDATE()
+		            AND DATEDIFF(bt.expiry_date, CURDATE()) > 30
+		            AND DATEDIFF(bt.expiry_date, CURDATE()) <= 90 THEN 1 ELSE 0 END) AS expiring_90,
+		  SUM(CASE WHEN bt.expiry_date IS NOT NULL AND DATEDIFF(bt.expiry_date, CURDATE()) > 90 THEN 1 ELSE 0 END) AS future_safe
+		FROM `tabBatch` bt
+		{warehouse_join}
+		WHERE bt.disabled = 0 {warehouse_where}
+		""",
+		values, as_dict=True,
+	)[0] or {}
+	return {
+		"total":        int(rows.get("total") or 0),
+		"expired":      int(rows.get("expired") or 0),
+		"expiring_30":  int(rows.get("expiring_30") or 0),
+		"expiring_90":  int(rows.get("expiring_90") or 0),
+		"future_safe":  int(rows.get("future_safe") or 0),
+		"no_expiry":    int(rows.get("no_expiry") or 0),
+	}
 
 
 @frappe.whitelist()
@@ -489,3 +534,386 @@ def delete_stock_transfer(name):
 	frappe.delete_doc("Stock Entry", name)
 	frappe.db.commit()
 	return {"name": name}
+
+
+# ──────────────────────────────────────────────────────────────────────
+#  Warehouse tree + stats + ledger + CRUD
+#  Powers /pharmacy/warehouses (tree / cards / flat + detail + ledger).
+# ──────────────────────────────────────────────────────────────────────
+
+def _wh_subtree_stats(names):
+	"""Batch stats for a list of warehouse names, aggregated across each
+	node's subtree via lft/rgt.  Returns {name: stats_dict}."""
+	if not names:
+		return {}
+
+	meta_rows = frappe.db.sql(
+		"""SELECT name, warehouse_name, parent_warehouse, is_group, city,
+		          warehouse_type, lft, rgt,
+		          COALESCE(disabled, 0) AS disabled
+		   FROM `tabWarehouse` WHERE name IN %(names)s""",
+		{"names": tuple(names)}, as_dict=True,
+	)
+	meta = {r.name: r for r in meta_rows}
+
+	direct_rows = frappe.db.sql(
+		"""SELECT b.warehouse AS w,
+		          COUNT(DISTINCT b.item_code) AS items,
+		          COALESCE(SUM(b.actual_qty), 0)   AS qty,
+		          COALESCE(SUM(b.stock_value), 0)  AS value
+		   FROM `tabBin` b
+		   WHERE b.warehouse IN %(names)s
+		   GROUP BY b.warehouse""",
+		{"names": tuple(names)}, as_dict=True,
+	)
+	direct = {r.w: r for r in direct_rows}
+
+	child_rows = frappe.db.sql(
+		"""SELECT parent_warehouse AS w, COUNT(*) AS cnt
+		   FROM `tabWarehouse`
+		   WHERE parent_warehouse IN %(names)s AND name != parent_warehouse
+		   GROUP BY parent_warehouse""",
+		{"names": tuple(names)}, as_dict=True,
+	)
+	children = {r.w: int(r.cnt) for r in child_rows}
+
+	out = {}
+	for name, m in meta.items():
+		# Subtree sum via nested set (lft/rgt)
+		if m.lft is None or m.rgt is None:
+			d = direct.get(name) or {}
+			out[name] = {
+				"name":             m.name,
+				"warehouse_name":   m.warehouse_name,
+				"parent_warehouse": m.parent_warehouse or "",
+				"is_group":         int(m.is_group or 0),
+				"disabled":         int(m.disabled or 0),
+				"city":             m.city or "",
+				"warehouse_type":   m.warehouse_type or "",
+				"children":         children.get(name, 0),
+				"direct_items":     int(d.get("items") or 0),
+				"total_items":      int(d.get("items") or 0),
+				"stock_qty":        flt(d.get("qty")   or 0),
+				"stock_value":      flt(d.get("value") or 0),
+			}
+			continue
+		row = frappe.db.sql(
+			"""SELECT COUNT(DISTINCT b.item_code) AS items,
+			          COALESCE(SUM(b.actual_qty), 0)  AS qty,
+			          COALESCE(SUM(b.stock_value), 0) AS value
+			   FROM `tabWarehouse` w_sub
+			   LEFT JOIN `tabBin` b ON b.warehouse = w_sub.name
+			   WHERE w_sub.lft >= %(lft)s AND w_sub.rgt <= %(rgt)s""",
+			{"lft": m.lft, "rgt": m.rgt}, as_dict=True,
+		)
+		r = row[0] if row else {}
+		d = direct.get(name) or {}
+		out[name] = {
+			"name":             m.name,
+			"warehouse_name":   m.warehouse_name,
+			"parent_warehouse": m.parent_warehouse or "",
+			"is_group":         int(m.is_group or 0),
+			"disabled":         int(m.disabled or 0),
+			"city":             m.city or "",
+			"warehouse_type":   m.warehouse_type or "",
+			"children":         children.get(name, 0),
+			"direct_items":     int(d.get("items") or 0),
+			"total_items":      int(r.get("items") or 0),
+			"stock_qty":        flt(r.get("qty")   or 0),
+			"stock_value":      flt(r.get("value") or 0),
+		}
+	return out
+
+
+@frappe.whitelist()
+def get_warehouse_tree(parent="", include_stats=1):
+	"""Children of `parent`.  Blank parent returns true roots.  Each node
+	includes subtree-aggregated stats for the tree-grid display."""
+	include_stats = cint(include_stats)
+	if not parent:
+		rows = frappe.db.sql(
+			"""SELECT name FROM `tabWarehouse`
+			   WHERE (parent_warehouse IS NULL OR parent_warehouse = '' OR parent_warehouse = name)
+			   ORDER BY warehouse_name ASC""",
+			as_dict=True,
+		)
+	else:
+		rows = frappe.db.sql(
+			"""SELECT name FROM `tabWarehouse`
+			   WHERE parent_warehouse = %(p)s AND name != %(p)s
+			   ORDER BY warehouse_name ASC""",
+			{"p": parent}, as_dict=True,
+		)
+	names = [r.name for r in rows]
+	if not include_stats:
+		return [{"name": n} for n in names]
+	stats = _wh_subtree_stats(names) if names else {}
+	return [stats[n] for n in names if n in stats]
+
+
+@frappe.whitelist()
+def get_warehouse_detail(name, item_search=""):
+	"""Full warehouse detail: metadata, aggregated stats, breadcrumb path,
+	and a sample of direct items (first 100, optionally filtered) with
+	stock qty, value, and primary barcode for quick identification."""
+	if not name or not frappe.db.exists("Warehouse", name):
+		frappe.throw(_("Warehouse not found"))
+
+	stats_map = _wh_subtree_stats([name])
+	base = stats_map.get(name) or {}
+
+	# Breadcrumb up to root
+	path, cur, seen = [], name, set()
+	while cur and cur not in seen:
+		seen.add(cur)
+		parent = frappe.db.get_value("Warehouse", cur, "parent_warehouse")
+		path.append(cur)
+		if not parent or parent == cur:
+			break
+		cur = parent
+	path.reverse()
+
+	# Direct items (Bin rows for this warehouse)
+	conds = ["b.warehouse = %(w)s"]
+	vals  = {"w": name}
+	q = (item_search or "").strip()
+	if q:
+		conds.append(
+			"(b.item_code LIKE %(q)s OR i.item_name LIKE %(q)s "
+			"OR EXISTS (SELECT 1 FROM `tabItem Barcode` ib WHERE ib.parent = i.name AND ib.barcode LIKE %(q)s))"
+		)
+		vals["q"] = f"%{q}%"
+	where = " AND ".join(conds)
+
+	items = frappe.db.sql(
+		f"""
+		SELECT b.item_code, i.item_name, i.stock_uom,
+		       COALESCE(i.has_batch_no, 0) AS has_batch_no,
+		       COALESCE(i.safety_stock, 0) AS safety_stock,
+		       b.actual_qty, b.reserved_qty, b.ordered_qty,
+		       b.stock_value, COALESCE(b.valuation_rate, 0) AS valuation_rate,
+		       (SELECT barcode FROM `tabItem Barcode` WHERE parent = i.name ORDER BY idx LIMIT 1) AS primary_barcode
+		FROM `tabBin` b
+		LEFT JOIN `tabItem` i ON i.name = b.item_code
+		WHERE {where}
+		ORDER BY i.item_name ASC
+		LIMIT 100
+		""",
+		vals, as_dict=True,
+	)
+
+	return {
+		**base,
+		"breadcrumb":          path,
+		"direct_items_sample": items,
+		"item_search":         q,
+	}
+
+
+@frappe.whitelist()
+def get_warehouse_ledger(warehouse, item_code="", from_date="", to_date="",
+                          voucher_type="", page=1, page_size=100):
+	"""Stock Ledger Entries for a warehouse (and descendants when the
+	warehouse is a group) with optional item / voucher-type / date filters.
+
+	Returns rows in chronological order with running qty + value columns so
+	the UI can show the ledger exactly like ERPNext's Stock Ledger report.
+	"""
+	if not warehouse or not frappe.db.exists("Warehouse", warehouse):
+		frappe.throw(_("Warehouse not found"))
+
+	page      = max(1, cint(page))
+	page_size = min(max(1, cint(page_size)), 500)
+	offset    = (page - 1) * page_size
+
+	# If `warehouse` is a group, include its descendants via lft/rgt
+	meta = frappe.db.get_value("Warehouse", warehouse,
+	                            ["is_group", "lft", "rgt"], as_dict=True)
+	if meta and cint(meta.is_group) and meta.lft and meta.rgt:
+		desc = frappe.db.sql(
+			"""SELECT name FROM `tabWarehouse`
+			   WHERE lft >= %(l)s AND rgt <= %(r)s""",
+			{"l": meta.lft, "r": meta.rgt}, as_dict=True,
+		)
+		wh_list = [d.name for d in desc] or [warehouse]
+	else:
+		wh_list = [warehouse]
+
+	conds = ["sle.docstatus = 1", "sle.warehouse IN %(whs)s", "sle.is_cancelled = 0"]
+	vals  = {"whs": tuple(wh_list)}
+	if item_code:
+		conds.append("sle.item_code = %(c)s")
+		vals["c"] = item_code
+	if voucher_type:
+		conds.append("sle.voucher_type = %(vt)s")
+		vals["vt"] = voucher_type
+	if from_date:
+		conds.append("sle.posting_date >= %(fd)s")
+		vals["fd"] = from_date
+	if to_date:
+		conds.append("sle.posting_date <= %(td)s")
+		vals["td"] = to_date
+	where = " AND ".join(conds)
+
+	total = frappe.db.sql(
+		f"SELECT COUNT(*) FROM `tabStock Ledger Entry` sle WHERE {where}",
+		vals,
+	)[0][0]
+
+	rows = frappe.db.sql(
+		f"""
+		SELECT sle.name, sle.posting_date, sle.posting_time,
+		       sle.item_code, i.item_name, i.stock_uom,
+		       sle.warehouse, sle.batch_no, sle.voucher_type, sle.voucher_no,
+		       sle.actual_qty, sle.qty_after_transaction,
+		       sle.valuation_rate, sle.stock_value,
+		       sle.incoming_rate, sle.outgoing_rate
+		FROM `tabStock Ledger Entry` sle
+		LEFT JOIN `tabItem` i ON i.name = sle.item_code
+		WHERE {where}
+		ORDER BY sle.posting_date DESC, sle.posting_time DESC, sle.creation DESC
+		LIMIT %(lim)s OFFSET %(off)s
+		""",
+		{**vals, "lim": page_size, "off": offset},
+		as_dict=True,
+	)
+
+	# Summary for the filtered range
+	summary = frappe.db.sql(
+		f"""
+		SELECT
+		  COALESCE(SUM(CASE WHEN sle.actual_qty > 0 THEN sle.actual_qty ELSE 0 END), 0) AS qty_in,
+		  COALESCE(SUM(CASE WHEN sle.actual_qty < 0 THEN -sle.actual_qty ELSE 0 END), 0) AS qty_out,
+		  COUNT(DISTINCT sle.voucher_no) AS vouchers
+		FROM `tabStock Ledger Entry` sle WHERE {where}
+		""",
+		vals, as_dict=True,
+	)
+	s = summary[0] if summary else {}
+
+	return {
+		"entries":   rows,
+		"total":     int(total),
+		"page":      page,
+		"page_size": page_size,
+		"summary": {
+			"qty_in":   flt(s.get("qty_in")   or 0),
+			"qty_out":  flt(s.get("qty_out")  or 0),
+			"vouchers": int(s.get("vouchers") or 0),
+		},
+		"warehouses_scoped": wh_list,
+	}
+
+
+@frappe.whitelist()
+def get_warehouse_voucher_types(warehouse=""):
+	"""Return the distinct voucher types posted into this warehouse — used
+	to populate the ledger's filter dropdown."""
+	if not warehouse:
+		return []
+	rows = frappe.db.sql(
+		"""SELECT DISTINCT voucher_type FROM `tabStock Ledger Entry`
+		   WHERE warehouse = %(w)s AND docstatus = 1 AND is_cancelled = 0
+		   ORDER BY voucher_type""",
+		{"w": warehouse},
+	)
+	return [r[0] for r in rows if r and r[0]]
+
+
+@frappe.whitelist()
+def create_warehouse(warehouse_name, parent_warehouse="", is_group=0,
+                     warehouse_type="", city=""):
+	"""Create a new Warehouse under the given parent group."""
+	warehouse_name = (warehouse_name or "").strip()
+	if not warehouse_name:
+		frappe.throw(_("Warehouse name is required"))
+
+	parent = (parent_warehouse or "").strip()
+	if parent and not frappe.db.exists("Warehouse", parent):
+		frappe.throw(_("Parent warehouse '{0}' does not exist").format(parent))
+
+	doc = frappe.new_doc("Warehouse")
+	doc.warehouse_name   = warehouse_name
+	doc.parent_warehouse = parent or None
+	doc.is_group         = cint(is_group)
+	if warehouse_type:
+		doc.warehouse_type = warehouse_type
+	if city:
+		doc.city = city
+	doc.flags.ignore_permissions = True
+	doc.insert()
+	frappe.db.commit()
+	return _wh_subtree_stats([doc.name]).get(doc.name) or {
+		"name": doc.name, "warehouse_name": doc.warehouse_name,
+		"parent_warehouse": doc.parent_warehouse or "",
+		"is_group": int(doc.is_group or 0),
+		"disabled": 0, "city": doc.city or "",
+		"warehouse_type": doc.warehouse_type or "",
+		"children": 0, "direct_items": 0, "total_items": 0,
+		"stock_qty": 0, "stock_value": 0,
+	}
+
+
+@frappe.whitelist()
+def update_warehouse(name, warehouse_name="", parent_warehouse=None,
+                     is_group=None, disabled=None, warehouse_type=None, city=None):
+	"""Rename / move / toggle / enable-disable a warehouse."""
+	if not name or not frappe.db.exists("Warehouse", name):
+		frappe.throw(_("Warehouse not found"))
+
+	doc = frappe.get_doc("Warehouse", name)
+	new_name = (warehouse_name or "").strip()
+	if new_name and new_name != doc.warehouse_name:
+		doc.warehouse_name = new_name
+	if parent_warehouse is not None:
+		np = (parent_warehouse or "").strip()
+		if np and np == doc.name:
+			frappe.throw(_("A warehouse cannot be its own parent"))
+		if np and not frappe.db.exists("Warehouse", np):
+			frappe.throw(_("Parent warehouse '{0}' does not exist").format(np))
+		doc.parent_warehouse = np or None
+	if is_group is not None:
+		new_ig = cint(is_group)
+		if doc.is_group and not new_ig:
+			if frappe.db.exists("Warehouse", {"parent_warehouse": doc.name}):
+				frappe.throw(_("Cannot convert — this warehouse still has children. Move them first."))
+		doc.is_group = new_ig
+	if disabled is not None:
+		doc.disabled = cint(disabled)
+	if warehouse_type is not None:
+		doc.warehouse_type = warehouse_type or None
+	if city is not None:
+		doc.city = city or None
+
+	doc.flags.ignore_permissions = True
+	doc.save()
+	frappe.db.commit()
+	return _wh_subtree_stats([doc.name]).get(doc.name) or {}
+
+
+@frappe.whitelist()
+def delete_warehouse(name):
+	"""Delete a warehouse only if empty (no children and no stock)."""
+	if not name or not frappe.db.exists("Warehouse", name):
+		frappe.throw(_("Warehouse not found"))
+	if frappe.db.exists("Warehouse", {"parent_warehouse": name}):
+		frappe.throw(_("Cannot delete — this warehouse has child warehouses. Move or delete them first."))
+	# Any Bin with non-zero qty or any posted SLE blocks deletion
+	has_qty = frappe.db.sql(
+		"SELECT 1 FROM `tabBin` WHERE warehouse = %(w)s AND (actual_qty != 0 OR reserved_qty != 0) LIMIT 1",
+		{"w": name},
+	)
+	if has_qty:
+		frappe.throw(_("Cannot delete — this warehouse still has stock on hand."))
+	has_sle = frappe.db.sql(
+		"SELECT 1 FROM `tabStock Ledger Entry` WHERE warehouse = %(w)s AND docstatus = 1 AND is_cancelled = 0 LIMIT 1",
+		{"w": name},
+	)
+	if has_sle:
+		frappe.throw(_("Cannot delete — this warehouse has stock ledger entries. Mark it disabled instead."))
+
+	# Also drop zero-qty Bin rows so the Warehouse delete passes cleanly
+	frappe.db.sql("DELETE FROM `tabBin` WHERE warehouse = %(w)s", {"w": name})
+	frappe.delete_doc("Warehouse", name, ignore_permissions=True, delete_permanently=True)
+	frappe.db.commit()
+	return {"name": name, "deleted": True}

@@ -54,6 +54,15 @@ def get_settings():
 		"ai_endpoint":             getattr(s, 'ai_endpoint', '') or 'http://localhost:11434',
 		"ai_trigger":              getattr(s, 'ai_trigger', '') or 'Only when rule-based parser produces < 2 rows',
 		"ai_api_key_set":          bool(_has_password(s.name, 'ai_api_key')),
+		# Cash management (Phase 2)
+		"cash_safe_account":              getattr(s, 'cash_safe_account', '') or '',
+		"max_cash_variance":              flt(getattr(s, 'max_cash_variance', 0) or 0),
+		"cash_drop_approval_threshold":   flt(getattr(s, 'cash_drop_approval_threshold', 0) or 0),
+		"cash_pickup_approval_threshold": flt(getattr(s, 'cash_pickup_approval_threshold', 0) or 0),
+		"pickup_destinations": [
+			{"label": d.label, "account": d.account}
+			for d in (s.pickup_destinations or []) if d.label and d.account
+		],
 	}
 
 
@@ -64,6 +73,25 @@ def _has_password(docname, fieldname):
 		return bool(get_decrypted_password("Pharmacy Settings", docname, fieldname, raise_exception=False))
 	except Exception:
 		return False
+
+
+@frappe.whitelist()
+def list_accounts(search="", account_type="", limit=100):
+	"""List non-group active accounts (across companies) for Pharmacy Settings dropdowns.
+	Readable by anyone who can read Pharmacy Settings; no permission gate beyond login.
+	"""
+	filters = {"is_group": 0, "disabled": 0}
+	if account_type:
+		filters["account_type"] = account_type
+	if search:
+		filters["name"] = ["like", f"%{search}%"]
+	return frappe.get_all(
+		"Account",
+		filters=filters,
+		fields=["name", "account_type", "company"],
+		order_by="name asc",
+		limit=cint(limit) or 100,
+	)
 
 
 @frappe.whitelist()
@@ -91,6 +119,9 @@ def save_settings(settings):
 		"ocr_column_keywords",
 		"ocr_engine", "ocr_cloud_region",
 		"ai_backend", "ai_model", "ai_endpoint", "ai_trigger",
+		# Cash management (Phase 2)
+		"cash_safe_account", "max_cash_variance",
+		"cash_drop_approval_threshold", "cash_pickup_approval_threshold",
 	}
 	# Password fields: only overwrite when the client sent a non-empty value, so
 	# saving other settings doesn't accidentally wipe a previously-stored key.
@@ -100,6 +131,15 @@ def save_settings(settings):
 			setattr(s, key, val)
 		elif key in password_fields and val:
 			setattr(s, key, val)
+
+	# Child table: pickup_destinations — replace in one shot if provided
+	if "pickup_destinations" in data and isinstance(data["pickup_destinations"], list):
+		s.set("pickup_destinations", [])
+		for row in data["pickup_destinations"]:
+			label = (row.get("label") or "").strip()
+			account = (row.get("account") or "").strip()
+			if label and account:
+				s.append("pickup_destinations", {"label": label, "account": account})
 
 	s.flags.ignore_permissions = True
 	s.save()
