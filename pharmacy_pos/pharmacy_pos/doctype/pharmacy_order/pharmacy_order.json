@@ -44,6 +44,7 @@
   "notes",
   "cancelled_reason",
   "section_rx",
+  "patient_name",
   "doctor_name",
   "doctor_reg_no",
   "col_break_rx",
@@ -291,6 +292,11 @@
    "fieldtype": "Section Break",
    "label": "Prescription / Doctor Info",
    "collapsible": 1
+  },
+  {
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "label": "Patient Name"
   },
   {
    "fieldname": "doctor_name",

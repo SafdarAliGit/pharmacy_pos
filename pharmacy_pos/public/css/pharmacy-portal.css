@@ -1161,6 +1161,38 @@ body {
   color: #78350F;
 }
 
+/* ── POS Order-footer action buttons ─────────────────────────────
+   Shared visual treatment for every button in the Complete Sale /
+   secondary row. Each button picks up its color from one of the
+   `-primary/-danger/-indigo/-amber/-warning` modifiers; the base
+   handles the gloss, shadow, hover/press behavior.
+----------------------------------------------------------------- */
+.ph-pos-act {
+  color: #fff;
+  border: 1.5px solid transparent;
+  box-shadow: 0 2px 5px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.22);
+  text-shadow: 0 1px 1px rgba(0,0,0,.2);
+  transition: filter .12s, box-shadow .12s, transform .1s;
+}
+.ph-pos-act:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 3px 8px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.3);
+  color: #fff;
+}
+.ph-pos-act:active:not(:disabled) {
+  transform: scale(.97);
+  filter: brightness(.95);
+  box-shadow: 0 1px 2px rgba(0,0,0,.18), inset 0 2px 3px rgba(0,0,0,.22);
+}
+.ph-pos-act:disabled { opacity: .55; cursor: not-allowed; filter: none; }
+
+/* Color variants */
+.ph-pos-act-primary { background: linear-gradient(135deg, #0D9488 0%, #0891B2 100%); }
+.ph-pos-act-danger  { background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%); }
+.ph-pos-act-indigo  { background: linear-gradient(135deg, #6366F1 0%, #4338CA 100%); }
+.ph-pos-act-amber   { background: linear-gradient(135deg, #D97706 0%, #7C2D12 100%); }
+.ph-pos-act-warning { background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%); }
+
 .ph-btn-link { background: none; border: none; color: var(--ph-primary); padding: 0; height: auto; font-weight: 500; }
 .ph-btn-link:hover { text-decoration: underline; }
 
@@ -2699,10 +2731,93 @@ body {
 }
 
 .ph-pos-left       { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.ph-pos-right      { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.ph-pos-right      { display: flex; flex-direction: column; min-height: 0; overflow: visible; }
+
+/* Shared pane wrapper — every column in .ph-pos-layout carries this class.
+   Position: relative so the move-ctrl buttons and resize-handle can anchor. */
+.ph-pos-pane { position: relative; }
+.ph-pos-pane[hidden] { display: none !important; }
+
+/* Move-left / move-right pane controls. Shown on hover in the top-right
+   corner of each pane; persistence happens in JS via localStorage. */
+.ph-pos-pane-ctrls {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  z-index: 15;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.75);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity .18s, transform .18s;
+  pointer-events: none;
+}
+.ph-pos-pane:hover > .ph-pos-pane-ctrls,
+.ph-pos-pane:focus-within > .ph-pos-pane-ctrls {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.ph-pos-pane-move-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ph-primary);
+  color: #fff;
+  cursor: pointer;
+  transition: background .15s, transform .15s, opacity .15s;
+}
+.ph-pos-pane-move-btn svg { width: 12px; height: 12px; }
+.ph-pos-pane-move-btn:hover:not(:disabled) { background: #0F766E; transform: scale(1.07); }
+.ph-pos-pane-move-btn:disabled { opacity: .35; cursor: not-allowed; }
 
 /* ── Quick Input Panel (middle column) ───────────────────────── */
-.ph-pos-numpad { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.ph-pos-numpad { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: visible; }
+
+/* Drag handle on the left edge of each resizable panel. The hit area is
+   wide (20px) and invisible so bringing the mouse close to the panel's
+   edge reveals the pill handle — a hover-discoverable affordance. */
+.ph-pos-resize-handle {
+  position: absolute;
+  left: calc(-1 * var(--ph-space-4) / 2 - 10px);
+  top: 0;
+  bottom: 0;
+  width: 20px;
+  cursor: col-resize;
+  z-index: 10;
+  background: transparent;
+  transition: background .15s;
+}
+.ph-pos-resize-handle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 40px;
+  border-radius: 3px;
+  background: var(--ph-primary);
+  opacity: 0;
+  transition: opacity .15s, height .15s;
+  pointer-events: none;
+}
+.ph-pos-resize-handle:hover::before        { opacity: .85; height: 56px; }
+.ph-pos-resize-handle.is-dragging::before  { opacity: 1;   height: 64px; }
+.ph-pos-resize-handle.is-dragging          { background: rgba(13,148,136,.08); }
+/* The handle sits in the gap to the LEFT of its pane; hide it when the
+   pane is the first child (there is no left-side gap to drag into). */
+.ph-pos-layout > .ph-pos-pane:first-child > .ph-pos-resize-handle { display: none; }
 .ph-pos-numpad-card {
   flex: 1;
   min-height: 0;
@@ -2715,16 +2830,48 @@ body {
   box-shadow: 0 2px 12px rgba(0,0,0,.06);
 }
 
-/* ── Rx / Doctor Info Panel ───────────────────────────── */
+/* ── Rx / Doctor Info Panel (stacked under Quick Pay) ─────────── */
 .ph-rx-panel {
   flex-shrink: 0;
-  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border: 1.5px solid rgba(245,158,11,.35);
   border-radius: var(--ph-radius-lg);
   overflow: hidden;
   background: var(--ph-surface);
   box-shadow: 0 2px 10px rgba(245,158,11,.1);
 }
+.ph-rx-panel[hidden] { display: none; }
+
+/* Vertical row-resize handle between Quick Pay card and Rx panel. */
+.ph-pos-row-resize-handle {
+  position: relative;
+  flex: 0 0 8px;
+  margin-top: 4px;
+  cursor: row-resize;
+  background: transparent;
+  transition: background .15s;
+}
+.ph-pos-row-resize-handle[hidden] { display: none; }
+.ph-pos-row-resize-handle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--ph-primary);
+  opacity: 0;
+  transition: opacity .15s, width .15s;
+  pointer-events: none;
+}
+.ph-pos-row-resize-handle:hover::before       { opacity: .85; width: 56px; }
+.ph-pos-row-resize-handle.is-dragging::before { opacity: 1;   width: 64px; }
+.ph-pos-row-resize-handle.is-dragging         { background: rgba(13,148,136,.08); }
+
 .ph-rx-header {
   display: flex;
   align-items: center;
@@ -2788,6 +2935,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
 }
 .ph-rx-alert {
   display: flex;
@@ -2889,20 +3038,33 @@ body {
   transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .15s, filter .15s;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,.18);
+  box-shadow:
+    0 2px 6px rgba(0,0,0,.2),
+    inset 0 1px 0 rgba(255,255,255,.35);
+  text-shadow: 0 1px 1px rgba(0,0,0,.25);
 }
 .ph-qip-note::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: rgba(255,255,255,.12);
+  top: 0; left: 0; right: 0;
+  height: 42%;
+  background: linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 100%);
+  pointer-events: none;
   border-radius: inherit;
-  opacity: 0;
-  transition: opacity .15s;
 }
-.ph-qip-note:hover  { transform: translateY(-2px) scale(1.02); box-shadow: 0 6px 16px rgba(0,0,0,.25); }
-.ph-qip-note:hover::before { opacity: 1; }
-.ph-qip-note:active { transform: scale(.96); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.ph-qip-note:hover  {
+  filter: brightness(1.06);
+  box-shadow:
+    0 5px 12px rgba(0,0,0,.26),
+    inset 0 1px 0 rgba(255,255,255,.4);
+}
+.ph-qip-note:active {
+  transform: scale(.96);
+  filter: brightness(.95);
+  box-shadow:
+    0 1px 3px rgba(0,0,0,.18),
+    inset 0 2px 3px rgba(0,0,0,.22);
+}
 .ph-qip-note-sym { font-size: 8.5px; opacity: .82; line-height: 1; }
 .ph-qip-note-val { font-size: 14px; line-height: 1.1; letter-spacing: -.01em; }
 
@@ -2921,26 +3083,51 @@ body {
   gap: 5px;
 }
 .ph-qip-digit {
+  position: relative;
   padding: 11px 4px;
-  border: 1.5px solid var(--ph-border);
+  border: 0;
   border-radius: 9px;
-  background: var(--ph-surface-2);
-  color: var(--ph-text);
+  background: var(--ph-grad-primary);
+  color: #fff;
   font-size: var(--ph-text-base);
   font-weight: 700;
   cursor: pointer;
-  transition: background .1s, border-color .12s, color .12s, transform .1s;
+  transition: filter .12s, box-shadow .12s, border-color .12s, transform .1s;
   text-align: center;
   line-height: 1;
   user-select: none;
+  overflow: hidden;
+  box-shadow:
+    0 2px 4px rgba(13,148,136,.25),
+    inset 0 1px 0 rgba(255,255,255,.4);
+  text-shadow: 0 1px 1px rgba(0,0,0,.2);
 }
-.ph-qip-digit:hover  { background: var(--ph-surface-3); border-color: var(--ph-primary); color: var(--ph-primary); }
-.ph-qip-digit:active { transform: scale(.93); }
-.ph-qip-digit[data-digit="0"] { grid-column: span 2; }
-.ph-qip-clear  { grid-column: 1 / -1; background: rgba(239,68,68,.08);  border-color: rgba(239,68,68,.3); color: #EF4444; }
-.ph-qip-clear:hover  { background: rgba(239,68,68,.18); border-color: #EF4444; color: #EF4444; }
-.ph-qip-back   { background: rgba(245,158,11,.08); border-color: rgba(245,158,11,.3); color: #D97706; }
-.ph-qip-back:hover   { background: rgba(245,158,11,.18); border-color: #D97706; color: #D97706; }
+.ph-qip-digit::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 42%;
+  background: linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ph-qip-digit:hover  {
+  filter: brightness(1.08);
+  box-shadow:
+    0 4px 10px rgba(13,148,136,.4),
+    inset 0 1px 0 rgba(255,255,255,.4);
+}
+.ph-qip-digit:active {
+  transform: scale(.93);
+  filter: brightness(.95);
+  box-shadow:
+    0 1px 2px rgba(13,148,136,.25),
+    inset 0 2px 3px rgba(0,0,0,.22);
+}
+.ph-qip-clear  { background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%); color: #fff; }
+.ph-qip-clear:hover  { filter: brightness(1.08); box-shadow: 0 4px 10px rgba(244,63,94,.4), inset 0 1px 0 rgba(255,255,255,.4); }
+.ph-qip-back   { background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%); color: #fff; }
+.ph-qip-back:hover   { filter: brightness(1.08); box-shadow: 0 4px 10px rgba(245,158,11,.4), inset 0 1px 0 rgba(255,255,255,.4); }
 
 /* Toggle button — floating between QIP and Order panels */
 .ph-pos-right { position: relative; }
@@ -3070,19 +3257,14 @@ body {
 .ph-pos-order-body .ph-pos-grand-total { padding-top: 6px; }
 .ph-pos-order-body .ph-pos-grand-label { font-size: var(--ph-text-xs); }
 .ph-pos-order-body .ph-pos-grand-val   { font-size: var(--ph-text-xl); }
-.ph-pos-order-body .ph-pay-btn      { padding: 7px 6px; font-size: 11px; }
+.ph-pos-order-body .ph-pay-btn      { padding: 6px 6px; gap: 3px; font-size: 11px; }
+.ph-pos-order-body .ph-pay-btn svg  { width: 20px; height: 20px; }
 .ph-pos-order-body .ph-pos-change-display { padding: 6px 10px; }
 .ph-pos-order-body .ph-pos-change-val     { font-size: var(--ph-text-lg); }
 
-/* ── Tablet: narrow right column ─────────────────────────────── */
+/* ── Tablet: narrow gap only ─ grid tracks are managed by JS ─── */
 @media (max-width: 1100px) {
-  .ph-pos-layout {
-    grid-template-columns: 1fr clamp(130px, 13vw, 190px) clamp(260px, 28vw, 340px);
-    gap: var(--ph-space-3);
-  }
-  .ph-pos-layout.qip-hidden {
-    grid-template-columns: 1fr clamp(260px, 28vw, 340px);
-  }
+  .ph-pos-layout { gap: var(--ph-space-3); }
 }
 
 /* ── Mobile: stack vertically, let .ph-content scroll ────────── */
@@ -3136,7 +3318,14 @@ body {
   background: var(--ph-primary);
   color: #fff;
 }
-.ph-pay-btn svg { width: 14px; height: 14px; }
+.ph-pay-btn svg { width: 14px; height: 14px; transition: color .12s; }
+
+/* Per-method icon colors (stroke follows `color`). Overridden by .is-selected below. */
+.ph-pay-btn[data-method-kind="cash"]   svg { color: #10B981; }   /* emerald — cash */
+.ph-pay-btn[data-method-kind="credit"] svg { color: #8B5CF6; }   /* violet  — credit */
+.ph-pay-btn[data-method-kind="card"]   svg { color: #3B82F6; }   /* blue    — card */
+.ph-pay-btn[data-method-kind="mobile"] svg { color: #F59E0B; }   /* amber   — mobile wallet */
+.ph-pay-btn.is-selected svg { color: #fff; }
 .ph-pay-btn-sm {
   flex: 0 1 auto;
   min-width: 64px;
@@ -4521,15 +4710,13 @@ body {
 }
 
 /* ── POS: keep layout on small laptops (769–1024px) ─────────── */
+/* grid-template-columns is managed by JS (_applyColumnWidths) so it
+   reflects the current pane order; only enforce height constraints here. */
 @media (min-width: 769px) and (max-width: 1024px) {
   .ph-pos-layout {
-    grid-template-columns: 1fr 155px 360px !important;
     height: calc(100dvh - 158px) !important;
     flex: 1 !important;
     min-height: 500px;
-  }
-  .ph-pos-layout.qip-hidden {
-    grid-template-columns: 1fr 360px !important;
   }
   .ph-pos-right       { overflow: hidden !important; min-height: 0 !important; }
   .ph-pos-order-body  { overflow-y: auto !important; }

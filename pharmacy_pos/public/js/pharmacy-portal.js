@@ -95,6 +95,7 @@ const ICONS = {
   save:         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
   tool:         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
   'chevron-down':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  smartphone:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>',
 };
 
 function icon(name, cls) {
@@ -157,12 +158,8 @@ const NAV_CONFIG = [
     ],
   },
   {
-    id: 'customers-group', label: 'Customers', icon: 'users',
+    id: 'customers', label: 'Customers', icon: 'users', path: '/pharmacy/customers',
     roles: ['Cashier', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'],
-    children: [
-      { id: 'customers', label: 'Customer List', path: '/pharmacy/customers', icon: 'list' },
-      { id: 'credit', label: 'Customer Credit', path: '/pharmacy/credit', icon: 'credit-card' },
-    ],
   },
   {
     id: 'shifts-group', label: 'Shift', icon: 'clock',
@@ -179,6 +176,7 @@ const NAV_CONFIG = [
     id: 'payments-group', label: 'Payments', icon: 'banknote',
     roles: ['Cashier', 'Accountant', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'],
     children: [
+      { id: 'receive-payment', label: 'Receive Payment', path: '/pharmacy/receive-payment', icon: 'credit-card' },
       { id: 'payments', label: 'Payment History', path: '/pharmacy/payments', icon: 'history' },
       { id: 'supplier-payments', label: 'Pay Supplier', path: '/pharmacy/supplier-payments', icon: 'send' },
       { id: 'payment-modes', label: 'Payment Modes', path: '/pharmacy/payment-modes', icon: 'credit-card',
@@ -811,10 +809,22 @@ class TopbarManager {
   populate(boot) {
     const { full_name, user } = boot;
     const initials = _initials(full_name || user);
+    const userImage = boot.user_image || '';
 
     for (const id of ['phTopbarAvatar', 'phSidebarAvatar', 'phDropdownAvatar']) {
       const el = document.getElementById(id);
-      if (el) el.textContent = initials;
+      if (!el) continue;
+      if (userImage) {
+        el.textContent = '';
+        el.style.backgroundImage = `url('${userImage.replace(/'/g, "\\'")}')`;
+        el.style.backgroundSize = 'cover';
+        el.style.backgroundPosition = 'center';
+        el.style.color = 'transparent';
+      } else {
+        el.textContent = initials;
+        el.style.backgroundImage = '';
+        el.style.color = '';
+      }
     }
     _setText('phTopbarUserName', _firstName(full_name || user));
     _setText('phTopbarUserRole', _primaryRole(boot.roles));
@@ -5549,7 +5559,6 @@ const Pages = {
                 { label:'Pay Supplier',      icon:'send',             path:'/pharmacy/supplier-payments',  show: App.access?.['supplier-payments'] },
                 { label:'Suppliers',         icon:'users',            path:'/pharmacy/suppliers',          show: App.access?.suppliers },
                 { label:'Customers',         icon:'user',             path:'/pharmacy/customers',          show: App.access?.customers },
-                { label:'Credit',            icon:'credit-card',      path:'/pharmacy/credit',             show: App.access?.credit },
                 { label:'Shift & Cash',      icon:'clock',            path:'/pharmacy/shifts',             show: App.access?.shifts },
                 { label:'Shift Management',  icon:'calendar-clock',   path:'/pharmacy/shift-management',   show: App.access?.['shift-management'] },
                 { label:'Employees',         icon:'users-round',      path:'/pharmacy/employees',          show: App.access?.employees },
@@ -10825,21 +10834,25 @@ const Pages = {
     },
   },
 
-  /* ── Customers ───────────────────────────────────────────────── */
+  /* ── Customers (unified list + credit) ──────────────────────── */
   customers: {
     title: 'Customers',
     breadcrumbs: [
-      { label: 'Dashboard',     path: '/pharmacy' },
-      { label: 'Customers',     path: '/pharmacy/customers' },
-      { label: 'Customer List', path: '/pharmacy/customers' },
+      { label: 'Dashboard', path: '/pharmacy' },
+      { label: 'Customers', path: '/pharmacy/customers' },
     ],
     _page: 1,
     _pageSize: 50,
+    _filter: 'all',
+    _canManageCredit: false,
+    _stats: null,
+    _searchTimer: null,
 
     render(container, path, boot) {
       this._container = container;
       this._boot = boot;
       this._page = 1;
+      this._filter = 'all';
 
       container.innerHTML = `
         <div class="ph-page-header">
@@ -10853,58 +10866,137 @@ const Pages = {
           </div>
         </div>
 
-        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
-          <div class="ph-card-body" style="padding:var(--ph-space-3)">
-            <div style="display:flex;gap:var(--ph-space-3);align-items:flex-end">
-              <div style="flex:1">
-                <label class="ph-label" style="font-size:var(--ph-text-xs)">Search Customers</label>
-                <div style="position:relative">
-                  <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
-                  <input type="search" id="custSearch" class="ph-input ph-input-sm" placeholder="Name, mobile, or email…" style="padding-left:32px" />
+        <style>
+          @media (max-width: 1024px) {
+            .ph-cust-layout { grid-template-columns: 1fr !important; }
+            .ph-cust-layout > aside { position: static !important; order: -1; }
+            .ph-cust-layout > aside .ph-stat-card { flex: 1 1 200px; }
+            .ph-cust-layout > aside { flex-direction: row !important; flex-wrap: wrap; }
+          }
+        </style>
+        <div class="ph-cust-layout" style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--ph-space-4);align-items:start">
+          <div style="min-width:0;display:flex;flex-direction:column;gap:var(--ph-space-4)">
+            <div class="ph-card">
+              <div class="ph-card-body" style="padding:var(--ph-space-3);display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:center">
+                <div style="flex:1;min-width:220px;position:relative">
+                  <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none">${icon('search')}</span>
+                  <input type="search" id="custSearch" class="ph-input ph-input-sm" placeholder="Search name, mobile or email…" style="padding-left:34px;width:100%;box-sizing:border-box" />
+                </div>
+                <div class="ph-filter-chips" id="custFilterChips" style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button class="ph-btn ph-btn-sm ph-btn-primary" data-filter="all">All</button>
+                  <button class="ph-btn ph-btn-sm ph-btn-ghost" data-filter="with_credit">${icon('credit-card')} With Credit</button>
+                  <button class="ph-btn ph-btn-sm ph-btn-ghost" data-filter="over_limit">${icon('alert-triangle')} Over Limit</button>
                 </div>
               </div>
-              <div><label class="ph-label" style="font-size:var(--ph-text-xs)">&nbsp;</label><button class="ph-btn ph-btn-primary ph-btn-sm" id="custApply" style="display:block">${icon('search')} Search</button></div>
             </div>
-          </div>
-        </div>
 
-        <div class="ph-card">
-          <div class="ph-card-body" style="padding:0">
-            <div id="custTableWrap">
-              <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
+            <div class="ph-card">
+              <div class="ph-card-body" style="padding:0">
+                <div id="custTableWrap">
+                  <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
+                </div>
+              </div>
             </div>
+            <div class="ph-pagination" id="custPagination"></div>
           </div>
-        </div>
-        <div class="ph-pagination" id="custPagination"></div>`;
 
-      container.querySelector('#custApply').addEventListener('click', () => { this._page = 1; this._load(); });
-      container.querySelector('#custSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { this._page = 1; this._load(); } });
+          <aside id="custStats" style="display:flex;flex-direction:column;gap:var(--ph-space-3);position:sticky;top:var(--ph-space-4)"></aside>
+        </div>`;
+
+      const searchEl = container.querySelector('#custSearch');
+      searchEl.addEventListener('input', () => {
+        clearTimeout(this._searchTimer);
+        this._searchTimer = setTimeout(() => { this._page = 1; this._load(); }, 300);
+      });
+      searchEl.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { clearTimeout(this._searchTimer); this._page = 1; this._load(); }
+      });
       container.querySelector('#custRefresh').addEventListener('click', () => { this._page = 1; this._load(); });
       container.querySelector('#custAddBtn').addEventListener('click', () => this._openFormCustomer(null));
+      container.querySelectorAll('#custFilterChips [data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this._filter = btn.dataset.filter;
+          this._page = 1;
+          this._applyChipStyles();
+          this._load();
+        });
+      });
+      this._applyChipStyles();
       this._load();
+    },
+
+    _applyChipStyles() {
+      const chips = this._container.querySelectorAll('#custFilterChips [data-filter]');
+      chips.forEach(b => {
+        b.classList.toggle('ph-btn-primary', b.dataset.filter === this._filter);
+        b.classList.toggle('ph-btn-ghost',   b.dataset.filter !== this._filter);
+      });
+    },
+
+    _renderStats(sym) {
+      const s = this._stats || {};
+      const el = this._container.querySelector('#custStats');
+      if (!el) return;
+      el.innerHTML = `
+        <div style="font-size:var(--ph-text-xs);font-weight:600;color:var(--ph-text-muted);letter-spacing:.04em;text-transform:uppercase;padding:0 var(--ph-space-1)">Overview</div>
+        <div class="ph-stat-card">
+          <div class="ph-stat-icon" style="background:var(--ph-primary-bg,rgba(13,148,136,.12));color:var(--ph-primary)">${icon('users')}</div>
+          <div class="ph-stat-info">
+            <div class="ph-stat-value">${(s.total_customers || 0).toLocaleString()}</div>
+            <div class="ph-stat-label">Active customers</div>
+          </div>
+        </div>
+        <div class="ph-stat-card">
+          <div class="ph-stat-icon" style="background:rgba(99,102,241,.12);color:#4F46E5">${icon('credit-card')}</div>
+          <div class="ph-stat-info">
+            <div class="ph-stat-value">${(s.with_credit || 0).toLocaleString()}</div>
+            <div class="ph-stat-label">With outstanding credit</div>
+          </div>
+        </div>
+        <div class="ph-stat-card">
+          <div class="ph-stat-icon" style="background:rgba(239,68,68,.12);color:#DC2626">${icon('alert-triangle')}</div>
+          <div class="ph-stat-info">
+            <div class="ph-stat-value">${(s.over_limit || 0).toLocaleString()}</div>
+            <div class="ph-stat-label">Over credit limit</div>
+          </div>
+        </div>
+        <div class="ph-stat-card">
+          <div class="ph-stat-icon" style="background:rgba(245,158,11,.12);color:#D97706">${icon('banknote')}</div>
+          <div class="ph-stat-info">
+            <div class="ph-stat-value" style="font-size:var(--ph-text-xl)">${_formatCurrency(s.total_outstanding || 0, sym)}</div>
+            <div class="ph-stat-label">Total outstanding</div>
+          </div>
+        </div>`;
     },
 
     async _load() {
       const c    = this._container;
       const wrap = c.querySelector('#custTableWrap');
       const sub  = c.querySelector('#custSubtitle');
+      const sym  = this._boot?.settings?.currency_symbol || '₨';
       const search = c.querySelector('#custSearch')?.value || '';
       wrap.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
 
       try {
         const result = await API.call('pharmacy_pos.pharmacy_pos.api.customers.get_customers', {
-          search, page: this._page, page_size: this._pageSize,
+          search, credit_filter: this._filter, page: this._page, page_size: this._pageSize,
         });
-        const customers = Array.isArray(result) ? result : (result.customers || result.items || []);
+        const customers = result.customers || [];
         const total     = result.total || customers.length;
-        if (sub) sub.textContent = `${total.toLocaleString()} customer${total !== 1 ? 's' : ''}`;
+        this._stats     = result.stats || null;
+        this._canManageCredit = !!result.can_manage_credit;
+        this._renderStats(sym);
+
+        const filterLabel = this._filter === 'with_credit' ? ' with outstanding credit'
+                          : this._filter === 'over_limit'  ? ' over credit limit' : '';
+        if (sub) sub.textContent = `${total.toLocaleString()} customer${total !== 1 ? 's' : ''}${filterLabel}`;
 
         if (!customers.length) {
           wrap.innerHTML = `
             <div class="ph-empty" style="padding:var(--ph-space-8)">
               ${icon('users','ph-empty-icon')}
               <p class="ph-empty-title">No customers found</p>
-              <p class="ph-empty-desc">Try a different search.</p>
+              <p class="ph-empty-desc">Try a different search or filter.</p>
             </div>`;
           c.querySelector('#custPagination').innerHTML = '';
           return;
@@ -10914,43 +11006,39 @@ const Pages = {
           <div class="ph-table-wrap">
             <table class="ph-table">
               <thead><tr>
-                <th>Name</th><th>Group</th><th>Mobile</th>
-                <th>Email</th><th style="text-align:right">Orders</th><th></th>
+                <th>Customer</th>
+                <th>Group</th>
+                <th>Contact</th>
+                <th style="text-align:right">Orders</th>
+                <th style="text-align:right">Credit Limit</th>
+                <th style="text-align:right">Outstanding</th>
+                <th style="text-align:right">Available</th>
+                <th>Status</th>
+                <th></th>
               </tr></thead>
               <tbody>
-                ${customers.map(cu => `
-                  <tr>
-                    <td><strong>${_escape(cu.customer_name || cu.name)}</strong></td>
-                    <td>${_escape(cu.customer_group || '-')}</td>
-                    <td>${_escape(cu.mobile_no || cu.phone || '-')}</td>
-                    <td style="font-size:var(--ph-text-xs)">${_escape(cu.email_id || cu.email || '-')}</td>
-                    <td style="text-align:right">${(cu.order_count || 0).toLocaleString()}</td>
-                    <td style="white-space:nowrap">
-                      <button class="ph-btn ph-btn-edit ph-btn-sm cust-edit-btn"
-                        data-name="${_escape(cu.name || cu.customer_name)}"
-                        data-cname="${_escape(cu.customer_name || cu.name)}"
-                        data-mobile="${_escape(cu.mobile_no || cu.phone || '')}"
-                        data-email="${_escape(cu.email_id || cu.email || '')}">
-                        ${icon('pencil')} Edit
-                      </button>
-                      <button class="ph-btn ph-btn-ghost ph-btn-sm cust-hist-btn"
-                        data-name="${_escape(cu.name || cu.customer_name)}"
-                        data-display="${_escape(cu.customer_name || cu.name)}">
-                        ${icon('history')} History
-                      </button>
-                    </td>
-                  </tr>`).join('')}
+                ${customers.map(cu => this._renderRow(cu, sym)).join('')}
               </tbody>
             </table>
           </div>`;
 
-        wrap.querySelectorAll('.cust-hist-btn').forEach(btn => {
-          btn.addEventListener('click', () => this._openHistory(btn.dataset.name, btn.dataset.display));
+        wrap.querySelectorAll('.cust-open-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            if (e.target.closest('.cust-row-action')) return;
+            this._openDetail(btn.dataset.name, btn.dataset.cname);
+          });
         });
         wrap.querySelectorAll('.cust-edit-btn').forEach(btn => {
-          btn.addEventListener('click', () =>
-            this._openFormCustomer(btn.dataset.name, btn.dataset.cname, btn.dataset.mobile, btn.dataset.email)
-          );
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this._openFormCustomer(btn.dataset.name, btn.dataset.cname, btn.dataset.mobile, btn.dataset.email);
+          });
+        });
+        wrap.querySelectorAll('.cust-limit-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this._openCreditLimit(btn.dataset.name, btn.dataset.cname, parseFloat(btn.dataset.limit || '0'));
+          });
         });
 
         const pages = Math.ceil(total / this._pageSize);
@@ -10960,61 +11048,284 @@ const Pages = {
           b.addEventListener('click', () => { this._page = parseInt(b.dataset.custpage, 10); this._load(); });
         });
       } catch (err) {
-        wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:16px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+        wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:16px">${icon('alert-triangle')} ${_escape(err.message || err)}</div>`;
       }
     },
 
-    async _openHistory(customerName, displayName) {
+    _renderRow(cu, sym) {
+      const name          = cu.name || cu.customer_name;
+      const displayName   = cu.customer_name || cu.name;
+      const mobile        = cu.mobile_no || '';
+      const email         = cu.email_id || '';
+      const creditLimit   = parseFloat(cu.credit_limit || 0);
+      const outstanding   = parseFloat(cu.outstanding || 0);
+      const available     = parseFloat(cu.available_credit || 0);
+      const hasLimit      = creditLimit > 0;
+      const overLimit     = !!cu.over_limit;
+      const outColor      = outstanding > 0 ? 'color:#DC2626;font-weight:600' : 'color:var(--ph-text-muted)';
+      const availColor    = hasLimit
+        ? (overLimit ? 'color:#DC2626;font-weight:600'
+                     : (available < creditLimit * 0.2 ? 'color:#D97706;font-weight:600' : 'color:#059669;font-weight:600'))
+        : 'color:var(--ph-text-muted)';
+
+      let statusPill;
+      if (overLimit)              statusPill = `<span class="ph-pill ph-pill-danger">Over Limit</span>`;
+      else if (outstanding > 0)   statusPill = `<span class="ph-pill ph-pill-warning">Credit Owed</span>`;
+      else if (hasLimit)          statusPill = `<span class="ph-pill ph-pill-success">OK</span>`;
+      else                        statusPill = `<span class="ph-pill ph-pill-neutral">Cash</span>`;
+
+      const contact = (mobile || email)
+        ? `<div style="font-size:var(--ph-text-xs);line-height:1.4">
+             ${mobile ? `<div>${icon('phone')} ${_escape(mobile)}</div>` : ''}
+             ${email  ? `<div style="color:var(--ph-text-muted)">${_escape(email)}</div>` : ''}
+           </div>`
+        : `<span style="color:var(--ph-text-muted)">—</span>`;
+
+      const lastOrder = cu.last_order_date
+        ? `<div style="font-size:10px;color:var(--ph-text-muted);margin-top:2px">Last: ${_formatDate(cu.last_order_date)}</div>`
+        : '';
+
+      const limitBtn = this._canManageCredit
+        ? `<button class="ph-btn ph-btn-ghost ph-btn-sm cust-limit-btn cust-row-action" title="Set credit limit"
+             data-name="${_escape(name)}" data-cname="${_escape(displayName)}" data-limit="${creditLimit}">
+             ${icon('credit-card')}
+           </button>`
+        : '';
+
+      return `
+        <tr class="cust-open-btn" style="cursor:pointer"
+            data-name="${_escape(name)}" data-cname="${_escape(displayName)}">
+          <td>
+            <div style="display:flex;flex-direction:column">
+              <strong>${_escape(displayName)}</strong>
+              ${lastOrder}
+            </div>
+          </td>
+          <td>${_escape(cu.customer_group || '-')}</td>
+          <td>${contact}</td>
+          <td style="text-align:right">${(cu.order_count || 0).toLocaleString()}</td>
+          <td style="text-align:right">${hasLimit ? _formatCurrency(creditLimit, sym) : '<span style="color:var(--ph-text-muted)">—</span>'}</td>
+          <td style="text-align:right"><span style="${outColor}">${_formatCurrency(outstanding, sym)}</span></td>
+          <td style="text-align:right"><span style="${availColor}">${hasLimit ? _formatCurrency(available, sym) : '—'}</span></td>
+          <td>${statusPill}</td>
+          <td style="white-space:nowrap;text-align:right">
+            <button class="ph-btn ph-btn-ghost ph-btn-sm cust-edit-btn cust-row-action" title="Edit customer"
+              data-name="${_escape(name)}"
+              data-cname="${_escape(displayName)}"
+              data-mobile="${_escape(mobile)}"
+              data-email="${_escape(email)}">${icon('pencil')}</button>
+            ${limitBtn}
+          </td>
+        </tr>`;
+    },
+
+    async _openDetail(name, displayName) {
       Modal.open({
-        title: `Order History — ${displayName}`,
-        body: `<div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`,
+        title: `${icon('user')} ${_escape(displayName)}`,
+        body: `<div style="display:grid;place-items:center;height:160px"><div class="ph-spinner ph-spinner-lg"></div></div>`,
+        footer: '',
         size: 'lg',
       });
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      let detail, orders, ledger;
       try {
-        const result = await API.call('pharmacy_pos.pharmacy_pos.api.customers.get_customer_orders', { customer: customerName });
-        const orders = Array.isArray(result) ? result : (result.orders || result.items || []);
-        const sym    = this._boot?.settings?.currency_symbol || '₨';
-        document.getElementById('phModalBody').innerHTML = !orders.length
-          ? `<div class="ph-empty"><p class="ph-empty-title">No orders found</p></div>
-             <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="ph-btn ph-btn-secondary" onclick="Modal.close()">Close</button></div>`
-          : `<div class="ph-table-wrap" style="max-height:400px;overflow-y:auto">
-              <table class="ph-table ph-table-sm">
-                <thead><tr>
-                  <th>Order No</th><th>Date</th><th style="text-align:right">Total</th><th>Payment</th><th>Status</th>
-                </tr></thead>
-                <tbody>
-                  ${orders.map(o => {
-                    const statusMap = { 'Completed':'success','Cancelled':'danger','To Deliver and Bill':'warning','Processing':'info' };
-                    const sc = statusMap[o.status] || 'neutral';
-                    return `<tr>
-                      <td><span class="ph-mono" style="font-size:var(--ph-text-xs)">${_escape(o.name)}</span></td>
-                      <td>${_formatDate(o.transaction_date || o.posting_date)}</td>
-                      <td style="text-align:right">${_formatCurrency(o.grand_total || 0, sym)}</td>
-                      <td>${_escape(o.payment_method || '-')}</td>
-                      <td><span class="ph-pill ph-pill-${sc}">${_escape(o.status || '-')}</span></td>
-                    </tr>`;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-            <div style="display:flex;justify-content:flex-end;margin-top:16px">
-              <button class="ph-btn ph-btn-secondary" onclick="Modal.close()">Close</button>
-            </div>`;
+        [detail, orders, ledger] = await Promise.all([
+          API.call('pharmacy_pos.pharmacy_pos.api.customers.get_customer_credit_detail', { name }),
+          API.call('pharmacy_pos.pharmacy_pos.api.customers.get_customer_orders',        { customer_name: name, page_size: 25 }),
+          API.call('pharmacy_pos.pharmacy_pos.api.customers.get_customer_credit_history',{ customer_name: name, page_size: 25 }),
+        ]);
       } catch (err) {
-        document.getElementById('phModalBody').innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+        document.getElementById('phModalBody').innerHTML =
+          `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message || err)}</div>`;
+        return;
       }
+
+      const limit       = parseFloat(detail.credit_limit || 0);
+      const outstanding = parseFloat(detail.outstanding || 0);
+      const available   = parseFloat(detail.available_credit || 0);
+      const hasLimit    = limit > 0;
+      const overLimit   = hasLimit && outstanding > limit;
+      const usagePct    = hasLimit ? Math.min(100, Math.max(0, (outstanding / limit) * 100)) : 0;
+      const barColor    = overLimit ? '#DC2626' : (usagePct > 80 ? '#D97706' : '#059669');
+
+      const headerCard = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">
+          <div class="ph-card" style="padding:12px">
+            <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Credit Limit</div>
+            <div style="font-size:var(--ph-text-lg);font-weight:700">${hasLimit ? _formatCurrency(limit, sym) : '<span style="color:var(--ph-text-muted)">Not set</span>'}</div>
+          </div>
+          <div class="ph-card" style="padding:12px">
+            <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Outstanding</div>
+            <div style="font-size:var(--ph-text-lg);font-weight:700;color:${outstanding > 0 ? '#DC2626' : 'inherit'}">${_formatCurrency(outstanding, sym)}</div>
+          </div>
+          <div class="ph-card" style="padding:12px">
+            <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Available</div>
+            <div style="font-size:var(--ph-text-lg);font-weight:700;color:${overLimit ? '#DC2626' : (hasLimit ? '#059669' : 'inherit')}">${hasLimit ? _formatCurrency(available, sym) : '—'}</div>
+          </div>
+        </div>
+        ${hasLimit ? `
+          <div style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-bottom:4px">
+              <span>Credit usage</span>
+              <span>${usagePct.toFixed(0)}%</span>
+            </div>
+            <div style="height:8px;background:var(--ph-bg);border-radius:4px;overflow:hidden">
+              <div style="height:100%;width:${usagePct}%;background:${barColor};transition:width .3s"></div>
+            </div>
+          </div>` : ''}
+        <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px;font-size:var(--ph-text-sm)">
+          ${detail.customer_group ? `<div><span style="color:var(--ph-text-muted)">Group:</span> ${_escape(detail.customer_group)}</div>` : ''}
+          ${detail.mobile_no      ? `<div><span style="color:var(--ph-text-muted)">Mobile:</span> ${_escape(detail.mobile_no)}</div>` : ''}
+          ${detail.email_id       ? `<div><span style="color:var(--ph-text-muted)">Email:</span> ${_escape(detail.email_id)}</div>` : ''}
+        </div>`;
+
+      const orderRows = (orders.orders || []);
+      const ordersHTML = orderRows.length ? `
+        <div class="ph-table-wrap" style="max-height:340px;overflow-y:auto">
+          <table class="ph-table ph-table-sm">
+            <thead><tr>
+              <th>Order No</th><th>Date</th>
+              <th style="text-align:right">Total</th>
+              <th>Payment</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+              ${orderRows.map(o => {
+                const stateMap = {
+                  'Complete':'success','Cancelled':'danger','Picked':'info',
+                  'Reviewed':'info','Handed Over':'success','Pending':'warning','Draft':'neutral'
+                };
+                const state = o.workflow_state || '-';
+                const sc    = stateMap[state] || 'neutral';
+                return `<tr>
+                  <td><span class="ph-mono" style="font-size:var(--ph-text-xs)">${_escape(o.name)}</span></td>
+                  <td>${_formatDate(o.posting_date)}</td>
+                  <td style="text-align:right">${_formatCurrency(o.grand_total || 0, sym)}</td>
+                  <td>${_escape(o.payment_method || '-')}</td>
+                  <td><span class="ph-pill ph-pill-${sc}">${_escape(state)}</span></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`
+        : `<div class="ph-empty" style="padding:var(--ph-space-6)"><p class="ph-empty-title">No orders yet</p></div>`;
+
+      const ledgerRows = (ledger.transactions || []);
+      const ledgerHTML = ledgerRows.length ? `
+        <div class="ph-table-wrap" style="max-height:340px;overflow-y:auto">
+          <table class="ph-table ph-table-sm">
+            <thead><tr>
+              <th>Date</th><th>Voucher</th>
+              <th style="text-align:right">Debit</th>
+              <th style="text-align:right">Credit</th>
+              <th style="text-align:right">Net</th>
+            </tr></thead>
+            <tbody>
+              ${ledgerRows.map(tx => `
+                <tr>
+                  <td>${_formatDate(tx.posting_date)}</td>
+                  <td>
+                    <div style="font-size:var(--ph-text-xs)">
+                      <div>${_escape(tx.voucher_type || '-')}</div>
+                      <span class="ph-mono" style="color:var(--ph-text-muted)">${_escape(tx.voucher_no || '')}</span>
+                    </div>
+                  </td>
+                  <td style="text-align:right">${tx.debit  ? _formatCurrency(tx.debit,  sym) : '—'}</td>
+                  <td style="text-align:right">${tx.credit ? _formatCurrency(tx.credit, sym) : '—'}</td>
+                  <td style="text-align:right;${parseFloat(tx.net || 0) > 0 ? 'color:#DC2626;font-weight:600' : 'color:#059669'}">
+                    ${_formatCurrency(tx.net || 0, sym)}
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`
+        : `<div class="ph-empty" style="padding:var(--ph-space-6)"><p class="ph-empty-title">No credit transactions</p></div>`;
+
+      document.getElementById('phModalBody').innerHTML = `
+        ${headerCard}
+        <div class="ph-tabs">
+          <button class="ph-tab is-active" data-cust-tab="orders">${icon('receipt')} Orders (${orderRows.length})</button>
+          <button class="ph-tab" data-cust-tab="ledger">${icon('history')} Credit Ledger (${ledgerRows.length})</button>
+        </div>
+        <div class="ph-tab-panel is-active" data-cust-panel="orders">${ordersHTML}</div>
+        <div class="ph-tab-panel" data-cust-panel="ledger">${ledgerHTML}</div>`;
+
+      const footerEl = document.getElementById('phModalFooter');
+      if (footerEl) {
+        footerEl.innerHTML = `
+          <button class="ph-btn ph-btn-secondary" id="custDetailClose">Close</button>
+          <button class="ph-btn ph-btn-edit" id="custDetailEdit">${icon('pencil')} Edit</button>
+          ${detail.can_manage_credit ? `<button class="ph-btn ph-btn-primary" id="custDetailLimit">${icon('credit-card')} ${hasLimit ? 'Update' : 'Set'} Credit Limit</button>` : ''}`;
+        footerEl.querySelector('#custDetailClose').addEventListener('click', () => Modal.close());
+        footerEl.querySelector('#custDetailEdit').addEventListener('click', () =>
+          this._openFormCustomer(detail.name, detail.customer_name, detail.mobile_no, detail.email_id)
+        );
+        footerEl.querySelector('#custDetailLimit')?.addEventListener('click', () =>
+          this._openCreditLimit(detail.name, detail.customer_name, limit)
+        );
+      }
+
+      document.querySelectorAll('[data-cust-tab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('[data-cust-tab]').forEach(t => t.classList.remove('is-active'));
+          document.querySelectorAll('[data-cust-panel]').forEach(p => p.classList.remove('is-active'));
+          tab.classList.add('is-active');
+          document.querySelector(`[data-cust-panel="${tab.dataset.custTab}"]`)?.classList.add('is-active');
+        });
+      });
+    },
+
+    _openCreditLimit(name, displayName, currentLimit) {
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      Modal.open({
+        title: `${icon('credit-card')} Credit Limit — ${_escape(displayName)}`,
+        body: `
+          <form id="custLimitForm" autocomplete="off">
+            <div class="ph-form-group">
+              <label class="ph-label">Credit Limit (${sym})</label>
+              <input class="ph-input" type="number" step="0.01" min="0" name="credit_limit"
+                     value="${currentLimit || 0}" placeholder="0.00"
+                     style="width:100%;box-sizing:border-box" autofocus />
+              <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:6px">
+                Set to 0 to disable credit sales for this customer.
+              </p>
+            </div>
+          </form>`,
+        footer: `
+          <button class="ph-btn ph-btn-secondary" id="custLimitCancel">Cancel</button>
+          <button class="ph-btn ph-btn-primary" id="custLimitSave">${icon('check-circle')} Save</button>`,
+        size: 'sm',
+      });
+
+      document.getElementById('custLimitCancel').addEventListener('click', () => Modal.close());
+      document.getElementById('custLimitSave').addEventListener('click', async () => {
+        const data = Object.fromEntries(new FormData(document.getElementById('custLimitForm')));
+        const limit = parseFloat(data.credit_limit || 0);
+        if (isNaN(limit) || limit < 0) { Toast.warning('Enter a valid non-negative amount.', 'Validation'); return; }
+        const btn = document.getElementById('custLimitSave');
+        btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`;
+        try {
+          await API.call('pharmacy_pos.pharmacy_pos.api.customers.set_credit_limit',
+            { name, credit_limit: limit });
+          Toast.success('Credit limit updated.');
+          Modal.close();
+          this._load();
+        } catch (err) {
+          Toast.error(err.message || err, 'Save Failed');
+          btn.disabled = false; btn.innerHTML = `${icon('check-circle')} Save`;
+        }
+      });
     },
 
     _openFormCustomer(name, cname='', mobile='', email='') {
       const isEdit = !!name;
       Modal.open({
-        title: isEdit ? 'Edit Customer' : 'Add Customer',
+        title: isEdit ? `${icon('pencil')} Edit Customer` : `${icon('user-plus')} Add Customer`,
         body: `
           <form id="custForm" autocomplete="off">
             <div style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
               <div class="ph-form-group">
                 <label class="ph-label">Customer Name <span style="color:var(--ph-danger)">*</span></label>
-                <input class="ph-input" name="customer_name" value="${_escape(cname)}" placeholder="Full name" required style="width:100%;box-sizing:border-box" />
+                <input class="ph-input" name="customer_name" value="${_escape(cname)}" placeholder="Full name" required style="width:100%;box-sizing:border-box" autofocus />
               </div>
               <div class="ph-form-group">
                 <label class="ph-label">Mobile No</label>
@@ -11027,11 +11338,12 @@ const Pages = {
             </div>
           </form>`,
         footer: `
-          <button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Cancel</button>
+          <button class="ph-btn ph-btn-secondary" id="custFormCancel">Cancel</button>
           <button class="ph-btn ph-btn-primary" id="custSaveBtn">${icon('check-circle')} ${isEdit ? 'Update' : 'Add'} Customer</button>`,
         size: 'sm',
       });
 
+      document.getElementById('custFormCancel').addEventListener('click', () => Modal.close());
       document.getElementById('custSaveBtn')?.addEventListener('click', async () => {
         const form = document.getElementById('custForm');
         const data = Object.fromEntries(new FormData(form));
@@ -11041,17 +11353,17 @@ const Pages = {
         try {
           if (isEdit) {
             await API.call('pharmacy_pos.pharmacy_pos.api.customers.update_customer',
-              { name, ...data });
+              { name, customer_name: data.customer_name, mobile_no: data.mobile_no || '', email_id: data.email_id || '' });
             Toast.success('Customer updated.');
           } else {
             await API.call('pharmacy_pos.pharmacy_pos.api.customers.create_customer',
-              { customer_name: data.customer_name, mobile_no: data.mobile_no || '' });
+              { customer_name: data.customer_name, mobile_no: data.mobile_no || '', email_id: data.email_id || '' });
             Toast.success('Customer added.');
           }
           Modal.close();
           this._load();
         } catch (err) {
-          Toast.error(err.message, 'Save Failed');
+          Toast.error(err.message || err, 'Save Failed');
           btn.disabled = false; btn.innerHTML = `${icon('check-circle')} ${isEdit ? 'Update' : 'Add'} Customer`;
         }
       });
@@ -11062,114 +11374,6 @@ const Pages = {
       if (current > 1)     html += `<button class="ph-btn ph-btn-ghost ph-btn-sm" data-custpage="${current - 1}">${icon('chevron-left')}</button>`;
       html += `<span style="font-size:var(--ph-text-sm);padding:0 8px">Page ${current} of ${total}</span>`;
       if (current < total) html += `<button class="ph-btn ph-btn-ghost ph-btn-sm" data-custpage="${current + 1}">${icon('chevron-right')}</button>`;
-      return html;
-    },
-  },
-
-  /* ── Customer Credit ─────────────────────────────────────────── */
-  credit: {
-    title: 'Customer Credit',
-    breadcrumbs: [
-      { label: 'Dashboard',       path: '/pharmacy' },
-      { label: 'Customers',       path: '/pharmacy/customers' },
-      { label: 'Customer Credit', path: '/pharmacy/credit' },
-    ],
-    _page: 1,
-    _pageSize: 50,
-
-    render(container, path, boot) {
-      this._container = container;
-      this._boot = boot;
-      this._page = 1;
-
-      container.innerHTML = `
-        <div class="ph-page-header">
-          <div>
-            <h1 class="ph-page-title">${icon('credit-card')} Customer Credit</h1>
-            <p class="ph-page-subtitle" id="crdSubtitle">Loading…</p>
-          </div>
-          <div class="ph-page-actions">
-            <button class="ph-btn ph-btn-info ph-btn-sm" id="crdRefresh">${icon('refresh-cw')} Refresh</button>
-          </div>
-        </div>
-
-        <div class="ph-card">
-          <div class="ph-card-body" style="padding:0">
-            <div id="crdTableWrap">
-              <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
-            </div>
-          </div>
-        </div>
-        <div class="ph-pagination" id="crdPagination"></div>`;
-
-      container.querySelector('#crdRefresh').addEventListener('click', () => { this._page = 1; this._load(); });
-      this._load();
-    },
-
-    async _load() {
-      const c    = this._container;
-      const wrap = c.querySelector('#crdTableWrap');
-      const sub  = c.querySelector('#crdSubtitle');
-      const sym  = this._boot?.settings?.currency_symbol || '₨';
-      wrap.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
-
-      try {
-        const result = await API.call('pharmacy_pos.pharmacy_pos.api.customers.get_customer_credit', {
-          page: this._page, page_size: this._pageSize,
-        });
-        const credits = Array.isArray(result) ? result : (result.customers || result.items || []);
-        const total   = result.total || credits.length;
-        if (sub) sub.textContent = `${total.toLocaleString()} customer${total !== 1 ? 's' : ''} with credit`;
-
-        if (!credits.length) {
-          wrap.innerHTML = `
-            <div class="ph-empty" style="padding:var(--ph-space-8)">
-              ${icon('credit-card','ph-empty-icon')}
-              <p class="ph-empty-title">No outstanding credit</p>
-              <p class="ph-empty-desc">All credit balances are settled.</p>
-            </div>`;
-          c.querySelector('#crdPagination').innerHTML = '';
-          return;
-        }
-
-        wrap.innerHTML = `
-          <div class="ph-table-wrap">
-            <table class="ph-table">
-              <thead><tr>
-                <th>Customer</th><th>Group</th><th>Mobile</th>
-                <th style="text-align:right">Outstanding Amount</th>
-              </tr></thead>
-              <tbody>
-                ${credits.map(cr => {
-                  const outstanding = parseFloat(cr.outstanding_amount || cr.credit_outstanding || cr.balance || 0);
-                  const colorStyle  = outstanding > 0 ? 'color:#EF4444;font-weight:700' : 'color:var(--ph-text-muted)';
-                  return `<tr>
-                    <td><strong>${_escape(cr.customer_name || cr.name)}</strong></td>
-                    <td>${_escape(cr.customer_group || '-')}</td>
-                    <td>${_escape(cr.mobile_no || cr.phone || '-')}</td>
-                    <td style="text-align:right"><span style="${colorStyle}">${_formatCurrency(outstanding, sym)}</span></td>
-                  </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>`;
-
-        const pages = Math.ceil(total / this._pageSize);
-        const pg = c.querySelector('#crdPagination');
-        pg.innerHTML = pages > 1 ? this._paginationHTML(this._page, pages) : '';
-        pg.querySelectorAll('[data-crdpage]').forEach(b => {
-          b.addEventListener('click', () => { this._page = parseInt(b.dataset.crdpage, 10); this._load(); });
-        });
-      } catch (err) {
-        wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:16px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
-      }
-    },
-
-    _paginationHTML(current, total) {
-      let html = '';
-      if (current > 1)     html += `<button class="ph-btn ph-btn-ghost ph-btn-sm" data-crdpage="${current - 1}">${icon('chevron-left')}</button>`;
-      html += `<span style="font-size:var(--ph-text-sm);padding:0 8px">Page ${current} of ${total}</span>`;
-      if (current < total) html += `<button class="ph-btn ph-btn-ghost ph-btn-sm" data-crdpage="${current + 1}">${icon('chevron-right')}</button>`;
       return html;
     },
   },
@@ -11194,6 +11398,445 @@ const Pages = {
     },
   },
 
+  /* Receive Payment ───────────────────────────────────────────── */
+  'receive-payment': {
+    title: 'Receive Payment',
+    breadcrumbs: [
+      { label: 'Dashboard', path: '/pharmacy' },
+      { label: 'Payments',  path: '/pharmacy/payments' },
+      { label: 'Receive Payment', path: '/pharmacy/receive-payment' },
+    ],
+
+    _container: null,
+    _boot: null,
+    _session: null,
+    _profiles: [],
+    _selectedProfile: '',
+    _sym: '₨',
+
+    render(container, path, boot) {
+      this._container = container;
+      this._boot  = boot;
+      this._sym   = boot?.settings?.currency_symbol || '₨';
+      container.innerHTML = `
+        <div class="ph-page-header">
+          <div>
+            <h1 class="ph-page-title">${icon('credit-card')} Receive Payment</h1>
+            <p class="ph-page-subtitle">Collect an outstanding balance from a customer against one or more invoices.</p>
+          </div>
+        </div>
+        <div id="rpPageBody">
+          <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
+        </div>
+      `;
+      this._load();
+    },
+
+    async _load() {
+      const wrap = this._container.querySelector('#rpPageBody');
+      try {
+        const [session, profiles] = await Promise.all([
+          API.call('pharmacy_pos.pharmacy_pos.api.pos.get_active_session', {}).catch(() => null),
+          API.call('pharmacy_pos.pharmacy_pos.api.pos.get_pos_profiles', {}).catch(() => []),
+        ]);
+        this._session  = session || null;
+        this._profiles = profiles || [];
+        this._selectedProfile = this._session?.pos_profile || this._profiles[0]?.name || '';
+        this._renderPanel(wrap);
+      } catch (err) {
+        wrap.innerHTML = `<div class="ph-card"><div class="ph-card-body">
+          <div style="color:var(--ph-danger)">${icon('alert-circle')} ${_escape(err.message || 'Could not load profile information.')}</div>
+        </div></div>`;
+      }
+    },
+
+    _renderPanel(wrap) {
+      const hasSession = !!this._session?.opening_entry;
+      const profiles   = this._profiles;
+
+      if (!profiles.length) {
+        wrap.innerHTML = `
+          <div class="ph-card"><div class="ph-card-body" style="display:flex;flex-direction:column;align-items:center;gap:var(--ph-space-3);padding:var(--ph-space-6)">
+            ${icon('alert-triangle', 'ph-denied-icon')}
+            <div style="font-weight:600">No POS Profile found.</div>
+            <div style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);text-align:center;max-width:460px">
+              Payments must be recorded against a POS Profile.
+              Ask an administrator to create one from the POS Session page.
+            </div>
+            <button class="ph-btn ph-btn-primary" onclick="App.router.navigate('/pharmacy/pos-session')">
+              ${icon('lock')} Go to POS Session
+            </button>
+          </div></div>
+        `;
+        return;
+      }
+
+      const sessionCard = hasSession ? `
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--ph-radius);background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);margin-bottom:var(--ph-space-3)">
+          <span style="width:8px;height:8px;border-radius:50%;background:#10B981"></span>
+          <span style="font-size:var(--ph-text-sm)">
+            Active session <strong>${_escape(this._session.opening_entry)}</strong>
+            &nbsp;·&nbsp; Profile: <strong>${_escape(this._session.pos_profile)}</strong>
+          </span>
+        </div>` : `
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--ph-radius);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);margin-bottom:var(--ph-space-3)">
+          ${icon('alert-triangle')}
+          <span style="font-size:var(--ph-text-sm)">
+            No active POS session — pick a POS Profile below to record a payment against it.
+          </span>
+        </div>`;
+
+      wrap.innerHTML = `
+        ${sessionCard}
+        <div class="ph-card">
+          <div class="ph-card-header">
+            <span class="ph-card-title">${icon('credit-card')} Record a Customer Payment</span>
+          </div>
+          <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+            <div class="ph-form-group">
+              <label class="ph-label">POS Profile <span style="color:var(--ph-danger)">*</span></label>
+              <select id="rpPageProfile" class="ph-input" ${hasSession ? 'disabled' : ''} style="width:100%;box-sizing:border-box;max-width:480px">
+                ${profiles.map(p =>
+                  `<option value="${_escape(p.name)}"${p.name === this._selectedProfile ? ' selected' : ''}>${_escape(p.name)}</option>`
+                ).join('')}
+              </select>
+              ${hasSession ? '<div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Locked to the active session.</div>' : ''}
+            </div>
+            <div style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);line-height:1.5">
+              Click <strong>Open Receive Payment</strong> to pick the customer, choose the invoices to settle, and submit the payment entry.
+            </div>
+            <div>
+              <button class="ph-btn ph-btn-success" id="rpPageOpenBtn">${icon('credit-card')} Open Receive Payment</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const profSel = wrap.querySelector('#rpPageProfile');
+      profSel?.addEventListener('change', () => { this._selectedProfile = profSel.value; });
+
+      wrap.querySelector('#rpPageOpenBtn')?.addEventListener('click', () => this._openModal());
+    },
+
+    _openModal() {
+      const profile = this._selectedProfile;
+      if (!profile) {
+        Toast.warning('Pick a POS Profile first.', 'Profile required');
+        return;
+      }
+      // Reuse the existing POS page modal by priming its state.
+      const posPage = Pages['pos'];
+      posPage._boot = this._boot;
+      posPage._posProfile = profile;
+      posPage._openReceivePaymentModal();
+    },
+  },
+
+  /* Profile ───────────────────────────────────────────────────── */
+  profile: {
+    title: 'My Profile',
+    breadcrumbs: [
+      { label: 'Dashboard', path: '/pharmacy' },
+      { label: 'My Profile', path: '/pharmacy/profile' },
+    ],
+
+    _container: null,
+    _profile:   null,
+    _imageFile: null,
+
+    render(container) {
+      this._container = container;
+      this._imageFile = null;
+
+      container.innerHTML = `
+        <div class="ph-page-header">
+          <div>
+            <h1 class="ph-page-title">${icon('user')} My Profile</h1>
+            <p class="ph-page-subtitle">Manage your personal information and account security.</p>
+          </div>
+        </div>
+        <div id="profileFormWrap">
+          <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
+        </div>
+      `;
+
+      this._load();
+    },
+
+    async _load() {
+      const wrap = this._container.querySelector('#profileFormWrap');
+      try {
+        const p = await API.call('pharmacy_pos.pharmacy_pos.api.profile.get_profile', {});
+        this._profile = p || {};
+        this._renderForm(wrap, this._profile);
+      } catch (err) {
+        wrap.innerHTML = `<div class="ph-card"><div class="ph-card-body">
+          <div style="color:var(--ph-danger)">${icon('alert-circle')} Could not load profile: ${_escape(err.message || 'Unknown error')}</div>
+        </div></div>`;
+      }
+    },
+
+    _renderForm(wrap, p) {
+      const roleBadges = (p.roles || [])
+        .filter(r => !['All', 'Guest', 'Desk User'].includes(r))
+        .map(r => `<span class="ph-pill ph-pill-primary" style="margin-right:4px;margin-bottom:4px">${_escape(r)}</span>`)
+        .join('') || '<span style="color:var(--ph-text-muted);font-size:var(--ph-text-sm)">No roles assigned</span>';
+
+      const avatarSrc = p.user_image || '';
+      const initials  = _initials(p.full_name || p.user || '?');
+
+      wrap.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
+
+          <!-- Identity card -->
+          <div class="ph-card">
+            <div class="ph-card-body" style="display:flex;gap:var(--ph-space-4);align-items:center;flex-wrap:wrap">
+              <div style="position:relative">
+                <div class="ph-avatar ph-avatar-xl" id="profileAvatarWrap"
+                     style="width:88px;height:88px;font-size:28px;${avatarSrc ? `background-image:url('${_escape(avatarSrc)}');background-size:cover;background-position:center;color:transparent` : ''}">
+                  ${avatarSrc ? '' : _escape(initials)}
+                </div>
+                <button type="button" id="profileAvatarBtn" class="ph-btn ph-btn-icon"
+                        title="Change photo"
+                        style="position:absolute;bottom:-4px;right:-4px;width:30px;height:30px;border-radius:50%;background:var(--ph-primary);color:#fff;border-color:var(--ph-primary);box-shadow:var(--ph-shadow-sm)">
+                  ${icon('edit-2')}
+                </button>
+                <input type="file" id="profileAvatarFile" accept="image/*" style="display:none" />
+              </div>
+              <div style="flex:1;min-width:220px">
+                <div style="font-size:var(--ph-text-lg);font-weight:600;color:var(--ph-text)" id="profileHeaderName">${_escape(p.full_name || p.user)}</div>
+                <div style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);display:flex;align-items:center;gap:6px;margin-top:2px">
+                  ${icon('mail')} <span>${_escape(p.email)}</span>
+                </div>
+                <div style="margin-top:var(--ph-space-2);display:flex;flex-wrap:wrap">${roleBadges}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Personal info -->
+          <form id="profileForm" class="ph-card" style="padding:0">
+            <div class="ph-card-header">
+              <span class="ph-card-title">${icon('user')} Personal Information</span>
+            </div>
+            <div class="ph-card-body ph-2col">
+              <div>
+                <label class="ph-label">First Name</label>
+                <input type="text" name="first_name" class="ph-input" value="${_escape(p.first_name || '')}"
+                  style="width:100%;box-sizing:border-box" />
+              </div>
+              <div>
+                <label class="ph-label">Last Name</label>
+                <input type="text" name="last_name" class="ph-input" value="${_escape(p.last_name || '')}"
+                  style="width:100%;box-sizing:border-box" />
+              </div>
+              <div>
+                <label class="ph-label">Full Name</label>
+                <input type="text" name="full_name" class="ph-input" value="${_escape(p.full_name || '')}"
+                  style="width:100%;box-sizing:border-box" />
+              </div>
+              <div>
+                <label class="ph-label">Email</label>
+                <input type="email" class="ph-input" value="${_escape(p.email || '')}" disabled
+                  style="width:100%;box-sizing:border-box;background:var(--ph-bg)" />
+                <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">Contact an administrator to change your sign-in email.</p>
+              </div>
+              <div>
+                <label class="ph-label">Mobile Number</label>
+                <input type="tel" name="mobile_no" class="ph-input" value="${_escape(p.mobile_no || '')}"
+                  placeholder="+92 300 1234567" style="width:100%;box-sizing:border-box" />
+              </div>
+              <div>
+                <label class="ph-label">Phone</label>
+                <input type="tel" name="phone" class="ph-input" value="${_escape(p.phone || '')}"
+                  placeholder="Landline / office" style="width:100%;box-sizing:border-box" />
+              </div>
+              <div style="grid-column:1/-1">
+                <label class="ph-label">Bio</label>
+                <textarea name="bio" class="ph-input" rows="3"
+                  style="width:100%;box-sizing:border-box;resize:vertical"
+                  placeholder="A short note about yourself">${_escape(p.bio || '')}</textarea>
+              </div>
+            </div>
+            <div class="ph-card-footer" style="display:flex;justify-content:flex-end;gap:var(--ph-space-2);padding:var(--ph-space-3) var(--ph-space-4);border-top:1px solid var(--ph-border)">
+              <button type="button" class="ph-btn ph-btn-secondary" id="profileResetBtn">${icon('refresh-cw')} Reset</button>
+              <button type="submit" class="ph-btn ph-btn-primary" id="profileSaveBtn">${icon('check-circle')} Save Changes</button>
+            </div>
+          </form>
+
+          <!-- Password -->
+          <form id="passwordForm" class="ph-card" style="padding:0">
+            <div class="ph-card-header">
+              <span class="ph-card-title">${icon('lock')} Change Password</span>
+            </div>
+            <div class="ph-card-body ph-2col">
+              <div style="grid-column:1/-1">
+                <label class="ph-label">Current Password</label>
+                <input type="password" name="old_password" class="ph-input" autocomplete="current-password"
+                  style="width:100%;box-sizing:border-box" required />
+              </div>
+              <div>
+                <label class="ph-label">New Password</label>
+                <input type="password" name="new_password" class="ph-input" autocomplete="new-password"
+                  minlength="8" style="width:100%;box-sizing:border-box" required />
+                <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">Minimum 8 characters.</p>
+              </div>
+              <div>
+                <label class="ph-label">Confirm New Password</label>
+                <input type="password" name="confirm_password" class="ph-input" autocomplete="new-password"
+                  minlength="8" style="width:100%;box-sizing:border-box" required />
+              </div>
+            </div>
+            <div class="ph-card-footer" style="display:flex;justify-content:flex-end;gap:var(--ph-space-2);padding:var(--ph-space-3) var(--ph-space-4);border-top:1px solid var(--ph-border)">
+              <button type="submit" class="ph-btn ph-btn-primary" id="passwordSaveBtn">${icon('check-circle')} Update Password</button>
+            </div>
+          </form>
+
+        </div>
+      `;
+
+      this._bind();
+    },
+
+    _bind() {
+      const c = this._container;
+
+      // Avatar picker
+      const avatarBtn  = c.querySelector('#profileAvatarBtn');
+      const avatarFile = c.querySelector('#profileAvatarFile');
+      const avatarWrap = c.querySelector('#profileAvatarWrap');
+      avatarBtn?.addEventListener('click', () => avatarFile.click());
+      avatarFile?.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        if (!f.type.startsWith('image/')) { Toast.error('Please pick an image file.', 'Invalid file'); return; }
+        if (f.size > 5 * 1024 * 1024)   { Toast.error('Image must be under 5 MB.', 'File too large'); return; }
+        this._imageFile = f;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          avatarWrap.style.backgroundImage = `url('${ev.target.result}')`;
+          avatarWrap.style.backgroundSize = 'cover';
+          avatarWrap.style.backgroundPosition = 'center';
+          avatarWrap.style.color = 'transparent';
+          avatarWrap.textContent = '';
+        };
+        reader.readAsDataURL(f);
+      });
+
+      // Reset
+      c.querySelector('#profileResetBtn')?.addEventListener('click', () => {
+        this._imageFile = null;
+        this._renderForm(c.querySelector('#profileFormWrap'), this._profile);
+      });
+
+      // Save personal info
+      c.querySelector('#profileForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        this._saveInfo(e.currentTarget);
+      });
+
+      // Change password
+      c.querySelector('#passwordForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        this._savePassword(e.currentTarget);
+      });
+    },
+
+    async _saveInfo(form) {
+      const btn = form.querySelector('#profileSaveBtn');
+      const original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Saving…`;
+
+      try {
+        const fd = new FormData(form);
+        const data = {
+          first_name: (fd.get('first_name') || '').toString().trim(),
+          last_name:  (fd.get('last_name')  || '').toString().trim(),
+          full_name:  (fd.get('full_name')  || '').toString().trim(),
+          mobile_no:  (fd.get('mobile_no')  || '').toString().trim(),
+          phone:      (fd.get('phone')      || '').toString().trim(),
+          bio:        (fd.get('bio')        || '').toString(),
+        };
+
+        if (this._imageFile) {
+          const imgFd = new FormData();
+          imgFd.append('file', this._imageFile);
+          imgFd.append('is_private', '0');
+          imgFd.append('doctype', 'User');
+          imgFd.append('docname', this._profile.user);
+          imgFd.append('fieldname', 'user_image');
+          const r  = await fetch('/api/method/upload_file', {
+            method: 'POST',
+            headers: { 'X-Frappe-CSRF-Token': (App.boot || {}).csrf_token || '' },
+            body: imgFd,
+            credentials: 'same-origin',
+          });
+          const rj = await r.json();
+          if (!r.ok || !rj.message?.file_url) throw new Error(rj._server_messages || 'Image upload failed');
+          data.user_image = rj.message.file_url;
+        }
+
+        const updated = await API.call(
+          'pharmacy_pos.pharmacy_pos.api.profile.update_profile',
+          { data: JSON.stringify(data) }
+        );
+
+        this._profile  = updated || this._profile;
+        this._imageFile = null;
+
+        // Reflect changes in topbar / sidebar
+        if (App.topbar && App.boot) {
+          App.boot.full_name  = this._profile.full_name;
+          App.boot.user_image = this._profile.user_image;
+          App.topbar.populate(App.boot);
+        }
+
+        Toast.success('Your profile has been updated.', 'Saved');
+        this._renderForm(this._container.querySelector('#profileFormWrap'), this._profile);
+      } catch (err) {
+        Toast.error(err.message || 'Could not save profile.', 'Save failed');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+      }
+    },
+
+    async _savePassword(form) {
+      const btn = form.querySelector('#passwordSaveBtn');
+      const fd  = new FormData(form);
+      const oldP     = (fd.get('old_password')     || '').toString();
+      const newP     = (fd.get('new_password')     || '').toString();
+      const confirmP = (fd.get('confirm_password') || '').toString();
+
+      if (newP !== confirmP) {
+        Toast.error('New password and confirmation do not match.', 'Mismatch');
+        return;
+      }
+      if (newP.length < 8) {
+        Toast.error('New password must be at least 8 characters.', 'Too short');
+        return;
+      }
+
+      const original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Updating…`;
+
+      try {
+        await API.call('pharmacy_pos.pharmacy_pos.api.profile.change_password', {
+          old_password: oldP,
+          new_password: newP,
+        });
+        Toast.success('Your password has been changed.', 'Password updated');
+        form.reset();
+      } catch (err) {
+        Toast.error(err.message || 'Could not change password.', 'Update failed');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+      }
+    },
+  },
+
   /* Access Denied ─────────────────────────────────────────────── */
   accessDenied: {
     title: 'Access Denied',
@@ -11204,9 +11847,14 @@ const Pages = {
           ${icon('lock', 'ph-denied-icon')}
           <h2 class="ph-denied-title">Access Denied</h2>
           <p class="ph-denied-desc">You don't have permission to view this page. Contact your administrator if you believe this is an error.</p>
-          <button class="ph-btn ph-btn-primary" onclick="App.router.navigate('/pharmacy')">
-            ${icon('home')} Go to Dashboard
-          </button>
+          <div class="ph-page-actions">
+            <button class="ph-btn ph-btn-primary" onclick="App.router.navigate('/pharmacy')">
+              ${icon('home')} Go to Dashboard
+            </button>
+            <button class="ph-btn ph-btn-success" onclick="App.router.navigate('/pharmacy/pos')">
+              ${icon('plus-circle')} New POS Sale
+            </button>
+          </div>
         </div>
       `;
     },
@@ -11214,17 +11862,23 @@ const Pages = {
 
   /* Not Found ─────────────────────────────────────────────────── */
   notFound: {
-    title: 'Page Not Found',
+    title: 'Welcome',
     breadcrumbs: [],
     render(container) {
+      const pharmacyName = (App.boot && App.boot.settings && App.boot.settings.pharmacy_name) || 'Pharmacy POS';
       container.innerHTML = `
         <div class="ph-denied-page">
-          <svg class="ph-denied-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <h2 class="ph-denied-title">Page Not Found</h2>
-          <p class="ph-denied-desc">The page you're looking for doesn't exist or has been moved.</p>
-          <button class="ph-btn ph-btn-primary" onclick="App.router.navigate('/pharmacy')">
-            ${icon('home')} Go to Dashboard
-          </button>
+          ${icon('home', 'ph-denied-icon')}
+          <h2 class="ph-denied-title">Welcome to ${_escape(pharmacyName)}</h2>
+          <p class="ph-denied-desc">Pick where you'd like to go — open the dashboard, or jump straight into a new POS sale.</p>
+          <div class="ph-page-actions">
+            <button class="ph-btn ph-btn-primary" onclick="App.router.navigate('/pharmacy')">
+              ${icon('home')} Go to Dashboard
+            </button>
+            <button class="ph-btn ph-btn-success" onclick="App.router.navigate('/pharmacy/pos')">
+              ${icon('plus-circle')} New POS Sale
+            </button>
+          </div>
         </div>
       `;
     },
@@ -11307,7 +11961,11 @@ const Pages = {
         <div class="ph-pos-layout">
 
           <!-- LEFT: Search + Cart -->
-          <div class="ph-pos-left">
+          <div class="ph-pos-pane ph-pos-left" data-pane="cart">
+            <div class="ph-pos-pane-ctrls" aria-hidden="true">
+              <button class="ph-pos-pane-move-btn" data-move="left" title="Move pane left">${icon('chevron-left')}</button>
+              <button class="ph-pos-pane-move-btn" data-move="right" title="Move pane right">${icon('chevron-right')}</button>
+            </div>
 
             <!-- Search Bar -->
             <div class="ph-card" style="margin-bottom:var(--ph-space-3);overflow:visible;background-color:var(--ph-primary)">
@@ -11355,8 +12013,13 @@ const Pages = {
             </div>
           </div>
 
-          <!-- MIDDLE: Quick Input Panel -->
-          <div class="ph-pos-numpad" id="posNumpad">
+          <!-- MIDDLE: Quick Pay + Patient/Doctor Info (stacked) -->
+          <div class="ph-pos-pane ph-pos-numpad" id="posNumpad" data-pane="quickpay">
+            <div class="ph-pos-resize-handle" id="posNumpadResizer" title="Drag to resize the Quick Pay column"></div>
+            <div class="ph-pos-pane-ctrls" aria-hidden="true">
+              <button class="ph-pos-pane-move-btn" data-move="left" title="Move pane left">${icon('chevron-left')}</button>
+              <button class="ph-pos-pane-move-btn" data-move="right" title="Move pane right">${icon('chevron-right')}</button>
+            </div>
             <div class="ph-pos-numpad-card">
               <div class="ph-qip-header">
                 <span class="ph-qip-header-title">${icon('keyboard')} Quick Pay</span>
@@ -11372,22 +12035,28 @@ const Pages = {
                 </div>
                 <div class="ph-qip-section-label" style="margin-top:4px">Keypad</div>
                 <div class="ph-qip-digitpad">
-                  ${[7,8,9,4,5,6,1,2,3,0,'⌫','C'].map(d => `
+                  ${[7,8,9,4,5,6,1,2,3,0,'C','⌫'].map(d => `
                     <button class="ph-qip-digit${d==='C'?' ph-qip-clear':d==='⌫'?' ph-qip-back':''}"
                       data-digit="${d}">${d}</button>`).join('')}
                 </div>
               </div>
             </div>
 
-            <!-- Rx / Doctor Info Panel (shown when cart has prescription items) -->
+            <!-- Vertical row-resize handle between Quick Pay and Patient/Doctor Info -->
+            <div class="ph-pos-row-resize-handle" id="posRxResizer" title="Drag to resize the Patient &amp; Doctor Info panel" hidden></div>
+
+            <!-- Patient / Doctor Info (shown when cart has prescription items) -->
             <div class="ph-rx-panel" id="posRxPanel" hidden>
               <div class="ph-rx-header">
-                <span class="ph-rx-header-title">${icon('clipboard-check')} Doctor Info <span class="ph-rx-header-alert">${icon('alert-triangle')} required</span></span>
+                <span class="ph-rx-header-title">${icon('clipboard-check')} Physician &amp; Patient Info</span>
                 <button class="ph-rx-collapse-btn" id="posRxCollapseBtn" title="Collapse">
                   ${icon('chevron-left')}
                 </button>
               </div>
               <div class="ph-rx-body" id="posRxBody">
+                <label class="ph-rx-label">Patient Name
+                  <input type="text" id="posPatientName" class="ph-rx-input" placeholder="Patient Full Name" autocomplete="off" />
+                </label>
                 <label class="ph-rx-label">Doctor Name
                   <input type="text" id="posDrName" class="ph-rx-input" placeholder="Dr. Full Name" autocomplete="off" />
                 </label>
@@ -11402,7 +12071,11 @@ const Pages = {
           </div>
 
           <!-- RIGHT: Order Panel -->
-          <div class="ph-pos-right">
+          <div class="ph-pos-pane ph-pos-right" data-pane="order">
+            <div class="ph-pos-pane-ctrls" aria-hidden="true">
+              <button class="ph-pos-pane-move-btn" data-move="left" title="Move pane left">${icon('chevron-left')}</button>
+              <button class="ph-pos-pane-move-btn" data-move="right" title="Move pane right">${icon('chevron-right')}</button>
+            </div>
             <button class="ph-qip-toggle-btn is-active" id="posQipToggle" title="Show / hide keyboard panel">
               ${icon('keyboard', 'ph-qip-kb-icon')}${icon('chevron-left', 'ph-qip-arrow-icon')}
             </button>
@@ -11457,7 +12130,7 @@ const Pages = {
                                transition:border-color .15s,background .15s;user-select:none">
                         <input type="radio" name="posPatientType" value="${t.val}"
                           ${i===0?'checked':''} style="display:none">
-                        <span style="color:${t.color}">${icon(t.ic)}</span>
+                        <span style="color:${t.color};font-size:20px;line-height:1;display:inline-flex">${icon(t.ic)}</span>
                         <span>${t.val}</span>
                       </label>`).join('')}
                   </div>
@@ -11494,42 +12167,40 @@ const Pages = {
               <div class="ph-pos-order-footer">
                 <!-- Main action row: Complete Sale + Cancel -->
                 <div class="ph-pos-order-footer-row">
-                  <button id="posCompleteSale" class="ph-btn ph-btn-primary"
+                  <button id="posCompleteSale" class="ph-btn ph-pos-act ph-pos-act-primary"
                     style="flex:1;padding:13px 10px;font-size:var(--ph-text-base);font-weight:700;letter-spacing:.01em">
                     ${this._actionLabel(mode)}
                   </button>
-                  <button id="posCancelSale" class="ph-btn ph-btn-danger"
+                  <button id="posCancelSale" class="ph-btn ph-pos-act ph-pos-act-danger"
                     style="flex:0 0 auto;padding:13px 16px;font-weight:700" title="Cancel and clear the current sale (Esc)">
                     ${icon('x-circle')} Cancel
                   </button>
                 </div>
                 <!-- Secondary row: Return + Hold + Held -->
                 <div class="ph-pos-order-footer-row">
-                  <button id="posReturnBtnBottom" class="ph-btn ph-btn-sm"
-                    style="flex:1;white-space:nowrap;padding:0 13px;
-                           background:#6366f1;color:#fff;border-color:#6366f1;font-weight:600"
+                  <button id="posReturnBtnBottom" class="ph-btn ph-btn-sm ph-pos-act ph-pos-act-indigo"
+                    style="flex:1;white-space:nowrap;padding:0 13px;font-weight:600"
                     title="Process a return or refund (F5)">
                     ${icon('rotate-ccw')} Return
                   </button>
-                  <button class="ph-btn ph-btn-sm ph-btn-hold-amber" id="posHoldBtn" disabled
-                    style="flex:0 0 auto;white-space:nowrap;padding:0 12px" title="Save current cart (F3)">
+                  <button class="ph-btn ph-btn-sm ph-pos-act ph-pos-act-amber" id="posHoldBtn" disabled
+                    style="flex:0 0 auto;white-space:nowrap;padding:0 12px;font-weight:600" title="Save current cart (F3)">
                     ${icon('pause')} Hold
                   </button>
-                  <button class="ph-btn ph-btn-sm ph-btn-hold-amber has-holds" id="posHeldBtn"
-                    style="display:none;flex:0 0 auto;white-space:nowrap;padding:0 12px" title="View held transactions">
+                  <button class="ph-btn ph-btn-sm ph-pos-act ph-pos-act-amber" id="posHeldBtn"
+                    style="display:none;flex:0 0 auto;white-space:nowrap;padding:0 12px;font-weight:600" title="View held transactions">
                     ${icon('layers')} Held
                     <span id="posHoldCount" style="display:inline-flex;align-items:center;justify-content:center;
-                             background:#D97706;color:#fff;border-radius:9999px;
+                             background:rgba(0,0,0,.28);color:#fff;border-radius:9999px;
                              font-size:10px;font-weight:700;min-width:16px;height:16px;
                              padding:0 4px;margin-left:4px">0</span>
                   </button>
-                  <button class="ph-btn ph-btn-sm" id="posRectifyBtn"
-                    style="display:none;flex:0 0 auto;white-space:nowrap;padding:0 12px;
-                           background:#f59e0b;color:#fff;border-color:#f59e0b;font-weight:600"
+                  <button class="ph-btn ph-btn-sm ph-pos-act ph-pos-act-warning" id="posRectifyBtn"
+                    style="display:none;flex:0 0 auto;white-space:nowrap;padding:0 12px;font-weight:600"
                     title="Orders sent back for correction">
                     ${icon('corner-up-left')} Rectify
                     <span id="posRectifyCount" style="display:inline-flex;align-items:center;justify-content:center;
-                             background:#b45309;color:#fff;border-radius:9999px;
+                             background:rgba(0,0,0,.28);color:#fff;border-radius:9999px;
                              font-size:10px;font-weight:700;min-width:16px;height:16px;
                              padding:0 4px;margin-left:4px">0</span>
                   </button>
@@ -11605,6 +12276,36 @@ const Pages = {
         }
       } catch (_err) {
         banner.style.display = 'none';
+      }
+    },
+
+    /* Patient-type color + selected-style helpers (shared by bind + reset paths). */
+    _ptColor(val) {
+      switch (val) {
+        case 'Emergency':      return '#EF4444';
+        case 'Elderly Person': return '#8B5CF6';
+        case 'Disable Person': return '#F59E0B';
+        default:               return 'var(--ph-primary)';   // Normal
+      }
+    },
+    _applyPtStyle(b, selected) {
+      const color = this._ptColor(b.dataset.pt);
+      if (selected) {
+        b.style.borderColor = color;
+        b.style.background  = color;
+        b.style.color       = '#fff';
+        b.style.boxShadow   = `0 2px 8px ${color}40`;
+        b.querySelectorAll('span').forEach(s => { s.style.color = '#fff'; });
+      } else {
+        b.style.borderColor = 'var(--ph-border)';
+        b.style.background  = '';
+        b.style.color       = '';
+        b.style.boxShadow   = '';
+        const iconSpan = b.querySelector('span');
+        if (iconSpan) iconSpan.style.color = color === 'var(--ph-primary)'
+          ? 'var(--ph-text-muted)' : color;
+        const labelSpan = b.querySelectorAll('span')[1];
+        if (labelSpan) labelSpan.style.color = '';
       }
     },
 
@@ -11945,6 +12646,17 @@ const Pages = {
       return 'credit-card';
     },
 
+    _methodKind(name) {
+      const n = (name || '').toLowerCase();
+      if (n.includes('cash'))     return 'cash';
+      if (n.includes('credit'))   return 'credit';
+      if (n.includes('card') || n.includes('debit')) return 'card';
+      if (n.includes('jazz') || n.includes('easy') ||
+          n.includes('raast') || n.includes('digital') ||
+          n.includes('mobile') || n.includes('pay'))   return 'mobile';
+      return 'card';
+    },
+
     _renderPaymentHTML(mode, sym) {
       if (mode !== 'POS') {
         const deskLabel = mode || 'another';
@@ -11962,7 +12674,8 @@ const Pages = {
           <label class="ph-label">Payment Method</label>
           <div class="ph-pay-methods" id="posPayMethods">
             ${methods.map(m => `
-              <button class="ph-pay-btn ${m === firstMethod ? 'is-selected' : ''}" data-method="${_escape(m)}">
+              <button class="ph-pay-btn ${m === firstMethod ? 'is-selected' : ''}"
+                      data-method="${_escape(m)}" data-method-kind="${this._methodKind(m)}">
                 ${icon(this._methodIcon(m))} ${_escape(m)}
               </button>`).join('')}
           </div>
@@ -12120,18 +12833,14 @@ const Pages = {
           c.querySelectorAll('.ph-patient-type-btn').forEach(b => {
             const isThis = b === lbl;
             b.classList.toggle('is-selected', isThis);
-            b.style.borderColor  = isThis ? 'var(--ph-primary)' : 'var(--ph-border)';
-            b.style.background   = isThis ? 'rgba(99,102,241,.07)' : '';
+            this._applyPtStyle(b, isThis);
             b.querySelector('input[type=radio]').checked = isThis;
           });
         });
       });
       // Apply initial selected style
       c.querySelectorAll('.ph-patient-type-btn').forEach(b => {
-        if (b.classList.contains('is-selected')) {
-          b.style.borderColor = 'var(--ph-primary)';
-          b.style.background  = 'rgba(99,102,241,.07)';
-        }
+        this._applyPtStyle(b, b.classList.contains('is-selected'));
       });
 
       /* ── Discount + amount paid ── */
@@ -12192,6 +12901,13 @@ const Pages = {
 
       /* ── Quick Input Panel: toggle ── */
       c.querySelector('#posQipToggle')?.addEventListener('click', () => this._toggleQip());
+
+      /* ── Pane order: left/right reorder + persisted layout ── */
+      this._initPaneReorder();
+
+      /* ── Quick Pay & Rx: drag-resize (widths persisted in localStorage) ── */
+      this._initNumpadResizer();
+      this._applyColumnWidths();
 
       /* ── Rx Panel: collapse toggle ── */
       c.querySelector('#posRxCollapseBtn')?.addEventListener('click', () => {
@@ -12268,6 +12984,7 @@ const Pages = {
       numpad.style.display = visible ? '' : 'none';
       layout.classList.toggle('qip-hidden', !visible);
       btn?.classList.toggle('is-active', visible);
+      this._applyColumnWidths();
     },
 
     _toggleQip() {
@@ -12281,6 +12998,236 @@ const Pages = {
       layout.classList.toggle('qip-hidden', !nowVisible);
       btn?.classList.toggle('is-active', nowVisible);
       localStorage.setItem('ph_qip_visible', nowVisible ? 'true' : 'false');
+      this._applyColumnWidths();
+    },
+
+    /* ── Column drag-resize (widths persisted in localStorage) ────── */
+    _NUMPAD_MIN:    160, _NUMPAD_MAX:    600,
+    _RX_HEIGHT_MIN: 120, _RX_HEIGHT_MAX: 520,
+
+    _PANE_ORDER_KEY:     'ph_pos_pane_order',
+    _DEFAULT_PANE_ORDER: ['cart', 'quickpay', 'order'],
+
+    _readColWidth(key, min, max) {
+      const w = parseInt(localStorage.getItem(key), 10);
+      if (!w || Number.isNaN(w)) return null;
+      return Math.max(min, Math.min(max, w));
+    },
+
+    _paneTrack(id) {
+      if (id === 'cart') return '1fr';
+      if (id === 'quickpay') {
+        const w = this._readColWidth('ph_pos_quickpay_width', this._NUMPAD_MIN, this._NUMPAD_MAX);
+        return w ? `${w}px` : 'clamp(150px, 15vw, 230px)';
+      }
+      if (id === 'order') return 'clamp(300px, 30vw, 460px)';
+      return 'auto';
+    },
+
+    /** Recompute `grid-template-columns` from the current DOM order of panes
+     *  and persisted widths. Hidden panes are dropped from the track list. */
+    _applyColumnWidths() {
+      const layout = this._container?.querySelector('.ph-pos-layout');
+      if (!layout) return;
+      const panes = Array.from(layout.querySelectorAll(':scope > .ph-pos-pane'));
+      const visible = panes.filter(p => !p.hidden && p.style.display !== 'none');
+      const tracks = visible.map(p => this._paneTrack(p.dataset.pane));
+      // Guarantee at least one fluid track so the grid fills its container.
+      if (!tracks.includes('1fr')) tracks.unshift('1fr');
+      layout.style.gridTemplateColumns = tracks.join(' ');
+    },
+
+    /** Generic column-resize wiring. `direction` = -1 means handle sits on
+     *  the column's LEFT edge and dragging left expands the column.         */
+    _bindColumnResizer({ handleId, columnSel, storageKey, min, max, direction = -1 }) {
+      const c       = this._container;
+      const handle  = c?.querySelector('#' + handleId);
+      const column  = c?.querySelector(columnSel);
+      if (!handle || !column) return;
+
+      let startX = 0, startW = 0;
+      const onMove = (e) => {
+        const dx   = (startX - e.clientX) * direction;
+        const newW = Math.max(min, Math.min(max, startW + dx));
+        localStorage.setItem(storageKey, String(Math.round(newW)));
+        this._applyColumnWidths();
+      };
+      const onUp = () => {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        handle.classList.remove('is-dragging');
+        document.body.style.cursor     = '';
+        document.body.style.userSelect = '';
+      };
+      handle.addEventListener('mousedown', (e) => {
+        if (column.hidden || column.style.display === 'none' || column.offsetWidth === 0) return;
+        e.preventDefault();
+        startX = e.clientX;
+        startW = column.getBoundingClientRect().width;
+        handle.classList.add('is-dragging');
+        document.body.style.cursor     = 'col-resize';
+        document.body.style.userSelect = 'none';
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+      // Double-click → reset to CSS default
+      handle.addEventListener('dblclick', () => {
+        localStorage.removeItem(storageKey);
+        this._applyColumnWidths();
+      });
+    },
+
+    _initNumpadResizer() {
+      // Quick Pay pane — handle on its LEFT edge (horizontal column resize)
+      this._bindColumnResizer({
+        handleId:   'posNumpadResizer',
+        columnSel:  '#posNumpad',
+        storageKey: 'ph_pos_quickpay_width',
+        min:        this._NUMPAD_MIN,
+        max:        this._NUMPAD_MAX,
+        direction:  -1,
+      });
+      // Patient / Doctor Info — vertical row-resize between Quick Pay card
+      // and Rx panel inside the same column.
+      this._bindRowResizer({
+        handleId:   'posRxResizer',
+        rowSel:     '#posRxPanel',
+        storageKey: 'ph_pos_rx_height',
+        min:        this._RX_HEIGHT_MIN,
+        max:        this._RX_HEIGHT_MAX,
+      });
+      this._applyRxHeight();
+    },
+
+    _readRxHeight() {
+      return this._readColWidth('ph_pos_rx_height', this._RX_HEIGHT_MIN, this._RX_HEIGHT_MAX);
+    },
+
+    /** Apply the persisted Rx panel height (if any) and toggle the row-
+     *  resize handle alongside the Rx panel's visibility. */
+    _applyRxHeight() {
+      const c      = this._container;
+      const panel  = c?.querySelector('#posRxPanel');
+      const handle = c?.querySelector('#posRxResizer');
+      if (!panel) return;
+      const h = this._readRxHeight();
+      panel.style.flex = h ? `0 0 ${h}px` : '';
+      if (handle) handle.hidden = !!panel.hidden;
+    },
+
+    /** Vertical resize handle: drag up/down to adjust the row below the
+     *  handle. Column grows/shrinks the paired element's height. */
+    _bindRowResizer({ handleId, rowSel, storageKey, min, max }) {
+      const c      = this._container;
+      const handle = c?.querySelector('#' + handleId);
+      const row    = c?.querySelector(rowSel);
+      if (!handle || !row) return;
+
+      let startY = 0, startH = 0;
+      const onMove = (e) => {
+        const dy   = startY - e.clientY;   // drag UP ⇒ row grows
+        const newH = Math.max(min, Math.min(max, startH + dy));
+        localStorage.setItem(storageKey, String(Math.round(newH)));
+        row.style.flex = `0 0 ${Math.round(newH)}px`;
+      };
+      const onUp = () => {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup',   onUp);
+        handle.classList.remove('is-dragging');
+        document.body.style.cursor     = '';
+        document.body.style.userSelect = '';
+      };
+      handle.addEventListener('mousedown', (e) => {
+        if (row.hidden || row.offsetHeight === 0) return;
+        e.preventDefault();
+        startY = e.clientY;
+        startH = row.getBoundingClientRect().height;
+        handle.classList.add('is-dragging');
+        document.body.style.cursor     = 'row-resize';
+        document.body.style.userSelect = 'none';
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup',   onUp);
+      });
+      handle.addEventListener('dblclick', () => {
+        localStorage.removeItem(storageKey);
+        row.style.flex = '';
+      });
+    },
+
+    /* ── Pane order (left/right reordering, persisted) ───────────── */
+    _readPaneOrder() {
+      let order;
+      try { order = JSON.parse(localStorage.getItem(this._PANE_ORDER_KEY)); }
+      catch { order = null; }
+      if (!Array.isArray(order)) order = [];
+      // Keep only known pane ids; append any defaults that are missing so
+      // previously-persisted orders still include newly-added panes.
+      order = order.filter(id => this._DEFAULT_PANE_ORDER.includes(id));
+      this._DEFAULT_PANE_ORDER.forEach(id => {
+        if (!order.includes(id)) order.push(id);
+      });
+      return order;
+    },
+
+    _savePaneOrder() {
+      const layout = this._container?.querySelector('.ph-pos-layout');
+      if (!layout) return;
+      const order = Array.from(layout.querySelectorAll(':scope > [data-pane]'))
+        .map(el => el.dataset.pane);
+      localStorage.setItem(this._PANE_ORDER_KEY, JSON.stringify(order));
+    },
+
+    _applyPaneOrder() {
+      const layout = this._container?.querySelector('.ph-pos-layout');
+      if (!layout) return;
+      const order = this._readPaneOrder();
+      order.forEach(id => {
+        const el = layout.querySelector(`:scope > [data-pane="${id}"]`);
+        if (el) layout.appendChild(el);
+      });
+      this._updatePaneMoveButtons();
+    },
+
+    _updatePaneMoveButtons() {
+      const layout = this._container?.querySelector('.ph-pos-layout');
+      if (!layout) return;
+      const panes = Array.from(layout.querySelectorAll(':scope > .ph-pos-pane'));
+      panes.forEach((p, idx) => {
+        const left  = p.querySelector(':scope > .ph-pos-pane-ctrls [data-move="left"]');
+        const right = p.querySelector(':scope > .ph-pos-pane-ctrls [data-move="right"]');
+        if (left)  left.disabled  = (idx === 0);
+        if (right) right.disabled = (idx === panes.length - 1);
+      });
+    },
+
+    _movePane(paneEl, dir) {
+      const layout = paneEl?.parentElement;
+      if (!layout) return;
+      if (dir === 'left' && paneEl.previousElementSibling) {
+        layout.insertBefore(paneEl, paneEl.previousElementSibling);
+      } else if (dir === 'right' && paneEl.nextElementSibling) {
+        layout.insertBefore(paneEl.nextElementSibling, paneEl);
+      } else {
+        return;
+      }
+      this._savePaneOrder();
+      this._updatePaneMoveButtons();
+      this._applyColumnWidths();
+    },
+
+    _initPaneReorder() {
+      const layout = this._container?.querySelector('.ph-pos-layout');
+      if (!layout) return;
+      this._applyPaneOrder();
+      layout.querySelectorAll(':scope > .ph-pos-pane > .ph-pos-pane-ctrls').forEach(ctrls => {
+        ctrls.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-move]');
+          if (!btn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          this._movePane(ctrls.parentElement, btn.dataset.move);
+        });
+      });
     },
 
     /* ── Medicine search ───────────────────────────────────────── */
@@ -13053,8 +14000,9 @@ const Pages = {
       const c     = this._container;
       const panel = c?.querySelector('#posRxPanel');
       if (!panel) return;
-      const needsRx = this._cart.some(i => i.requires_prescription);
-      if (needsRx && panel.hidden) {
+      const needsRx    = this._cart.some(i => i.requires_prescription);
+      const wasHidden  = panel.hidden;
+      if (needsRx && wasHidden) {
         panel.hidden = false;
         panel.classList.remove('is-collapsed');
         const body = c.querySelector('#posRxBody');
@@ -13064,6 +14012,10 @@ const Pages = {
       } else if (!needsRx) {
         panel.hidden = true;
       }
+      // Toggle the row-resize handle alongside the Rx panel.
+      const handle = c?.querySelector('#posRxResizer');
+      if (handle) handle.hidden = panel.hidden;
+      if (!panel.hidden) this._applyRxHeight();
     },
 
     _updateTotals() {
@@ -13135,8 +14087,7 @@ const Pages = {
       c.querySelectorAll('.ph-patient-type-btn').forEach(b => {
         const isNormal = b.dataset.pt === 'Normal';
         b.classList.toggle('is-selected', isNormal);
-        b.style.borderColor = isNormal ? 'var(--ph-primary)' : 'var(--ph-border)';
-        b.style.background  = isNormal ? 'rgba(99,102,241,.07)' : '';
+        this._applyPtStyle(b, isNormal);
         b.querySelector('input[type=radio]').checked = isNormal;
       });
       this._updateTotals();
@@ -13180,8 +14131,7 @@ const Pages = {
       c?.querySelectorAll('.ph-patient-type-btn').forEach(b => {
         const isThis = b.dataset.pt === pt;
         b.classList.toggle('is-selected', isThis);
-        b.style.borderColor = isThis ? 'var(--ph-primary)' : 'var(--ph-border)';
-        b.style.background  = isThis ? 'rgba(99,102,241,.07)' : '';
+        this._applyPtStyle(b, isThis);
         b.querySelector('input[type=radio]').checked = isThis;
       });
       this._updateTotals();
@@ -14246,8 +15196,7 @@ const Pages = {
       c.querySelectorAll('.ph-patient-type-btn').forEach(b => {
         const isNormal = b.dataset.pt === 'Normal';
         b.classList.toggle('is-selected', isNormal);
-        b.style.borderColor = isNormal ? 'var(--ph-primary)' : 'var(--ph-border)';
-        b.style.background  = isNormal ? 'rgba(99,102,241,.07)' : '';
+        this._applyPtStyle(b, isNormal);
         const radio = b.querySelector('input[type=radio]');
         if (radio) radio.checked = isNormal;
       });
@@ -14257,8 +15206,8 @@ const Pages = {
         b.classList.toggle('is-selected', i === 0);
       });
 
-      // Clear doctor / Rx fields
-      ['posDrName', 'posDrRegNo', 'posDrPhone'].forEach(id => {
+      // Clear patient / doctor / Rx fields
+      ['posPatientName', 'posDrName', 'posDrRegNo', 'posDrPhone'].forEach(id => {
         const el = c.querySelector(`#${id}`);
         if (el) el.value = '';
       });
@@ -14490,6 +15439,7 @@ const Pages = {
             }),
             discount_percent: pct,
             patient_type:     patientType,
+            patient_name:     c.querySelector('#posPatientName')?.value.trim() || '',
             doctor_name:      c.querySelector('#posDrName')?.value.trim()  || '',
             doctor_reg_no:    c.querySelector('#posDrRegNo')?.value.trim() || '',
             doctor_phone:     c.querySelector('#posDrPhone')?.value.trim() || '',
@@ -14529,8 +15479,7 @@ const Pages = {
         c.querySelectorAll('.ph-patient-type-btn').forEach(b => {
           const isNormal = b.dataset.pt === 'Normal';
           b.classList.toggle('is-selected', isNormal);
-          b.style.borderColor = isNormal ? 'var(--ph-primary)' : 'var(--ph-border)';
-          b.style.background  = isNormal ? 'rgba(99,102,241,.07)' : '';
+          this._applyPtStyle(b, isNormal);
           b.querySelector('input[type=radio]').checked = isNormal;
         });
         this._updateTotals();
@@ -18682,6 +19631,60 @@ const Pages = {
     }
   },
 
+  /** Load shift types together with the authoritative server clock.
+   * Returns `{ shiftTypes: [...], serverNow: Date }`. Falls back to the
+   * browser clock only if the API doesn't return a `server_now` string. */
+  async _loadShiftTypesWithNow() {
+    try {
+      const r = await API.call('pharmacy_pos.pharmacy_pos.api.shift_type.list_shift_types',
+        { with_server_time: 1 });
+      const shiftTypes = (r && r.shift_types) || [];
+      const serverNow  = (r && r.server_now) ? new Date(r.server_now.replace(' ', 'T')) : new Date();
+      this._shiftTypesCache = shiftTypes;
+      return { shiftTypes, serverNow };
+    } catch (err) {
+      console.warn('shift types (with now) load failed', err);
+      return { shiftTypes: [], serverNow: new Date() };
+    }
+  },
+
+  /** Compute whether `nowDate` falls inside a shift type's open window.
+   * Mirrors backend `_check_shift_window`. Overnight wrap supported.
+   * Returns `{ ok, hasTimes, offsetMin, nearestEdge, message }`. */
+  _computeShiftWindow(st, nowDate) {
+    if (!st) return { ok: false, hasTimes: false, offsetMin: 0, nearestEdge: 'in', message: 'No shift selected.' };
+    const parseT = (s) => {
+      const m = String(s || '').match(/^(\d{1,2}):(\d{2})/);
+      return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : null;
+    };
+    const startM = parseT(st.start_time);
+    const endM   = parseT(st.end_time);
+    if (startM == null || endM == null) {
+      return { ok: true, hasTimes: false, offsetMin: 0, nearestEdge: 'in',
+               message: 'No schedule set — always valid.' };
+    }
+    const early = Math.max(0, parseInt(st.early_grace_min || 0, 10));
+    const late  = Math.max(0, parseInt(st.late_grace_min  || 0, 10));
+    const nowM0 = nowDate.getHours() * 60 + nowDate.getMinutes();
+    let s = startM, e = endM;
+    let candidates = [nowM0];
+    if (e <= s) { e += 24 * 60; candidates = [nowM0, nowM0 + 24 * 60]; }
+    let best = null;
+    for (const n of candidates) {
+      const lo = s - early, hi = e + late;
+      let cand;
+      if (lo <= n && n <= hi)      cand = { ok: true,  offsetMin: 0,       nearestEdge: 'in' };
+      else if (n < lo)             cand = { ok: false, offsetMin: -(lo - n), nearestEdge: 'before' };
+      else                         cand = { ok: false, offsetMin: (n - hi),  nearestEdge: 'after' };
+      if (!best || Math.abs(cand.offsetMin) < Math.abs(best.offsetMin)) best = cand;
+    }
+    let msg;
+    if (best.ok) msg = 'Within shift window.';
+    else if (best.nearestEdge === 'before') msg = `Shift starts in about ${Math.abs(best.offsetMin)} min.`;
+    else msg = `Shift ended about ${Math.abs(best.offsetMin)} min ago.`;
+    return { ...best, hasTimes: true, message: msg };
+  },
+
   async _loadActiveEmployees(force = false) {
     if (!force && this._employeesCache) return this._employeesCache;
     try {
@@ -18693,6 +19696,79 @@ const Pages = {
       console.warn('employees load failed', err);
       return [];
     }
+  },
+
+  /** Canonical override reasons — must match pos.py `_OVERRIDE_REASONS`. */
+  _SHIFT_OVERRIDE_REASONS: [
+    'Power Outage',
+    'Holiday / Special Hours',
+    'Staff Emergency',
+    'System Issue',
+    'Other',
+  ],
+
+  /** Prompt the manager for an override reason + optional note.
+   * Resolves `{ override_reason, override_note }` on confirm, or `null` on cancel. */
+  _promptShiftOverride(context) {
+    return new Promise((resolve) => {
+      const opts = this._SHIFT_OVERRIDE_REASONS
+        .map(r => `<option value="${_escape(r)}">${_escape(r)}</option>`).join('');
+      Modal.open({
+        title: `${icon('alert-triangle')} Override Shift Window`,
+        body: `
+          <div style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+            <div style="padding:10px 12px;background:rgba(245,158,11,.08);border-radius:8px;font-size:var(--ph-text-sm);line-height:1.55">
+              <strong>${_escape(context?.shiftName || 'Selected shift')}</strong> is outside its scheduled window.<br/>
+              <span style="color:var(--ph-text-muted)">${_escape(context?.message || 'The current time does not match this shift.')}</span><br/>
+              Opening it anyway will be recorded on the Pharmacy Shift for audit.
+            </div>
+            <div>
+              <label class="ph-label">Reason <span style="color:var(--ph-danger)">*</span></label>
+              <select id="shiftOverrideReason" class="ph-input" style="width:100%;box-sizing:border-box" required>
+                <option value="">— Select reason —</option>
+                ${opts}
+              </select>
+            </div>
+            <div id="shiftOverrideNoteWrap">
+              <label class="ph-label">Note <span id="shiftOverrideNoteReq" style="color:var(--ph-text-muted);font-weight:400">(optional)</span></label>
+              <textarea id="shiftOverrideNote" class="ph-input" rows="3"
+                        style="width:100%;box-sizing:border-box;resize:vertical"
+                        placeholder="Add a short description — required when reason is 'Other'."></textarea>
+            </div>
+          </div>`,
+        footer: `
+          <button type="button" class="ph-btn ph-btn-secondary" id="shiftOverrideCancel">Cancel</button>
+          <button type="button" class="ph-btn ph-btn-warning"   id="shiftOverrideConfirm">${icon('check-circle')} Override and Open</button>`,
+        size: 'md',
+      });
+
+      const body    = document.getElementById('phModalBody');
+      const reasonEl = body.querySelector('#shiftOverrideReason');
+      const noteEl   = body.querySelector('#shiftOverrideNote');
+      const noteReq  = body.querySelector('#shiftOverrideNoteReq');
+
+      reasonEl.addEventListener('change', () => {
+        const isOther = reasonEl.value === 'Other';
+        noteReq.textContent = isOther ? '(required)' : '(optional)';
+        noteReq.style.color = isOther ? 'var(--ph-danger)' : 'var(--ph-text-muted)';
+      });
+
+      document.getElementById('shiftOverrideCancel').addEventListener('click', () => {
+        Modal.close(); resolve(null);
+      });
+      document.getElementById('shiftOverrideConfirm').addEventListener('click', () => {
+        const reason = reasonEl.value;
+        const note   = (noteEl.value || '').trim();
+        if (!reason) { Toast.warning('Pick a reason to proceed.', 'Reason required'); return; }
+        if (reason === 'Other' && !note) {
+          Toast.warning('A note is required when reason is "Other".', 'Note required');
+          noteEl.focus();
+          return;
+        }
+        Modal.close();
+        resolve({ override_reason: reason, override_note: note });
+      });
+    });
   },
 
   /** Hint displayed under the shift-type dropdown, keyed by the selected row. */
@@ -24016,11 +25092,12 @@ const Pages = {
               <div id="openingAmountsGrid" style="display:flex;flex-direction:column;gap:10px"></div>
             </div>
             <div>
-              <label class="ph-label">Shift Type <span style="color:var(--ph-text-muted);font-weight:400">(optional)</span></label>
-              <select id="posShiftTypeSelect" class="ph-input" style="width:100%;box-sizing:border-box">
-                <option value="">— no shift template —</option>
+              <label class="ph-label">Shift Type <span style="color:var(--ph-danger)">*</span></label>
+              <select id="posShiftTypeSelect" class="ph-input" required style="width:100%;box-sizing:border-box">
+                <option value="">— Select shift —</option>
               </select>
-              <div id="posShiftTypeHint" style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Pick a shift template to pre-select the people usually assigned.</div>
+              <div id="posShiftTypeHint" style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Pick the shift you're opening under.</div>
+              <div id="posShiftWindowStatus" style="font-size:11px;margin-top:4px;display:none;align-items:center;gap:4px"></div>
             </div>
             <div>
               <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px">
@@ -24165,18 +25242,43 @@ const Pages = {
             const mop = inp.getAttribute('data-mop');
             if (mop) opening_amounts[mop] = parseFloat(inp.value) || 0;
           });
-          const shiftType = body.querySelector('#posShiftTypeSelect')?.value || '';
+          const shiftSel  = body.querySelector('#posShiftTypeSelect');
+          const shiftType = shiftSel?.value || '';
           const empIds = [...body.querySelectorAll('.pos-emp-cb:checked')].map(c => c.value);
 
+          // Shift Type is mandatory now.
+          if (!shiftType) {
+            Toast.warning('Please select a Shift Type to open the session.', 'Shift required');
+            shiftSel?.focus();
+            return;
+          }
+
+          const stOpt  = shiftSel.selectedOptions[0];
+          const stJson = stOpt?.dataset.json ? JSON.parse(stOpt.dataset.json) : null;
+
           // Soft-enforce max_employees from the selected shift type
-          try {
-            const opt = body.querySelector('#posShiftTypeSelect').selectedOptions[0];
-            const st  = opt?.dataset.json ? JSON.parse(opt.dataset.json) : null;
-            const maxE = parseInt(st?.max_employees || 0, 10);
-            if (maxE > 0 && empIds.length > maxE) {
-              if (!confirm(`This shift template allows up to ${maxE} people; you picked ${empIds.length}. Proceed anyway?`)) return;
+          const maxE = parseInt(stJson?.max_employees || 0, 10);
+          if (maxE > 0 && empIds.length > maxE) {
+            if (!confirm(`This shift template allows up to ${maxE} people; you picked ${empIds.length}. Proceed anyway?`)) return;
+          }
+
+          // Time-window check: block cashiers; override-role users see the modal.
+          const window = Pages._computeShiftWindow(stJson, this._serverNow || new Date());
+          let overridePayload = null;
+          if (window.hasTimes && !window.ok) {
+            if (!this._canManage) {
+              Toast.error(
+                `${stJson.shift_name}: ${window.message} Ask a manager to open this shift.`,
+                'Outside shift window'
+              );
+              return;
             }
-          } catch(_) {}
+            overridePayload = await Pages._promptShiftOverride({
+              shiftName: stJson.shift_name,
+              message:   window.message,
+            });
+            if (!overridePayload) return;   // user cancelled
+          }
 
           btnOpen.disabled = true;
           const orig = btnOpen.innerHTML;
@@ -24185,12 +25287,44 @@ const Pages = {
             await API.call('pharmacy_pos.pharmacy_pos.api.pos.open_pos_session', {
               pos_profile: prof,
               opening_amounts: JSON.stringify(opening_amounts),
-              shift_type: shiftType || null,
+              shift_type: shiftType,
               employee_ids: JSON.stringify(empIds),
+              override_reason: overridePayload?.override_reason || null,
+              override_note:   overridePayload?.override_note   || null,
             });
             Toast.success(`POS session opened${empIds.length ? ` with ${empIds.length} teammate${empIds.length !== 1 ? 's' : ''}` : ''}.`, 'Session Opened');
             await this._load();
           } catch (err) {
+            // Backend asks for override reason? (manager clicked Open too fast.)
+            if ((err?.message || '').includes('SHIFT_WINDOW_OVERRIDE_REQUIRED') && this._canManage) {
+              btnOpen.disabled = false;
+              btnOpen.innerHTML = orig;
+              const retry = await Pages._promptShiftOverride({
+                shiftName: stJson?.shift_name || shiftType,
+                message:   (err.message.split('::')[1] || '').trim(),
+              });
+              if (!retry) return;
+              btnOpen.disabled = true;
+              btnOpen.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Opening…`;
+              try {
+                await API.call('pharmacy_pos.pharmacy_pos.api.pos.open_pos_session', {
+                  pos_profile: prof,
+                  opening_amounts: JSON.stringify(opening_amounts),
+                  shift_type: shiftType,
+                  employee_ids: JSON.stringify(empIds),
+                  override_reason: retry.override_reason,
+                  override_note:   retry.override_note,
+                });
+                Toast.success('POS session opened with override.', 'Session Opened');
+                await this._load();
+                return;
+              } catch (err2) {
+                Toast.error(err2.message, 'Failed to Open Session');
+                btnOpen.disabled = false;
+                btnOpen.innerHTML = orig;
+                return;
+              }
+            }
             Toast.error(err.message, 'Failed to Open Session');
             btnOpen.disabled = false;
             btnOpen.innerHTML = orig;
@@ -24201,12 +25335,30 @@ const Pages = {
       // ── Populate shift types + employees for the open form ─────────
       (async () => {
         try {
-          const [shiftTypes, employees] = await Promise.all([
-            Pages._loadShiftTypes(true),
+          const [withNow, employees] = await Promise.all([
+            Pages._loadShiftTypesWithNow(),
             Pages._loadActiveEmployees(true),
           ]);
-          const stSel = body.querySelector('#posShiftTypeSelect');
-          const stHint = body.querySelector('#posShiftTypeHint');
+          const shiftTypes = withNow.shiftTypes;
+          this._serverNow  = withNow.serverNow;      // Date — authoritative
+          const stSel      = body.querySelector('#posShiftTypeSelect');
+          const stHint     = body.querySelector('#posShiftTypeHint');
+          const stStatus   = body.querySelector('#posShiftWindowStatus');
+
+          const paintStatus = (st) => {
+            if (!stStatus) return;
+            if (!st) { stStatus.style.display = 'none'; stStatus.textContent = ''; return; }
+            const w = Pages._computeShiftWindow(st, this._serverNow || new Date());
+            stStatus.style.display = 'inline-flex';
+            if (w.ok) {
+              stStatus.style.color = 'var(--ph-success, #059669)';
+              stStatus.innerHTML = `${icon('check-circle')} ${_escape(w.message)}`;
+            } else {
+              stStatus.style.color = 'var(--ph-warning, #B45309)';
+              stStatus.innerHTML = `${icon('alert-triangle')} ${_escape(w.message)}`;
+            }
+          };
+
           if (stSel) {
             (shiftTypes || []).forEach(st => {
               const opt = document.createElement('option');
@@ -24219,10 +25371,30 @@ const Pages = {
               opt.dataset.json = JSON.stringify(st);
               stSel.appendChild(opt);
             });
+
+            // Auto-select the shift whose window contains server-now, tiebreak
+            // by the one whose |offset_min| is smallest (nearest start).
+            const nowDate = this._serverNow || new Date();
+            let bestName = '', bestScore = Infinity;
+            (shiftTypes || []).forEach(st => {
+              const w = Pages._computeShiftWindow(st, nowDate);
+              if (w.ok) {
+                const score = Math.abs(w.offsetMin);
+                if (score < bestScore) { bestScore = score; bestName = st.name; }
+              }
+            });
+            if (bestName) {
+              stSel.value = bestName;
+              stSel.dispatchEvent(new Event('change'));
+            } else {
+              paintStatus(null);
+            }
+
             stSel.addEventListener('change', () => {
               let st = null;
               try { st = stSel.selectedOptions[0]?.dataset.json ? JSON.parse(stSel.selectedOptions[0].dataset.json) : null; } catch(_) {}
               if (stHint) stHint.textContent = Pages._shiftTypeHint(st);
+              paintStatus(st);
               // Pre-check employees whose default shift matches
               body.querySelectorAll('.pos-emp-row').forEach(row => {
                 if (st && row.dataset.defaultShift === st.name) {
@@ -25248,31 +26420,39 @@ const Pages = {
 
       // Blind close for Cash: hide Expected + pre-fill 0, diff is NOT shown
       // live (cashier should count first, not shoot for the expected number).
-      const rows = (summary.reconciliation || []).map(r => {
-        const isCash = (r.mode_of_payment || '').toLowerCase() === 'cash';
-        const expectedCell = isCash
-          ? `<td style="padding:10px 12px;text-align:right;color:var(--ph-text-muted);font-style:italic" title="Hidden for blind close">—</td>`
-          : `<td style="padding:10px 12px;text-align:right;color:var(--ph-text-muted)">${sym} ${_fmt(r.expected_amount)}</td>`;
-        const inputEl = isCash
-          ? `<input type="number" class="ph-input close-amt" data-mop="${_escape(r.mode_of_payment)}" data-cash="1"
-                value="0" min="0" step="0.01"
-                ${denomsOn ? 'readonly' : ''}
-                style="width:120px;text-align:right;${denomsOn ? 'background:var(--ph-surface-2)' : ''}" />`
-          : `<input type="number" class="ph-input close-amt" data-mop="${_escape(r.mode_of_payment)}"
-                value="${r.expected_amount.toFixed(2)}" min="0" step="0.01"
-                style="width:120px;text-align:right" />`;
-        const diffCell = isCash
-          ? `<td class="diff-cell" style="padding:10px 12px;text-align:right;font-weight:500;color:var(--ph-text-muted);font-style:italic">hidden</td>`
-          : `<td class="diff-cell" style="padding:10px 12px;text-align:right;font-weight:500">0.00</td>`;
-        return `
-        <tr data-mop="${_escape(r.mode_of_payment)}" style="border-top:1px solid var(--ph-border)">
-          <td style="padding:10px 12px;font-weight:500">${_escape(r.mode_of_payment)}${isCash ? ` <span class="ph-pill ph-pill-info" style="font-size:9px;margin-left:4px">Blind</span>` : ''}</td>
-          <td style="padding:10px 12px;text-align:right;color:var(--ph-text-muted)">${sym} ${_fmt(r.opening_amount)}</td>
-          ${expectedCell}
-          <td style="padding:10px 12px">${inputEl}</td>
-          ${diffCell}
-        </tr>`;
-      }).join('');
+      const reconciliation = summary.reconciliation || [];
+      const rows = reconciliation.length
+        ? reconciliation.map(r => {
+            const mop    = r.mode_of_payment || '';
+            const isCash = mop.toLowerCase() === 'cash';
+            const opening  = Number(r.opening_amount)  || 0;
+            const expected = Number(r.expected_amount) || 0;
+            const expectedCell = isCash
+              ? `<td style="padding:10px 12px;text-align:right;color:var(--ph-text-muted);font-style:italic" title="Hidden for blind close">—</td>`
+              : `<td style="padding:10px 12px;text-align:right;color:var(--ph-text-muted)">${sym} ${_fmt(expected)}</td>`;
+            const inputEl = isCash
+              ? `<input type="number" class="ph-input close-amt" data-mop="${_escape(mop)}" data-cash="1"
+                    value="0" min="0" step="0.01"
+                    ${denomsOn ? 'readonly' : ''}
+                    style="width:120px;text-align:right;${denomsOn ? 'background:var(--ph-surface-2)' : ''}" />`
+              : `<input type="number" class="ph-input close-amt" data-mop="${_escape(mop)}"
+                    value="${expected.toFixed(2)}" min="0" step="0.01"
+                    style="width:120px;text-align:right" />`;
+            const diffCell = isCash
+              ? `<td class="diff-cell" style="padding:10px 12px;text-align:right;font-weight:500;color:var(--ph-text-muted);font-style:italic">hidden</td>`
+              : `<td class="diff-cell" style="padding:10px 12px;text-align:right;font-weight:500">0.00</td>`;
+            return `
+            <tr data-mop="${_escape(mop)}" style="border-top:1px solid var(--ph-border)">
+              <td style="padding:10px 12px;font-weight:500">${_escape(mop)}${isCash ? ` <span class="ph-pill ph-pill-info" style="font-size:9px;margin-left:4px">Blind</span>` : ''}</td>
+              <td style="padding:10px 12px;text-align:right;color:var(--ph-text-muted)">${sym} ${_fmt(opening)}</td>
+              ${expectedCell}
+              <td style="padding:10px 12px">${inputEl}</td>
+              ${diffCell}
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="5" style="padding:14px;text-align:center;color:var(--ph-text-muted);font-size:var(--ph-text-sm)">
+             ${icon('alert-triangle')} No payment modes configured on this POS Profile. Configure payment methods or enter a Cash closing amount below.
+           </td></tr>`;
 
       // Denomination grid (Pakistan notes/coins)
       const denomList = [5000, 1000, 500, 100, 50, 20, 10, 5, 2, 1];
@@ -26654,7 +27834,7 @@ const Pages = {
 
     _openForm(row) {
       const isEdit = !!row;
-      row = row || { shift_name:'', start_time:'09:00:00', end_time:'17:00:00', days_of_week:'Mon,Tue,Wed,Thu,Fri,Sat', max_employees:0, grace_period_minutes:0, color:'#0D9488', enabled:1, notes:'' };
+      row = row || { shift_name:'', start_time:'09:00:00', end_time:'17:00:00', days_of_week:'Mon,Tue,Wed,Thu,Fri,Sat', max_employees:0, grace_period_minutes:0, early_grace_min:0, late_grace_min:0, color:'#0D9488', enabled:1, notes:'' };
       const days = (row.days_of_week || '').split(',').filter(Boolean);
       // Normalize time strings to zero-padded "HH:MM" for <input type="time">.
       // Python's str(timedelta) drops the leading zero on single-digit hours
@@ -26686,8 +27866,21 @@ const Pages = {
                 <input class="ph-input" type="time" name="end_time" value="${_escape(endVal)}" required />
               </div>
               <div class="ph-form-group">
-                <label class="ph-label">Grace (min)</label>
+                <label class="ph-label">Late-Attendance Grace (min)</label>
                 <input class="ph-input" type="number" name="grace_period_minutes" value="${parseInt(row.grace_period_minutes||0,10)}" min="0" />
+                <div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Minutes an employee can be late before being flagged.</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-3)">
+              <div class="ph-form-group">
+                <label class="ph-label">POS-Open: Early Grace (min)</label>
+                <input class="ph-input" type="number" name="early_grace_min" value="${parseInt(row.early_grace_min||0,10)}" min="0" />
+                <div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Minutes before start the POS session may still be opened under this shift.</div>
+              </div>
+              <div class="ph-form-group">
+                <label class="ph-label">POS-Open: Late Grace (min)</label>
+                <input class="ph-input" type="number" name="late_grace_min" value="${parseInt(row.late_grace_min||0,10)}" min="0" />
+                <div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Minutes after end the POS session may still be opened under this shift.</div>
               </div>
             </div>
             <div class="ph-form-group">
@@ -26770,6 +27963,8 @@ const Pages = {
           days_of_week: days.join(','),
           max_employees: fd.get('max_employees') || 0,
           grace_period_minutes: fd.get('grace_period_minutes') || 0,
+          early_grace_min: fd.get('early_grace_min') || 0,
+          late_grace_min:  fd.get('late_grace_min')  || 0,
           color: fd.get('color') || '#0D9488',
           enabled: fd.get('enabled') ? 1 : 0,
           notes: fd.get('notes') || '',
@@ -27450,7 +28645,6 @@ const App = {
       'purchase-invoices': ['Purchase Manager','Store Manager','Pharmacy Manager','Pharmacy Owner','System Manager'],
       'supplier-payments': ['Purchase Manager','Store Manager','Pharmacy Manager','Pharmacy Owner','System Manager','Accountant'],
       customers: ['Cashier','Pharmacy Manager','Pharmacy Owner','System Manager'],
-      credit: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
       cash: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
       shifts: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
       'shift-management': ['Pharmacy Manager','Pharmacy Owner','System Manager'],
@@ -27493,9 +28687,9 @@ const App = {
       .register('/pharmacy/purchase-invoices', this._guardedPage('purchase-invoices', Pages['purchase-invoices']))
       .register('/pharmacy/supplier-payments', this._guardedPage('supplier-payments', Pages['supplier-payments']))
       .register('/pharmacy/customers',         this._guardedPage('customers',         Pages.customers))
-      .register('/pharmacy/credit',            this._guardedPage('credit',            Pages.credit))
       .register('/pharmacy/cash',              this._guardedPage('cash',              Pages.cash))
       .register('/pharmacy/payments',          this._guardedPage('payments',          Pages.payments))
+      .register('/pharmacy/receive-payment',   this._guardedPage('receive-payment',   Pages['receive-payment']))
       .register('/pharmacy/reports/sales',     this._guardedPage('reports',           Pages['reports/sales']))
       .register('/pharmacy/reports/stock',     this._guardedPage('reports',           Pages['reports/stock']))
       .register('/pharmacy/reports/expiry',    this._guardedPage('reports',           Pages['reports/expiry']))
@@ -27510,7 +28704,8 @@ const App = {
       .register('/pharmacy/price-lists',       this._guardedPage('price-lists',       Pages['price-lists']))
       .register('/pharmacy/imports',           this._guardedPage('imports',           Pages.imports))
       .register('/pharmacy/users',             this._guardedPage('users',             Pages.users))
-      .register('/pharmacy/settings',          this._guardedPage('settings',          Pages.settings));
+      .register('/pharmacy/settings',          this._guardedPage('settings',          Pages.settings))
+      .register('/pharmacy/profile',           Pages.profile);
   },
 
   _guardedPage(pageId, page) {

@@ -100,7 +100,7 @@ def _get_or_create_walkin_customer():
 
 
 @frappe.whitelist()
-def create_order(items, customer=None, discount_percent=0, discount_amount=0, notes="", is_urgent=0, patient_type="Normal", doctor_name="", doctor_reg_no="", doctor_phone=""):
+def create_order(items, customer=None, discount_percent=0, discount_amount=0, notes="", is_urgent=0, patient_type="Normal", patient_name="", doctor_name="", doctor_reg_no="", doctor_phone=""):
 	"""Create a Pharmacy Order in Draft state."""
 	items = frappe.parse_json(items) if isinstance(items, str) else items
 	if not items:
@@ -123,6 +123,7 @@ def create_order(items, customer=None, discount_percent=0, discount_amount=0, no
 	doc.notes = notes
 	doc.patient_type = patient_type
 	doc.is_urgent = 1 if patient_type == "Emergency" else cint(is_urgent)
+	doc.patient_name  = patient_name or ""
 	doc.doctor_name   = doctor_name or ""
 	doc.doctor_reg_no = doctor_reg_no or ""
 	doc.doctor_phone  = doctor_phone or ""
@@ -820,6 +821,7 @@ def get_order_detail(name):
 		"rectification_note": doc.rectification_note or "",
 		"rectification_desk": doc.rectification_desk or "",
 		"notes":            doc.notes or "",
+		"patient_name":     getattr(doc, "patient_name", "") or "",
 		"doctor_name":      doc.doctor_name or "",
 		"doctor_reg_no":    doc.doctor_reg_no or "",
 		"doctor_phone":     doc.doctor_phone or "",

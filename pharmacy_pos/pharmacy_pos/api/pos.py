@@ -1,6 +1,187 @@
+import datetime
+
 import frappe
 from frappe import _
 from frappe.utils import cint, flt, today, now_datetime, nowtime
+
+
+# ──────────────────────────────────────────────────────────────────────
+#  Shift Window Enforcement
+#
+#  A POS session must be opened under a Shift Type, and the open time
+#  must fall inside that shift's window (start_time - early_grace,
+#  end_time + late_grace). Overnight shifts (end_time < start_time)
+#  are supported as wrap-around windows. Shift types with blank
+#  start/end are treated as "always valid" (flexible / on-call).
+#
+#  Cashiers are hard-blocked outside the window. Pharmacy Owner /
+#  Pharmacy Manager / System Manager can override with a reason, which
+#  is persisted on the Pharmacy Shift (is_override, override_reason,
+#  override_note).
+# ──────────────────────────────────────────────────────────────────────
+
+_OVERRIDE_ROLES = ("Pharmacy Owner", "Pharmacy Manager", "System Manager")
+
+_OVERRIDE_REASONS = (
+	"Power Outage",
+	"Holiday / Special Hours",
+	"Staff Emergency",
+	"System Issue",
+	"Other",
+)
+
+
+def _parse_shift_time(val):
+	"""Accept a stored time value (timedelta / time / str) and return a
+	`datetime.time` or None when blank."""
+	if val is None or val == "":
+		return None
+	if isinstance(val, datetime.time):
+		return val
+	if isinstance(val, datetime.timedelta):
+		total = int(val.total_seconds()) % (24 * 3600)
+		h, rem = divmod(total, 3600)
+		m, s = divmod(rem, 60)
+		return datetime.time(h, m, s)
+	s = str(val).strip()
+	if not s:
+		return None
+	# "HH:MM" or "HH:MM:SS"
+	parts = s.split(":")
+	try:
+		h = int(parts[0]); m = int(parts[1]) if len(parts) > 1 else 0
+		sec = int(parts[2]) if len(parts) > 2 else 0
+		return datetime.time(h % 24, m, sec)
+	except (ValueError, IndexError):
+		return None
+
+
+def _minutes_offset(now_t, start_t, end_t, early, late):
+	"""Return `{in_window, offset_min, nearest_edge}`.
+
+	`offset_min` is 0 when inside the (start - early_grace, end + late_grace)
+	window, negative when before the early-grace edge, positive when past the
+	late-grace edge. Handles overnight (end < start) by splitting the day.
+	`nearest_edge` is 'before' or 'after' for the UI message.
+	"""
+	# Convert to minute-of-day
+	def mod(t):
+		return t.hour * 60 + t.minute
+
+	now_m   = mod(now_t)
+	start_m = mod(start_t)
+	end_m   = mod(end_t)
+	early   = max(0, int(early or 0))
+	late    = max(0, int(late  or 0))
+
+	# For overnight shifts, work in a 48-hour space: if end_m <= start_m,
+	# end lives on "day 2". Pick whichever interpretation of `now_m`
+	# (today or yesterday) lands us closest to the window.
+	if end_m <= start_m:
+		end_m += 24 * 60
+		# Try now in both halves; keep the one yielding the smallest |offset|.
+		candidates = [now_m, now_m + 24 * 60]
+	else:
+		candidates = [now_m]
+
+	best = None
+	for n in candidates:
+		lo = start_m - early
+		hi = end_m + late
+		if lo <= n <= hi:
+			cand = {"in_window": True, "offset_min": 0, "nearest_edge": "in"}
+		elif n < lo:
+			cand = {"in_window": False, "offset_min": -(lo - n), "nearest_edge": "before"}
+		else:
+			cand = {"in_window": False, "offset_min": (n - hi), "nearest_edge": "after"}
+		if best is None or abs(cand["offset_min"]) < abs(best["offset_min"]):
+			best = cand
+	return best
+
+
+def _check_shift_window(shift_type_name, now_dt=None):
+	"""Return a status dict for a shift type against `now_dt` (server clock).
+
+	Shape:
+	  {
+	    ok:              bool,        # True ⇒ safe to open now
+	    has_times:       bool,        # False ⇒ shift has no schedule (always ok)
+	    shift_type:      str,
+	    shift_name:      str,
+	    start_time:      "HH:MM:SS",
+	    end_time:        "HH:MM:SS",
+	    early_grace_min: int,
+	    late_grace_min:  int,
+	    offset_min:      int,         # signed distance from the window edge
+	    nearest_edge:    'in'|'before'|'after',
+	    server_now:      "YYYY-MM-DD HH:MM:SS",
+	    message:         str,         # human sentence for display
+	  }
+	"""
+	now_dt = now_dt or now_datetime()
+	st = frappe.db.get_value(
+		"Pharmacy Shift Type",
+		shift_type_name,
+		[
+			"name", "shift_name", "start_time", "end_time",
+			"early_grace_min", "late_grace_min", "enabled",
+		],
+		as_dict=True,
+	)
+	if not st:
+		frappe.throw(_("Shift Type '{0}' not found.").format(shift_type_name))
+
+	start_t = _parse_shift_time(st.start_time)
+	end_t   = _parse_shift_time(st.end_time)
+
+	base = {
+		"shift_type":      st.name,
+		"shift_name":      st.shift_name,
+		"start_time":      start_t.strftime("%H:%M:%S") if start_t else "",
+		"end_time":        end_t.strftime("%H:%M:%S")   if end_t   else "",
+		"early_grace_min": cint(st.early_grace_min),
+		"late_grace_min":  cint(st.late_grace_min),
+		"server_now":      now_dt.strftime("%Y-%m-%d %H:%M:%S"),
+	}
+
+	# Blank times ⇒ flexible / always valid
+	if not start_t or not end_t:
+		return {
+			**base,
+			"ok": True, "has_times": False,
+			"offset_min": 0, "nearest_edge": "in",
+			"message": _("No schedule set on this shift — always valid."),
+		}
+
+	res = _minutes_offset(
+		now_dt.time(), start_t, end_t,
+		cint(st.early_grace_min), cint(st.late_grace_min),
+	)
+
+	if res["in_window"]:
+		msg = _("Within shift window.")
+	elif res["nearest_edge"] == "before":
+		mins = abs(res["offset_min"])
+		msg = _("Shift starts in about {0} min (current time is outside the early-grace window).").format(mins)
+	else:
+		mins = abs(res["offset_min"])
+		msg = _("Shift ended about {0} min ago (current time is past the late-grace window).").format(mins)
+
+	return {**base, "ok": res["in_window"], "has_times": True,
+	        "offset_min": res["offset_min"], "nearest_edge": res["nearest_edge"],
+	        "message": msg}
+
+
+@frappe.whitelist()
+def check_shift_window(shift_type):
+	"""Whitelisted single-shift-window lookup. Used by the SPA for UX feedback."""
+	if not shift_type:
+		frappe.throw(_("shift_type is required"))
+	return _check_shift_window(shift_type)
+
+
+def _has_override_role():
+	return bool(set(frappe.get_roles()) & set(_OVERRIDE_ROLES))
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -14,7 +195,8 @@ from frappe.utils import cint, flt, today, now_datetime, nowtime
 # ──────────────────────────────────────────────────────────────────────
 
 
-def _create_shift_for_opening(opening_entry, employee_ids=None, shift_type=None):
+def _create_shift_for_opening(opening_entry, employee_ids=None, shift_type=None,
+                              override_reason=None, override_note=None):
 	"""Create a Pharmacy Shift linked to a POS Opening Entry.
 
 	Pulls cashier, opening time, and opening cash directly from the
@@ -24,6 +206,9 @@ def _create_shift_for_opening(opening_entry, employee_ids=None, shift_type=None)
 	one becomes a row in the shift's `employees` child table with
 	joined_at = opening_time. `shift_type` is stored on the shift so
 	working hours can later be compared against the scheduled timings.
+
+	When `override_reason` is set, the shift is marked as having been
+	opened outside the Shift Type's time window (is_override = 1).
 	"""
 	entry = frappe.get_doc("POS Opening Entry", opening_entry) \
 		if isinstance(opening_entry, str) else opening_entry
@@ -52,6 +237,10 @@ def _create_shift_for_opening(opening_entry, employee_ids=None, shift_type=None)
 	shift.is_legacy             = 0
 	if shift_type:
 		shift.shift_type = shift_type
+	if override_reason:
+		shift.is_override     = 1
+		shift.override_reason = override_reason
+		shift.override_note   = (override_note or "").strip() or None
 
 	if employee_ids:
 		if isinstance(employee_ids, str):
@@ -303,18 +492,50 @@ def get_profile_payments(pos_profile):
 
 
 @frappe.whitelist()
-def open_pos_session(pos_profile, opening_amounts=None, employee_ids=None, shift_type=None):
+def open_pos_session(pos_profile, opening_amounts=None, employee_ids=None,
+                     shift_type=None, override_reason=None, override_note=None):
 	"""Create and submit a POS Opening Entry for the current user.
 
-	`employee_ids` — JSON array or Python list of Pharmacy Employee names
-	to record on the linked Pharmacy Shift. Each becomes a child row with
-	joined_at = opening_time; working_hours / labor_cost are computed on
-	shift close.
+	`shift_type` — **required**. The Pharmacy Shift Type under which this
+	session is opened. The server validates that the current time falls
+	inside the shift's window (start_time − early_grace, end_time + late_grace),
+	with overnight wrap-around supported. Shift types with no start/end are
+	treated as flexible and always valid.
 
-	`shift_type` — optional Pharmacy Shift Type name recorded on the shift.
+	If the window check fails:
+	  - Cashiers are rejected outright.
+	  - Pharmacy Owner / Manager / System Manager may override by passing
+	    `override_reason` (one of the fixed options). `override_note` is
+	    required when `override_reason == 'Other'`.
+
+	`employee_ids` — JSON array or Python list of Pharmacy Employee names
+	to record on the linked Pharmacy Shift.
 	"""
 	if not pos_profile:
 		frappe.throw(_("POS Profile is required"))
+
+	# Shift Type is now mandatory.
+	if not shift_type:
+		frappe.throw(_("Shift Type is required to open a POS session."))
+
+	# Enforce the time window. Blank-times shifts are treated as always valid.
+	status = _check_shift_window(shift_type)
+	if not status["ok"]:
+		if not _has_override_role():
+			frappe.throw(_(
+				"This session cannot be opened under shift \"{0}\" right now — {1} "
+				"Ask a manager to open it or pick the correct shift."
+			).format(status["shift_name"], status["message"]))
+		# Manager / Owner path — require a reason to proceed.
+		if not override_reason:
+			# Specific prefix so the SPA can detect this and show the modal.
+			frappe.throw(_(
+				"SHIFT_WINDOW_OVERRIDE_REQUIRED :: {0}"
+			).format(status["message"]))
+		if override_reason not in _OVERRIDE_REASONS:
+			frappe.throw(_("Unknown override reason: {0}").format(override_reason))
+		if override_reason == "Other" and not (override_note or "").strip():
+			frappe.throw(_("Please add a short note describing the override reason."))
 
 	user = frappe.session.user
 
@@ -380,6 +601,8 @@ def open_pos_session(pos_profile, opening_amounts=None, employee_ids=None, shift
 			entry.name,
 			employee_ids=employee_ids,
 			shift_type=shift_type,
+			override_reason=override_reason if not status["ok"] else None,
+			override_note=override_note if not status["ok"] else None,
 		)
 		frappe.db.commit()
 	except Exception as exc:
@@ -419,14 +642,31 @@ def get_session_summary(opening_entry):
 	expected_by_mop = {r.mode_of_payment: flt(r.expected_amount) for r in payment_totals}
 	opening_by_mop = {bd.mode_of_payment: flt(bd.opening_amount) for bd in entry.balance_details}
 
-	all_mops = sorted(set(list(expected_by_mop.keys()) + list(opening_by_mop.keys())))
+	# Seed the MOP list from the POS Profile so every configured payment mode
+	# (Cash, Card, etc.) shows up in the close modal even when the session has
+	# no sales yet and the opening entry's balance_details is thin.
+	profile_payments = frappe.get_all(
+		"POS Payment Method",
+		filters={"parent": entry.pos_profile, "parenttype": "POS Profile"},
+		fields=["mode_of_payment"],
+		order_by="idx asc",
+	)
+	profile_mops = [p.mode_of_payment for p in profile_payments if p.mode_of_payment]
+
+	ordered_mops = []
+	for mop in profile_mops + list(opening_by_mop.keys()) + sorted(expected_by_mop.keys()):
+		if mop and mop not in ordered_mops:
+			ordered_mops.append(mop)
+	if not ordered_mops:
+		ordered_mops = ["Cash"]
+
 	reconciliation = [
 		{
 			"mode_of_payment": mop,
-			"opening_amount": opening_by_mop.get(mop, 0),
-			"expected_amount": expected_by_mop.get(mop, 0),
+			"opening_amount": flt(opening_by_mop.get(mop, 0)),
+			"expected_amount": flt(expected_by_mop.get(mop, 0)),
 		}
-		for mop in all_mops
+		for mop in ordered_mops
 	]
 
 	invoices = frappe.db.sql("""

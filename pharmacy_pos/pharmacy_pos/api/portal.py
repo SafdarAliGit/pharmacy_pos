@@ -107,6 +107,13 @@ PAGE_PERMISSIONS = {
 		"Pharmacy Owner",
 		"System Manager",
 	],
+	"receive-payment": [
+		"Cashier",
+		"Pharmacist",
+		"Pharmacy Manager",
+		"Pharmacy Owner",
+		"System Manager",
+	],
 	"reports": [
 		"Pharmacy Manager",
 		"Pharmacy Owner",
@@ -121,6 +128,7 @@ PAGE_PERMISSIONS = {
 	"imports": ["Pharmacy Manager", "Pharmacy Owner", "System Manager"],
 	"users": ["Pharmacy Owner", "System Manager"],
 	"settings": ["Pharmacy Owner", "System Manager"],
+	"profile": ["*"],
 }
 
 

@@ -15,6 +15,10 @@
   "opening_time",
   "closing_time",
   "shift_type",
+  "section_window_override",
+  "is_override",
+  "override_reason",
+  "override_note",
   "section_team",
   "employees",
   "total_labor_cost",
@@ -97,6 +101,36 @@
    "label": "Shift Type",
    "options": "Pharmacy Shift Type",
    "description": "Optional. Set when the shift is opened so working hours are compared against scheduled timings."
+  },
+  {
+   "fieldname": "section_window_override",
+   "fieldtype": "Section Break",
+   "label": "Shift Window Override",
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:doc.is_override"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_override",
+   "fieldtype": "Check",
+   "label": "Opened Outside Shift Window",
+   "read_only": 1,
+   "description": "Set when a manager opened this session outside the Shift Type's time window."
+  },
+  {
+   "fieldname": "override_reason",
+   "fieldtype": "Select",
+   "label": "Override Reason",
+   "options": "\nPower Outage\nHoliday / Special Hours\nStaff Emergency\nSystem Issue\nOther",
+   "read_only": 1,
+   "depends_on": "is_override"
+  },
+  {
+   "fieldname": "override_note",
+   "fieldtype": "Small Text",
+   "label": "Override Note",
+   "read_only": 1,
+   "depends_on": "is_override"
   },
   {
    "fieldname": "section_team",

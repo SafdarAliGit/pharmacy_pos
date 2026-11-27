@@ -9,7 +9,7 @@ Shift types are referenced from Pharmacy Shift.shift_type and used as the
 
 import frappe
 from frappe import _
-from frappe.utils import cint
+from frappe.utils import cint, now_datetime
 
 
 _MANAGER_ROLES = ("Pharmacy Owner", "Pharmacy Manager", "System Manager")
@@ -53,15 +53,21 @@ def _fmt_time(val):
 
 
 @frappe.whitelist()
-def list_shift_types(include_disabled=0):
-	"""Return all shift types ordered by start_time. Read-only for any role."""
+def list_shift_types(include_disabled=0, with_server_time=0):
+	"""Return all shift types ordered by start_time. Read-only for any role.
+
+	When `with_server_time=1`, returns `{"shift_types": [...], "server_now": "..."}`
+	so the client can compute the current-shift match against authoritative
+	server time (never trust the browser clock for scheduling).
+	"""
 	filters = {} if cint(include_disabled) else {"enabled": 1}
 	rows = frappe.get_all(
 		"Pharmacy Shift Type",
 		filters=filters,
 		fields=[
 			"name", "shift_name", "start_time", "end_time",
-			"days_of_week", "max_employees", "grace_period_minutes",
+			"days_of_week", "max_employees",
+			"grace_period_minutes", "early_grace_min", "late_grace_min",
 			"color", "enabled", "notes",
 		],
 		order_by="start_time asc",
@@ -70,6 +76,14 @@ def list_shift_types(include_disabled=0):
 		r["start_time"] = _fmt_time(r.get("start_time"))
 		r["end_time"] = _fmt_time(r.get("end_time"))
 		r["days_of_week"] = r.get("days_of_week") or ""
+		r["early_grace_min"] = cint(r.get("early_grace_min"))
+		r["late_grace_min"] = cint(r.get("late_grace_min"))
+
+	if cint(with_server_time):
+		return {
+			"shift_types": rows,
+			"server_now": now_datetime().strftime("%Y-%m-%d %H:%M:%S"),
+		}
 	return rows
 
 
@@ -82,6 +96,8 @@ def save_shift_type(
 	days_of_week="",
 	max_employees=0,
 	grace_period_minutes=0,
+	early_grace_min=0,
+	late_grace_min=0,
 	color="",
 	enabled=1,
 	notes="",
@@ -131,6 +147,8 @@ def save_shift_type(
 	doc.days_of_week          = days_of_week or ""
 	doc.max_employees         = cint(max_employees)
 	doc.grace_period_minutes  = cint(grace_period_minutes)
+	doc.early_grace_min       = cint(early_grace_min)
+	doc.late_grace_min        = cint(late_grace_min)
 	doc.color                 = color or "#0D9488"
 	doc.enabled               = cint(enabled)
 	doc.notes                 = notes or ""
