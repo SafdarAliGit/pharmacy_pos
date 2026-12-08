@@ -4,69 +4,6 @@ from frappe.utils import cint, flt, add_days, today
 
 
 @frappe.whitelist()
-def get_stock_overview(warehouse="", search="", page=1, page_size=20):
-	"""Stock levels for all medicines across warehouses."""
-	page = max(1, cint(page))
-	page_size = min(max(1, cint(page_size)), 100)
-	offset = (page - 1) * page_size
-
-	conditions = ["i.disabled = 0"]
-	values = {}
-
-	try:
-		frappe.db.sql("SELECT 1 FROM `tabItem` WHERE is_medicine=1 LIMIT 1")
-		conditions.append("i.is_medicine = 1")
-		has_custom = True
-	except Exception:
-		has_custom = False
-
-	if warehouse:
-		conditions.append("b.warehouse = %(warehouse)s")
-		values["warehouse"] = warehouse
-
-	if search:
-		if has_custom:
-			conditions.append(
-				"(i.item_name LIKE %(sq)s OR i.item_code LIKE %(sq)s "
-				"OR COALESCE(i.generic_name,'') LIKE %(sq)s)"
-			)
-		else:
-			conditions.append("(i.item_name LIKE %(sq)s OR i.item_code LIKE %(sq)s)")
-		values["sq"] = f"%{search}%"
-
-	where = " AND ".join(conditions)
-	extra_cols = "i.generic_name, i.dosage_form," if has_custom else "NULL AS generic_name, NULL AS dosage_form,"
-
-	total = frappe.db.sql(
-		f"""SELECT COUNT(DISTINCT i.name)
-		    FROM `tabItem` i
-		    INNER JOIN `tabBin` b ON b.item_code = i.name
-		    WHERE {where}""",
-		values,
-	)[0][0]
-
-	rows = frappe.db.sql(
-		f"""
-		SELECT i.name AS item_code, i.item_name, {extra_cols}
-		       SUM(b.actual_qty) AS actual_qty,
-		       SUM(b.reserved_qty) AS reserved_qty,
-		       SUM(b.actual_qty - b.reserved_qty) AS available_qty,
-		       i.stock_uom
-		FROM `tabItem` i
-		INNER JOIN `tabBin` b ON b.item_code = i.name
-		WHERE {where}
-		GROUP BY i.name, i.item_name, i.stock_uom
-		ORDER BY i.item_name ASC
-		LIMIT %(lim)s OFFSET %(off)s
-		""",
-		{**values, "lim": page_size, "off": offset},
-		as_dict=True,
-	)
-
-	return {"items": rows, "total": int(total), "page": page, "page_size": page_size}
-
-
-@frappe.whitelist()
 def get_warehouses():
 	"""List active warehouses with stock totals."""
 	rows = frappe.db.sql(
@@ -269,17 +206,28 @@ def get_all_batches(search="", page=1, page_size=30):
 
 @frappe.whitelist()
 def get_item_batches(item_code, warehouse=""):
-	"""Return in-stock batches for a batch-tracked item, sorted FEFO (nearest expiry first).
+	"""Return in-stock batches for a batch-tracked item, sorted FEFO.
 
-	Primary source: Stock Ledger Entries that reference a specific batch (accurate real-time qty).
-	Fallback: tabBatch.batch_qty for batches that have stock but whose SLEs were created without
-	a batch_no (can happen when has_batch_no was enabled after the item was already received).
+	Lookup chain — each tier runs only if the previous returned no rows:
+	  1. **In-warehouse SLE** — SLEs for this item filtered to the given
+	     warehouse. Accurate real-time qty.
+	  2. **Any-warehouse SLE** — SLEs ignoring warehouse. Rows carry a
+	     ``stock_elsewhere`` flag plus a ``warehouses`` field so the UI
+	     can tell the cashier the stock is in a different warehouse
+	     instead of silently reporting "no stock".
+	  3. **tabBatch.batch_qty** — last-resort fallback for batches whose
+	     SLEs were written without a batch_no (has_batch_no enabled after
+	     stock was received). Also tolerates a stale primary query.
+
+	Each row: {batch_no, batch_id, expiry_date, manufacturing_date, qty,
+	           warehouses?, stock_elsewhere?}.
 	"""
 	wh_cond = "AND sle.warehouse = %(warehouse)s" if warehouse else ""
 	vals = {"item_code": item_code}
 	if warehouse:
 		vals["warehouse"] = warehouse
 
+	# Tier 1 — stock in the requested warehouse.
 	rows = frappe.db.sql(
 		f"""
 		SELECT
@@ -302,9 +250,41 @@ def get_item_batches(item_code, warehouse=""):
 		as_dict=True,
 	)
 
-	# Fallback: if no SLE-based batch stock found, check tabBatch.batch_qty.
-	# This handles items whose stock was received before batch tracking was enabled —
-	# their SLEs have batch_no = NULL so the join above finds nothing.
+	# Tier 2 — only runs when a warehouse was given AND we found nothing there.
+	# Reads SLE across all warehouses so the cashier learns the stock exists
+	# but is sitting in a different warehouse instead of seeing a bare "no
+	# stock" error. The frontend uses ``stock_elsewhere`` + ``warehouses``
+	# to render a targeted toast.
+	if not rows and warehouse:
+		elsewhere = frappe.db.sql(
+			"""
+			SELECT
+				sle.batch_no,
+				bt.batch_id,
+				bt.expiry_date,
+				bt.manufacturing_date,
+				SUM(sle.actual_qty) AS qty,
+				GROUP_CONCAT(DISTINCT sle.warehouse ORDER BY sle.warehouse SEPARATOR ', ') AS warehouses
+			FROM `tabStock Ledger Entry` sle
+			INNER JOIN `tabBatch` bt ON bt.name = sle.batch_no
+			WHERE sle.item_code = %(item_code)s
+			  AND sle.is_cancelled = 0
+			  AND bt.disabled = 0
+			GROUP BY sle.batch_no, bt.batch_id, bt.expiry_date, bt.manufacturing_date
+			HAVING SUM(sle.actual_qty) > 0
+			ORDER BY bt.expiry_date IS NULL ASC, bt.expiry_date ASC
+			""",
+			{"item_code": item_code},
+			as_dict=True,
+		)
+		for r in elsewhere:
+			r["stock_elsewhere"] = 1
+		rows = elsewhere
+
+	# Tier 3 — no SLE evidence at all. Trust tabBatch.batch_qty as the
+	# last-resort source. This covers items whose stock was received before
+	# batch tracking was enabled (SLE.batch_no NULL for those entries) and
+	# also masks a stale primary query.
 	if not rows:
 		rows = frappe.db.sql(
 			"""
@@ -328,6 +308,8 @@ def get_item_batches(item_code, warehouse=""):
 		r["expiry_date"] = str(r["expiry_date"]) if r.get("expiry_date") else ""
 		r["manufacturing_date"] = str(r["manufacturing_date"]) if r.get("manufacturing_date") else ""
 		r["qty"] = flt(r.get("qty", 0))
+		if "warehouses" in r and r["warehouses"] is None:
+			r["warehouses"] = ""
 	return rows
 
 

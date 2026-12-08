@@ -100,13 +100,6 @@ PAGE_PERMISSIONS = {
 		"Pharmacy Owner",
 		"System Manager",
 	],
-	"payments": [
-		"Cashier",
-		"Accountant",
-		"Pharmacy Manager",
-		"Pharmacy Owner",
-		"System Manager",
-	],
 	"receive-payment": [
 		"Cashier",
 		"Pharmacist",
@@ -188,6 +181,8 @@ def _get_pharmacy_settings() -> dict:
 			"tax_rate": flt(getattr(s, 'tax_rate', 0)),
 			"batch_selection_mode": getattr(s, 'batch_selection_mode', 'Manual') or 'Manual',
 			"show_stock_level": bool(getattr(s, 'show_stock_level', True)),
+			"enable_pos_ocr": bool(getattr(s, 'enable_pos_ocr', False)),
+			"pos_ocr_engine_mode": getattr(s, 'pos_ocr_engine_mode', 'Auto') or 'Auto',
 		}
 	except Exception:
 		return {
@@ -208,4 +203,6 @@ def _get_pharmacy_settings() -> dict:
 			"tax_rate": 0.0,
 			"batch_selection_mode": "Manual",
 			"show_stock_level": True,
+			"enable_pos_ocr": False,
+			"pos_ocr_engine_mode": "Auto",
 		}

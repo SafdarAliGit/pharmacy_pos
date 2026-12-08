@@ -64,6 +64,8 @@ def _get_settings():
 			"low_stock_threshold":    cint(getattr(s, "low_stock_threshold", 10)) or 10,
 			"enable_receipt_printing": bool(getattr(s, "enable_receipt_printing", False)),
 			"enable_ocr":             bool(getattr(s, "enable_ocr", False)),
+			"enable_pos_ocr":         bool(getattr(s, "enable_pos_ocr", False)),
+			"pos_ocr_engine_mode":    getattr(s, "pos_ocr_engine_mode", "Auto") or "Auto",
 		}
 	except Exception:
 		return {
@@ -89,4 +91,6 @@ def _get_settings():
 			"low_stock_threshold":    10,
 			"enable_receipt_printing": False,
 			"enable_ocr":             False,
+			"enable_pos_ocr":         False,
+			"pos_ocr_engine_mode":    "Auto",
 		}

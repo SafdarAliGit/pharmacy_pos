@@ -65,6 +65,61 @@ def get_payment_modes():
 
 
 @frappe.whitelist()
+def get_suppliers_with_outstanding(search="", limit=200):
+    """Suppliers who have outstanding balance on submitted Purchase Invoices.
+    Used by the Pay Supplier pane to list clickable unpaid-supplier links.
+    """
+    _check_permission()
+    limit = min(max(1, cint(limit) or 100), 1000)
+
+    pi_rows = frappe.db.sql(
+        """
+        SELECT supplier, COALESCE(SUM(outstanding_amount), 0) AS outstanding,
+               COUNT(*) AS inv_count
+        FROM `tabPurchase Invoice`
+        WHERE docstatus = 1 AND outstanding_amount > 0.001
+        GROUP BY supplier
+        """,
+        as_dict=True,
+    )
+    if not pi_rows:
+        return {"suppliers": []}
+
+    agg = {r.supplier: {"outstanding": flt(r.outstanding), "inv_count": int(r.inv_count)} for r in pi_rows}
+
+    suppliers = frappe.get_all(
+        "Supplier",
+        filters={"name": ["in", list(agg.keys())], "disabled": 0},
+        fields=["name", "supplier_name", "mobile_no"],
+    )
+
+    if search:
+        s = search.lower()
+        suppliers = [
+            sp for sp in suppliers
+            if s in (sp.get("supplier_name") or "").lower()
+            or s in (sp.get("name") or "").lower()
+            or s in (sp.get("mobile_no") or "").lower()
+        ]
+
+    result = []
+    for sp in suppliers:
+        meta = agg.get(sp["name"])
+        if not meta:
+            continue
+        result.append({
+            "name":          sp["name"],
+            "supplier_name": sp.get("supplier_name") or sp["name"],
+            "mobile_no":     sp.get("mobile_no") or "",
+            "outstanding":   flt(meta["outstanding"]),
+            "inv_count":     int(meta["inv_count"]),
+        })
+
+    result.sort(key=lambda x: (-x["outstanding"], x["supplier_name"]))
+    return {"suppliers": result[:limit]}
+
+
+@frappe.whitelist()
 def pay_supplier(supplier, invoices, amount, mode_of_payment,
                  posting_date=None, reference_no="", reference_date=None,
                  remarks="", client_uuid=""):

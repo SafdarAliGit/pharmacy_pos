@@ -354,12 +354,15 @@ def _close_shift_for_opening(opening_entry, closing_entry_name, closing_amounts,
 				closing_cash = flt(amt)
 				break
 
-	expected = flt(shift.opening_cash) + cash_sales
+	# Expected closing cash uses the canonical formula so drops, pickups
+	# and shift-tied cash expenses / drawings all reduce the drawer.
+	from pharmacy_pos.pharmacy_pos.api.shift_ops import _compute_expected_cash
+	shift.total_cash_sales = cash_sales
+	expected = _compute_expected_cash(shift)
 	closing_dt = now_datetime()
 
 	shift.total_orders          = invoice_count
 	shift.total_sales           = sales_total
-	shift.total_cash_sales      = cash_sales
 	shift.expected_closing_cash = expected
 	shift.actual_closing_cash   = closing_cash
 	shift.closing_cash_counted  = closing_cash
@@ -777,6 +780,45 @@ def close_pos_session(opening_entry, closing_amounts=None, force=False,
 		caller_roles = frappe.get_roles()
 		if not any(r in caller_roles for r in ("Pharmacy Owner", "System Manager", "Pharmacy Manager")):
 			frappe.throw(_("You can only close your own session"), frappe.PermissionError)
+
+	# ── In-flight queue gate ──────────────────────────────────────────
+	# Block the close if the cashier has Pharmacy Orders still sitting in
+	# Pick / Review / Handover. Managers may bypass with force=1, which
+	# requires a supervisor PIN since voiding in-flight work is destructive.
+	from pharmacy_pos.pharmacy_pos.api.order import _in_flight_for_session
+	blockers = _in_flight_for_session(opening_entry)
+	if blockers:
+		caller_roles = set(frappe.get_roles())
+		is_manager = bool(caller_roles & {"Pharmacy Owner", "System Manager", "Pharmacy Manager"})
+		if not cint(force) or not is_manager:
+			frappe.throw(_(
+				"{0} order(s) are still in the Pick / Review / Handover queue. "
+				"Clear or void them before closing the shift."
+			).format(len(blockers)), frappe.ValidationError)
+		# Force path: manager + PIN required.
+		if not approver_user or not approver_pin:
+			frappe.throw(_(
+				"Forcing close with {0} in-flight order(s) requires a supervisor PIN."
+			).format(len(blockers)))
+		from pharmacy_pos.pharmacy_pos.api.supervisor import verify_supervisor_pin
+		verify_supervisor_pin(
+			approver=approver_user,
+			pin=approver_pin,
+			action="Force Close — Void Queue",
+			shift=None,
+			context_amount=len(blockers),
+			notes=f"opening_entry={opening_entry} voided_orders={[b['name'] for b in blockers]}",
+		)
+		# Void every in-flight order so nothing is silently orphaned.
+		from pharmacy_pos.pharmacy_pos.api.order import cancel_order
+		for b in blockers:
+			try:
+				cancel_order(b["name"], reason=f"Force-closed with session {opening_entry}")
+			except Exception as exc:
+				frappe.log_error(
+					frappe.get_traceback(),
+					f"Force-close void failed for {b['name']}: {exc}",
+				)
 
 	closing_amounts = frappe.parse_json(closing_amounts) if isinstance(closing_amounts, str) else (closing_amounts or {})
 	counted_denominations = frappe.parse_json(counted_denominations) if isinstance(counted_denominations, str) else (counted_denominations or {})

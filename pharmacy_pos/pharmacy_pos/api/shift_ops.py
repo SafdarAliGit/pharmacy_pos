@@ -12,7 +12,12 @@ Design per Phase 2:
     that requires supervisor PIN approval (Phase 3).
   - `expected_closing_cash` on the parent Pharmacy Shift is recomputed on
     every op so the close-time variance math stays correct:
-        expected = opening_cash + cash_sales − drops − pickups
+        expected = opening_cash + cash_sales
+                   − drops − pickups
+                   − cash expenses − cash drawings
+    The last two terms come from shift-tied `Pharmacy Expense` rows with
+    mode_of_payment resolving to Cash (expenses.record_expense also calls
+    `_recompute_expected_cash` after posting so the number stays live).
 
 The supervisor PIN verification lives in `supervisor.py` (Phase 3). This
 module accepts an `approved_by` user from the frontend after that
@@ -167,23 +172,64 @@ def _post_cash_movement(company, from_account, to_account, amount, remark, chequ
 # ──────────────────────────────────────────────────────────────────────
 
 
-def _recompute_expected_cash(shift_doc):
-	"""Expected closing cash = opening + cash sales − drops − pickups.
+def _cash_outflows_from_expenses(shift_name):
+	"""Sum of shift-tied, Posted cash expenses + drawings.
 
-	Cash sales are pulled from the live cash.py helper so this works
-	during an open shift as well.
+	Any Pharmacy Expense (Expense or Drawing) that was recorded against this
+	shift and paid from Cash reduces the till's expected closing balance.
+	Cancelled / Pending rows are excluded.
+	"""
+	if not shift_name:
+		return 0.0
+	val = frappe.db.sql(
+		"""SELECT COALESCE(SUM(amount), 0)
+		   FROM `tabPharmacy Expense`
+		   WHERE shift = %s
+		     AND status = 'Posted'
+		     AND LOWER(COALESCE(mode_of_payment, '')) = 'cash'""",
+		(shift_name,),
+	)[0][0]
+	return flt(val)
+
+
+def _sum_drops_pickups(shift_doc):
+	total = 0.0
+	for t in (shift_doc.transactions or []):
+		if t.transaction_type in ("Cash Drop", "Cash Pickup") \
+				and (t.status or "") in ("Posted", "Pending"):
+			total += flt(t.amount)
+	return total
+
+
+def _compute_expected_cash(shift_doc):
+	"""Canonical expected-closing-cash formula for a Pharmacy Shift.
+
+	    expected = opening_cash
+	             + total_cash_sales
+	             − drops − pickups
+	             − cash expenses − cash drawings
+
+	Uses the live `opening_cash` / `total_cash_sales` on the passed doc so
+	callers can set those first (e.g. inside _refresh_running_totals or
+	close_pos_session) without an extra DB round-trip.
+	"""
+	return (
+		flt(shift_doc.opening_cash)
+		+ flt(shift_doc.total_cash_sales)
+		- _sum_drops_pickups(shift_doc)
+		- _cash_outflows_from_expenses(shift_doc.name)
+	)
+
+
+def _recompute_expected_cash(shift_doc):
+	"""Refresh running sales totals, then persist the canonical expected
+	closing cash. Returns the new value.
 	"""
 	from pharmacy_pos.pharmacy_pos.api.cash import _refresh_running_totals
 	_refresh_running_totals(shift_doc.name)
 	shift_doc.reload()
 
-	drops_pickups = 0.0
-	for t in (shift_doc.transactions or []):
-		if t.transaction_type in ("Cash Drop", "Cash Pickup") \
-				and (t.status or "") in ("Posted", "Pending"):
-			drops_pickups += flt(t.amount)
-
-	expected = flt(shift_doc.opening_cash) + flt(shift_doc.total_cash_sales) - drops_pickups
+	expected = _compute_expected_cash(shift_doc)
 	frappe.db.set_value("Pharmacy Shift", shift_doc.name,
 	                    "expected_closing_cash", expected,
 	                    update_modified=False)

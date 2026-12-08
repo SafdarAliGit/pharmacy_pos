@@ -1193,6 +1193,325 @@ def get_ollama_pull_status():
 	return _ollama_pull_get()
 
 
+# --------------------------------------------------------------------------- #
+# Prescription mode — image or text → {patient, physician, items[]}            #
+# Used by ocr_prescription.extract_prescription when the engine mode is        #
+# "Always Vision" or Auto-with-weak-Tesseract. Shares the backend dispatch     #
+# and JSON extraction with the invoice path above.                             #
+# --------------------------------------------------------------------------- #
+
+
+PRESCRIPTION_SYSTEM_PROMPT = """You are reading a PHARMACY PRESCRIPTION (printed or handwritten).
+
+Extract patient info, physician info, and every prescribed medicine as JSON.
+
+OUTPUT FORMAT — return ONLY this JSON object, no prose, no markdown fences, no <think> tags:
+{
+  "patient_name": "",
+  "patient_age": "",
+  "patient_gender": "",
+  "doctor_name": "",
+  "doctor_reg_no": "",
+  "doctor_phone": "",
+  "prescription_date": "",
+  "items": [
+    {
+      "name": "",
+      "strength": "",
+      "form": "",
+      "dose_pattern": "",
+      "frequency_per_day": 0,
+      "duration_days": 0,
+      "qty": 0,
+      "uom": "",
+      "instructions": "",
+      "raw_line": ""
+    }
+  ]
+}
+
+FIELD RULES — MEDICINES:
+- name: brand or generic medicine name ONLY. Strip "Tab/Cap/Syrup/Inj" prefix into `form`, strip strength into `strength`.
+- strength: "500mg", "250mg", "10ml", "1%" etc. Preserve exactly as written.
+- form: one of Tablet, Capsule, Syrup, Injection, Drops, Ointment, Cream, Inhaler, Suppository. Blank if unclear.
+- dose_pattern: EXACTLY as written — "1+0+1", "1-0-1", "BD", "TDS", "QID", "OD", "HS", "SOS", "2 cap morning", "5ml thrice daily", "every 6 hours".
+- frequency_per_day: total doses per 24h derived from dose_pattern. Convert common shorthand:
+    OD/once daily=1, BD/BID/twice daily/1+0+1=2, TDS/TID/thrice daily/1+1+1=3, QID/QDS=4, HS=1, SOS=0 (PRN, leave 0).
+    For "+" patterns count non-zero slots (e.g. "1+0+1"=2, "1+1+1"=3, "2+2+2"=3).
+    For "every N hours" compute 24/N (round).
+- duration_days: numeric days of therapy. "5 days"=5, "1 week"=7, "2 weeks"=14, "1 month"=30. Blank → 0.
+- qty: units to dispense. If the prescription says "Disp: 20" or "#20" use 20. Otherwise compute qty = frequency_per_day * duration_days * (units_per_dose). For dose patterns like "1+0+1" each slot's number is units_per_dose per slot — e.g. "2+0+2" × 5 days = 4/day × 5 = 20 units. If nothing is given, leave qty=0.
+- uom: Tab, Cap, ml, drops, puffs, etc. Blank if unclear.
+- instructions: free-text extras — "after food", "before meals", "with water", "empty stomach". Blank if none.
+- raw_line: the exact line from the prescription that produced this item (helps the pharmacist verify).
+
+FIELD RULES — PATIENT / PHYSICIAN:
+- patient_name: just the name, no "Mr/Mrs/Miss/Patient:".
+- patient_age: "28y", "6 months", "3yo" — keep units if present.
+- patient_gender: M, F, or blank.
+- doctor_name: name only, no "Dr.", no degrees.
+- doctor_reg_no: PMDC / medical council registration number if visible.
+- doctor_phone: digits-only or +XX format phone, blank if not visible.
+- prescription_date: YYYY-MM-DD if parseable, else blank.
+
+HANDWRITING: if a word is ambiguous, pick the most plausible pharmacy medicine spelling (common generics: Panadol, Augmentin, Brufen, Flagyl, Risek, Nexum, Ventolin). If a number is unreadable leave it 0 — do NOT guess qty/duration.
+IF THE IMAGE IS NOT A PRESCRIPTION, return {"items":[]} with empty fields. Do NOT invent."""
+
+
+def _call_openai_rx_vision(image_bytes, mime, timeout=120):
+	api_key = _get_api_key()
+	if not api_key:
+		raise RuntimeError("OpenAI API key missing — set it in Pharmacy Settings")
+	try:
+		from openai import OpenAI
+	except ImportError:
+		raise RuntimeError("openai SDK not installed. Run: bench pip install openai")
+	client = OpenAI(api_key=api_key, timeout=timeout)
+	model  = _get_model() or AI_DEFAULT_MODELS["OpenAI"]
+	b64 = base64.b64encode(image_bytes).decode("ascii")
+	resp = client.chat.completions.create(
+		model=model,
+		messages=[{
+			"role": "user",
+			"content": [
+				{"type": "text", "text": PRESCRIPTION_SYSTEM_PROMPT},
+				{"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+			],
+		}],
+		response_format={"type": "json_object"},
+		temperature=0.1,
+	)
+	return resp.choices[0].message.content or ""
+
+
+def _call_anthropic_rx_vision(image_bytes, mime, timeout=120):
+	api_key = _get_api_key()
+	if not api_key:
+		raise RuntimeError("Anthropic API key missing — set it in Pharmacy Settings")
+	try:
+		from anthropic import Anthropic
+	except ImportError:
+		raise RuntimeError("anthropic SDK not installed. Run: bench pip install anthropic")
+	client = Anthropic(api_key=api_key, timeout=timeout)
+	model  = _get_model() or AI_DEFAULT_MODELS["Anthropic"]
+	b64 = base64.b64encode(image_bytes).decode("ascii")
+	resp = client.messages.create(
+		model=model,
+		max_tokens=3072,
+		temperature=0.1,
+		system="Return only JSON matching the requested schema. No prose.",
+		messages=[{
+			"role": "user",
+			"content": [
+				{"type": "image", "source": {"type": "base64", "media_type": mime, "data": b64}},
+				{"type": "text",  "text": PRESCRIPTION_SYSTEM_PROMPT},
+			],
+		}],
+	)
+	return resp.content[0].text if resp.content else ""
+
+
+def _call_gemini_rx_vision(image_bytes, mime, timeout=120):
+	api_key = _get_api_key()
+	if not api_key:
+		raise RuntimeError("Google Gemini API key missing — set it in Pharmacy Settings")
+	try:
+		import google.generativeai as genai
+	except ImportError:
+		raise RuntimeError("google-generativeai SDK not installed. Run: bench pip install google-generativeai")
+	genai.configure(api_key=api_key)
+	model_name = _get_model() or AI_DEFAULT_MODELS["Google Gemini"]
+	model = genai.GenerativeModel(model_name)
+	resp = model.generate_content(
+		[
+			PRESCRIPTION_SYSTEM_PROMPT,
+			{"mime_type": mime, "data": image_bytes},
+		],
+		generation_config={
+			"temperature": 0.1,
+			"response_mime_type": "application/json",
+		},
+	)
+	return resp.text or ""
+
+
+def _call_ollama_rx_vision(image_bytes, mime, timeout=600):
+	import socket
+	endpoint = _get_endpoint()
+	model    = _get_model() or AI_DEFAULT_MODELS["Ollama (Local, Free)"]
+	b64 = base64.b64encode(image_bytes).decode("ascii")
+	body = json.dumps({
+		"model":      model,
+		"prompt":     PRESCRIPTION_SYSTEM_PROMPT,
+		"images":     [b64],
+		"stream":     False,
+		"format":     "json",
+		"keep_alive": "30m",
+		"options":    {"temperature": 0.1, "num_ctx": 4096, "num_predict": 1500},
+	}).encode("utf-8")
+	req = urllib.request.Request(
+		f"{endpoint}/api/generate", data=body,
+		headers={"Content-Type": "application/json"},
+	)
+	try:
+		with urllib.request.urlopen(req, timeout=timeout) as resp:
+			data = json.loads(resp.read())
+	except (urllib.error.URLError, socket.timeout, TimeoutError) as e:
+		raise RuntimeError(f"Ollama vision call failed: {getattr(e, 'reason', e)}")
+	except Exception as e:
+		raise RuntimeError(f"Ollama vision call failed: {e}")
+	return data.get("response", "")
+
+
+def _call_rx_vision_backend(image_bytes, mime):
+	backend = _get_backend()
+	dispatch = {
+		"OpenAI":               _call_openai_rx_vision,
+		"Anthropic":            _call_anthropic_rx_vision,
+		"Google Gemini":        _call_gemini_rx_vision,
+		"Ollama (Local, Free)": _call_ollama_rx_vision,
+	}
+	fn = dispatch.get(backend)
+	if not fn:
+		raise RuntimeError(f"Vision not supported for backend: {backend!r}")
+	return fn(image_bytes, mime)
+
+
+def _call_rx_text_backend(prompt):
+	"""Text-only backend call for prescription rectification from Tesseract OCR text."""
+	backend = _get_backend()
+	dispatch = {
+		"Ollama (Local, Free)": _call_ollama,
+		"OpenAI":               _call_openai,
+		"Anthropic":            _call_anthropic,
+		"Google Gemini":        _call_gemini,
+	}
+	fn = dispatch.get(backend)
+	if not fn:
+		raise RuntimeError(f"Unknown AI backend: {backend!r}")
+	return fn(prompt)
+
+
+def _normalise_prescription(parsed):
+	"""Normalise the model's prescription JSON. Tolerant to schema drift."""
+	from pharmacy_pos.pharmacy_pos.api.ocr_purchase import _norm_date
+
+	parsed = parsed or {}
+	# Some models wrap the whole thing under 'prescription' or 'data'
+	for k in ("prescription", "data", "result"):
+		if isinstance(parsed.get(k), dict):
+			parsed = parsed[k]
+			break
+
+	def _s(k, *alts):
+		for key in (k, *alts):
+			v = parsed.get(key)
+			if v not in (None, ""):
+				return str(v).strip()
+		return ""
+
+	raw_items = []
+	for k in ("items", "medicines", "medications", "drugs", "rx", "prescriptions"):
+		v = parsed.get(k)
+		if isinstance(v, list):
+			raw_items = v
+			break
+
+	items = []
+	seen = set()
+	for it in raw_items or []:
+		if not isinstance(it, dict):
+			if isinstance(it, str) and len(it.strip()) >= 2:
+				it = {"name": it.strip()}
+			else:
+				continue
+
+		def pick(*keys):
+			for key in keys:
+				v = it.get(key)
+				if v not in (None, ""):
+					return v
+			return ""
+
+		name = str(pick("name", "medicine", "drug", "product") or "").strip()
+		if len(name) < 2:
+			continue
+		freq = _to_number(pick("frequency_per_day", "frequency", "freq_per_day", "times_per_day"))
+		dur  = _to_number(pick("duration_days", "duration", "days"))
+		qty  = _to_number(pick("qty", "quantity", "dispense", "dispense_qty"))
+		row = {
+			"name":              name,
+			"strength":          str(pick("strength", "dose", "dosage_strength") or "").strip(),
+			"form":              str(pick("form", "dosage_form", "type") or "").strip(),
+			"dose_pattern":      str(pick("dose_pattern", "sig", "pattern", "regimen") or "").strip(),
+			"frequency_per_day": freq,
+			"duration_days":     dur,
+			"qty":               qty,
+			"uom":               str(pick("uom", "unit") or "").strip(),
+			"instructions":      str(pick("instructions", "notes", "remarks", "advice") or "").strip(),
+			"raw_line":          str(pick("raw_line", "source", "line") or "").strip(),
+		}
+		# Dedupe repeated rows (small models repeat under pressure).
+		key = (row["name"].lower(), row["strength"].lower(), row["dose_pattern"].lower())
+		if key in seen:
+			continue
+		seen.add(key)
+		items.append(row)
+
+	return {
+		"patient_name":      _s("patient_name", "patient", "name"),
+		"patient_age":       _s("patient_age", "age"),
+		"patient_gender":    _s("patient_gender", "gender", "sex"),
+		"doctor_name":       _s("doctor_name", "physician", "doctor", "prescriber"),
+		"doctor_reg_no":     _s("doctor_reg_no", "reg_no", "pmdc", "registration_no", "license"),
+		"doctor_phone":      _s("doctor_phone", "phone", "contact", "mobile"),
+		"prescription_date": _norm_date(_s("prescription_date", "date", "rx_date")),
+		"items":             items,
+	}
+
+
+def rx_vision_extract(file_url):
+	"""
+	Run vision-based prescription extraction. Returns the normalised payload.
+	Raises RuntimeError if the backend is not vision-capable or the call fails.
+	"""
+	if not _is_vision_capable():
+		raise RuntimeError("Configured AI model does not support image input")
+
+	image_bytes, mime = _read_image_for_vision(file_url)
+	raw = _call_rx_vision_backend(image_bytes, mime)
+	parsed = _extract_json_object(raw)
+	if not parsed:
+		raise RuntimeError("Vision model returned no parseable JSON")
+	payload = _normalise_prescription(parsed)
+	payload["engine_used"] = f"Vision ({_get_backend()})"
+	return payload
+
+
+def rx_text_rectify(raw_text):
+	"""
+	Text-only prescription extraction from Tesseract OCR output.
+	Used when Tesseract found enough text but we still want LLM structuring,
+	or when Vision isn't available.
+	"""
+	backend = _get_backend()
+	if not backend:
+		raise RuntimeError("No AI backend configured")
+	prompt = (
+		PRESCRIPTION_SYSTEM_PROMPT
+		+ "\n\n=== OCR TEXT ===\n"
+		+ (raw_text or "").strip()
+		+ '\n\nReturn the JSON object now (ONLY the object, nothing else):'
+	)
+	raw = _call_rx_text_backend(prompt)
+	parsed = _extract_json_object(raw)
+	if not parsed:
+		raise RuntimeError("AI model returned no parseable JSON")
+	payload = _normalise_prescription(parsed)
+	payload["engine_used"] = f"Text ({backend})"
+	return payload
+
+
 @frappe.whitelist()
 def probe_backend():
 	"""Lightweight connectivity check — called from the Settings page."""

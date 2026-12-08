@@ -37,8 +37,12 @@
   "section_printing", "enable_receipt_printing", "receipt_header", "column_break_print", "receipt_footer", "receipt_width_mm",
   "section_ocr", "enable_ocr", "ocr_engine", "ocr_cloud_api_key", "ocr_cloud_region", "ocr_language", "ocr_preprocess", "column_break_ocr", "ocr_default_doctype", "ocr_min_confidence", "ocr_column_keywords",
   "section_ai", "ai_backend", "ai_model", "ai_endpoint", "ai_api_key", "ai_trigger",
+  "section_pos_ocr", "enable_pos_ocr", "pos_ocr_engine_mode",
   "section_cash_mgmt", "cash_safe_account", "max_cash_variance", "column_break_cash_mgmt", "cash_drop_approval_threshold", "cash_pickup_approval_threshold",
-  "section_cash_pickup_dest", "pickup_destinations"
+  "section_cash_pickup_dest", "pickup_destinations",
+  "section_expenses", "expense_approval_threshold", "column_break_expenses", "drawing_approval_threshold",
+  "section_expense_categories", "expense_categories",
+  "section_drawing_accounts", "drawing_accounts"
  ],
  "fields": [
   {
@@ -441,6 +445,29 @@
    "description": "Running AI on every scan is slower and (for paid backends) costs money. Running it only on failures keeps the happy path fast."
   },
   {
+   "fieldname": "section_pos_ocr",
+   "fieldtype": "Section Break",
+   "label": "Prescription OCR (POS)",
+   "collapsible": 1,
+   "description": "Scan a printed or handwritten prescription on the POS page to auto-fill patient / doctor info and add medicines to the cart. Reuses the engine, language, AI backend and dependency installer from the Purchase OCR section above — enabling this does not require any extra install."
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_pos_ocr",
+   "fieldtype": "Check",
+   "label": "Enable Prescription OCR (POS)",
+   "description": "Show the <strong>Scan Rx</strong> button on the POS page. When enabled, cashiers can upload an image or PDF of a prescription — the system will extract patient name, physician info and medicines, then review + add them to the current sale."
+  },
+  {
+   "fieldname": "pos_ocr_engine_mode",
+   "fieldtype": "Select",
+   "label": "Prescription Engine Mode",
+   "options": "Auto\nAlways Tesseract\nAlways Vision",
+   "default": "Auto",
+   "depends_on": "eval:doc.enable_pos_ocr",
+   "description": "<strong>Auto</strong> (recommended): run local Tesseract first, and re-scan with Vision AI only when Tesseract yields &lt;2 medicines or low confidence — saves API cost on clean printed scripts. <strong>Always Tesseract</strong>: offline, free, works only on printed text. <strong>Always Vision</strong>: send every scan to the configured AI backend — required for handwritten prescriptions. Vision modes need an AI backend configured in the section above."
+  },
+  {
    "fieldname": "section_cash_mgmt",
    "fieldtype": "Section Break",
    "label": "Cash Management"
@@ -488,6 +515,53 @@
    "label": "Pickup Destinations",
    "options": "Pharmacy Pickup Destination",
    "description": "Friendly labels (e.g. \"Owner Withdrawal\", \"Pay Supplier\", \"Petty Cash\") that map to GL accounts. Cashier picks from these labels when recording a pickup."
+  },
+  {
+   "fieldname": "section_expenses",
+   "fieldtype": "Section Break",
+   "label": "Expenses & Drawings"
+  },
+  {
+   "fieldname": "expense_approval_threshold",
+   "fieldtype": "Currency",
+   "label": "Expense Approval Threshold",
+   "default": "0",
+   "description": "Expense entries above this amount require supervisor PIN approval. 0 = always allow without PIN."
+  },
+  {
+   "fieldname": "column_break_expenses",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "drawing_approval_threshold",
+   "fieldtype": "Currency",
+   "label": "Drawing Approval Threshold",
+   "default": "0",
+   "description": "Drawing entries above this amount require supervisor PIN approval. 0 = PIN required for every drawing (safer default)."
+  },
+  {
+   "fieldname": "section_expense_categories",
+   "fieldtype": "Section Break",
+   "label": "Expense Categories",
+   "description": "Friendly labels shown to the cashier when recording an expense. Each label maps to a GL account that gets debited. Rows without an account are hidden from the cashier."
+  },
+  {
+   "fieldname": "expense_categories",
+   "fieldtype": "Table",
+   "label": "Expense Categories",
+   "options": "Pharmacy Expense Category"
+  },
+  {
+   "fieldname": "section_drawing_accounts",
+   "fieldtype": "Section Break",
+   "label": "Drawing Accounts",
+   "description": "Equity accounts available when recording an owner / partner drawing. Typically there is just one account named \"Owner's Drawings\"."
+  },
+  {
+   "fieldname": "drawing_accounts",
+   "fieldtype": "Table",
+   "label": "Drawing Accounts",
+   "options": "Pharmacy Drawing Account"
   }
  ],
  "issingle": 1,

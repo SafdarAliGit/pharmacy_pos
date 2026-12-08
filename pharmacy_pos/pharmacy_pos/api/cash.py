@@ -380,11 +380,18 @@ def _refresh_running_totals(shift_name):
 		},
 	)[0][0])
 
+	# Compute expected_closing_cash via the canonical formula (shift_ops) so
+	# drops / pickups / cash expenses / cash drawings are always subtracted.
+	from pharmacy_pos.pharmacy_pos.api.shift_ops import _compute_expected_cash
+	shift.opening_cash     = flt(shift.opening_cash)
+	shift.total_cash_sales = cash_total
+	expected = _compute_expected_cash(shift)
+
 	frappe.db.set_value("Pharmacy Shift", shift_name, {
 		"total_orders":          invoice_count,
 		"total_sales":           sales_total,
 		"total_cash_sales":      cash_total,
-		"expected_closing_cash": flt(shift.opening_cash) + cash_total,
+		"expected_closing_cash": expected,
 	}, update_modified=False)
 
 
@@ -404,11 +411,16 @@ def _refresh_running_totals_legacy(shift):
 		as_dict=True,
 	)[0] or {}
 
+	from pharmacy_pos.pharmacy_pos.api.shift_ops import _compute_expected_cash
+	shift.opening_cash     = flt(shift.opening_cash)
+	shift.total_cash_sales = flt(row.get("cash_total", 0))
+	expected = _compute_expected_cash(shift)
+
 	frappe.db.set_value("Pharmacy Shift", shift.name, {
 		"total_orders":          cint(row.get("cnt", 0)),
 		"total_sales":           flt(row.get("total", 0)),
 		"total_cash_sales":      flt(row.get("cash_total", 0)),
-		"expected_closing_cash": flt(shift.opening_cash) + flt(row.get("cash_total", 0)),
+		"expected_closing_cash": expected,
 	}, update_modified=False)
 
 

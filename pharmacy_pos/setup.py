@@ -10,6 +10,7 @@ def after_install():
 	_ensure_supplier_ocr_field()
 	_ensure_supervisor_pin_fields()
 	_ensure_pos_profile_denom_field()
+	_seed_expense_categories()
 
 
 def after_migrate():
@@ -21,6 +22,38 @@ def after_migrate():
 	_ensure_supplier_ocr_field()
 	_ensure_supervisor_pin_fields()
 	_ensure_pos_profile_denom_field()
+	_seed_expense_categories()
+
+
+def _seed_expense_categories():
+	"""Seed a starter set of expense category labels so a new install has a
+	usable dropdown out of the box. Accounts are left blank — the admin is
+	expected to map each label to the correct Expense Account (or create one
+	inline on the /pharmacy/expenses settings surface). Idempotent: skips when
+	the table already has rows."""
+	try:
+		s = frappe.get_single("Pharmacy Settings")
+		if s.get("expense_categories"):
+			return
+		starter_labels = [
+			"Electricity",
+			"Rent",
+			"Salaries",
+			"Supplies",
+			"Repairs & Maintenance",
+			"Marketing",
+			"Transport",
+			"Bank Charges",
+			"Office Supplies",
+			"Other",
+		]
+		for label in starter_labels:
+			s.append("expense_categories", {"label": label, "account": ""})
+		s.flags.ignore_permissions = True
+		s.save()
+		frappe.db.commit()
+	except Exception:
+		pass
 
 
 def _ensure_supervisor_pin_fields():

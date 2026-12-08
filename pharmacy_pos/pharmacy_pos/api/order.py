@@ -194,6 +194,7 @@ def submit_order(name, payment_method="Cash", amount_paid=0):
 def advance_order(name, action):
 	"""Advance a Pharmacy Order through its workflow. action = claim|complete|approve."""
 	doc = frappe.get_doc("Pharmacy Order", name)
+	_guard_orphan(doc)
 	settings = _get_settings()
 	state = doc.workflow_state
 	user = frappe.session.user
@@ -244,6 +245,7 @@ def advance_order(name, action):
 def collect_payment_and_complete(name, payment_method, amount_paid, item_qtys=None):
 	"""Collect payment and complete the order from any active desk stage."""
 	doc = frappe.get_doc("Pharmacy Order", name)
+	_guard_orphan(doc)
 	_PAYABLE_STATES = ("Picking", "Reviewing", "Handover", "Ready for Handover")
 	if doc.workflow_state not in _PAYABLE_STATES:
 		frappe.throw(_("Order is not at a stage where payment can be collected"))
@@ -545,8 +547,44 @@ def _amend_pos_invoice(order):
 @frappe.whitelist()
 def cancel_order(name, reason=""):
 	doc = frappe.get_doc("Pharmacy Order", name)
-	if doc.workflow_state == "Complete":
-		frappe.throw(_("Cannot cancel a completed order"))
+	if doc.workflow_state == "Cancelled":
+		frappe.throw(_("Order {0} is already cancelled").format(doc.name))
+	# ERPNext principle: a submitted POS Invoice remains cancellable until the
+	# POS Closing Entry consolidates it. Once consolidated, the sale is locked
+	# in and the right remedy is a return (credit note), not a cancellation.
+	if doc.pos_invoice and _is_pos_session_closed(doc.pos_invoice):
+		frappe.throw(_(
+			"Order {0} cannot be cancelled — its POS session is already closed. "
+			"Process a return instead."
+		).format(doc.name))
+	# Blocking: if a return has already been raised against this order, the
+	# books are no longer in a clean pre-sale state — cancelling would leave
+	# an orphan credit note. Force the user to reverse the return first.
+	if frappe.db.exists("Pharmacy Order", {"return_against": doc.name, "workflow_state": "Complete"}):
+		frappe.throw(_(
+			"Order {0} has returns against it — cancel/reverse those first."
+		).format(doc.name))
+
+	# Before POS Closing: cancel the linked POS Invoice so stock + GL entries are
+	# reversed exactly as native ERPNext POS does on invoice cancellation.
+	# Credit sales (Sales Invoice linked here) are left alone — cancelling a
+	# submitted Sales Invoice has stricter accounting implications.
+	if doc.pos_invoice and frappe.db.exists("POS Invoice", doc.pos_invoice):
+		try:
+			inv = frappe.get_doc("POS Invoice", doc.pos_invoice)
+			if inv.docstatus == 1:
+				inv.flags.ignore_permissions = True
+				inv.cancel()
+		except Exception:
+			frappe.log_error(
+				frappe.get_traceback(),
+				f"POS Invoice cancel failed for Pharmacy Order {doc.name}",
+			)
+			frappe.throw(_(
+				"Could not cancel the linked POS Invoice {0}. "
+				"Please check the error log."
+			).format(doc.pos_invoice))
+
 	doc.workflow_state = "Cancelled"
 	doc.cancelled_reason = reason
 	doc.flags.ignore_permissions = True
@@ -610,7 +648,374 @@ def get_pending_orders(desk, page=1, page_size=20):
 	for o in orders:
 		o["session_closed"] = bool(o.pos_invoice and o.pos_invoice in closed_invs)
 
+	# Orphan detection: an order is "orphaned" when the cashier who created it
+	# no longer has an Open POS Opening Entry that could cover it. This happens
+	# after a POS Closing Entry is created while the order was still queued.
+	_annotate_orphans(orders)
+
 	return {"orders": orders, "total": int(total), "page": page}
+
+
+# ─── Orphan detection (session closed, order still in queue) ─────────────── #
+
+def _annotate_orphans(orders):
+	"""Set `session_orphaned` on each order dict based on its cashier's current
+	POS Opening Entry status.
+
+	Heuristic (keeps runtime O(n) via a single bulk query):
+	  For every distinct cashier in the result set, fetch the latest POS Opening
+	  Entry. If none exists in Open status, every in-flight order under that
+	  cashier is orphaned. (An order sitting in Pick/Review/Handover cannot be
+	  invoiced into a Closed session; accounting integrity requires it to be
+	  resolved via Void or Convert-to-Sales-Invoice.)
+	"""
+	cashiers = {o.cashier for o in orders if o.get("cashier")}
+	open_sessions = set()
+	if cashiers:
+		try:
+			rows = frappe.db.sql(
+				"""
+				SELECT user FROM `tabPOS Opening Entry`
+				WHERE user IN %(users)s AND status = 'Open' AND docstatus = 1
+				""",
+				{"users": tuple(cashiers)},
+				as_dict=True,
+			)
+			open_sessions = {r.user for r in rows}
+		except Exception:
+			# Table missing in some non-ERPNext installs — be conservative.
+			open_sessions = cashiers
+	for o in orders:
+		# Skip terminal states (shouldn't be in the queue list, but defensive).
+		if o.workflow_state in ("Complete", "Cancelled"):
+			o["session_orphaned"] = False
+			continue
+		o["session_orphaned"] = bool(o.get("cashier") and o["cashier"] not in open_sessions)
+
+
+def _is_order_orphaned(doc):
+	"""Single-order orphan check used by guards in advance/cancel/complete paths."""
+	if doc.workflow_state in ("Draft", "Complete", "Cancelled"):
+		return False
+	if not doc.cashier:
+		return False
+	try:
+		return not bool(frappe.db.exists(
+			"POS Opening Entry",
+			{"user": doc.cashier, "status": "Open", "docstatus": 1},
+		))
+	except Exception:
+		return False
+
+
+def _guard_orphan(doc):
+	"""Reject any desk action on an orphaned order with a clear remediation hint."""
+	if _is_order_orphaned(doc):
+		frappe.throw(_(
+			"Order {0} belongs to a closed POS session. "
+			"Resolve it (Void or Convert to Sales Invoice) before continuing."
+		).format(doc.name), frappe.ValidationError)
+
+
+# ─── Desk ⇄ workflow-state maps (shared) ──────────────────────────────────── #
+# Pending = waiting to be claimed, Active = currently being worked. We treat
+# both as "queued" for the purpose of close-blocking and desk banners.
+_DESK_STATES = {
+	"pick":     ("Pending Pick",       "Picking"),
+	"review":   ("Pending Review",     "Reviewing"),
+	"handover": ("Ready for Handover", "Handover"),
+}
+_ALL_QUEUE_STATES = tuple(s for pair in _DESK_STATES.values() for s in pair)
+
+
+def _desk_flag(desk, settings=None):
+	"""Return True if the given desk is enabled in Pharmacy Settings."""
+	settings = settings or _get_settings()
+	return {
+		"pick":     settings["enable_pick_desk"],
+		"review":   settings["enable_review_desk"],
+		"handover": settings["enable_handover_desk"],
+	}.get(desk, True)
+
+
+def _next_state_from(current_state, settings=None):
+	"""Return the state an order should land in when its current desk is skipped."""
+	settings = settings or _get_settings()
+	if current_state in ("Pending Pick", "Picking"):
+		return _next_state_after_pick(settings)
+	if current_state in ("Pending Review", "Reviewing"):
+		return _next_state_after_review(settings)
+	if current_state in ("Ready for Handover", "Handover"):
+		# No further desk — completion is handled by payment/handover action,
+		# so we shouldn't silently mark these Complete here.
+		return "Ready for Handover"
+	return current_state
+
+
+def _in_flight_for_session(opening_entry_name):
+	"""Orders belonging to a POS session that haven't yet produced a submitted invoice.
+
+	We scope by cashier (= opening entry user) AND timestamp window (posting_date/time
+	>= session's period_start_date). Orders with a pos_invoice that is already part of
+	the session reconciliation are ignored.
+	"""
+	if not opening_entry_name:
+		return []
+	try:
+		entry = frappe.get_doc("POS Opening Entry", opening_entry_name)
+	except frappe.DoesNotExistError:
+		return []
+
+	rows = frappe.db.sql(
+		"""
+		SELECT name, customer, customer_name, workflow_state, is_urgent,
+		       posting_date, posting_time, grand_total, payment_method,
+		       cashier, picker, reviewer, handover_by, pos_invoice
+		FROM `tabPharmacy Order`
+		WHERE workflow_state IN %(states)s
+		  AND docstatus < 2
+		  AND cashier = %(user)s
+		  AND TIMESTAMP(posting_date, posting_time) >= %(start)s
+		  AND (
+		        pos_invoice IS NULL
+		     OR pos_invoice = ''
+		     OR NOT EXISTS (
+		          SELECT 1 FROM `tabPOS Invoice Reference` pir
+		          INNER JOIN `tabPOS Closing Entry` pce ON pce.name = pir.parent
+		          WHERE pir.pos_invoice = `tabPharmacy Order`.pos_invoice
+		            AND pce.docstatus = 1
+		     )
+		  )
+		ORDER BY is_urgent DESC, posting_date ASC, posting_time ASC
+		""",
+		{
+			"states": _ALL_QUEUE_STATES,
+			"user":   entry.user,
+			"start":  entry.period_start_date,
+		},
+		as_dict=True,
+	)
+	# Annotate the desk each order belongs to so the UI can link straight to it.
+	for r in rows:
+		if r.workflow_state in ("Pending Pick", "Picking"):
+			r["desk"] = "pick"
+		elif r.workflow_state in ("Pending Review", "Reviewing"):
+			r["desk"] = "review"
+		else:
+			r["desk"] = "handover"
+	return rows
+
+
+@frappe.whitelist()
+def get_close_blockers(opening_entry):
+	"""Return the queue of in-flight orders that would be orphaned by closing this session."""
+	rows = _in_flight_for_session(opening_entry)
+	return {
+		"blockers": rows,
+		"count":    len(rows),
+		"by_desk":  {
+			"pick":     sum(1 for r in rows if r["desk"] == "pick"),
+			"review":   sum(1 for r in rows if r["desk"] == "review"),
+			"handover": sum(1 for r in rows if r["desk"] == "handover"),
+		},
+	}
+
+
+@frappe.whitelist()
+def get_disabled_desk_backlog():
+	"""For each currently-disabled desk, count orders still sitting in its states.
+
+	Powers the "Desk disabled for new orders — N legacy remain" banner on each
+	desk page, plus the admin Drain button.
+	"""
+	settings = _get_settings()
+	out = {}
+	for desk, states in _DESK_STATES.items():
+		enabled = _desk_flag(desk, settings)
+		count = 0
+		if not enabled:
+			count = frappe.db.count(
+				"Pharmacy Order",
+				{"workflow_state": ("in", list(states)), "docstatus": ("<", 2)},
+			)
+		out[desk] = {"enabled": bool(enabled), "legacy_count": int(count)}
+	return out
+
+
+@frappe.whitelist()
+def drain_disabled_desk(desk):
+	"""Admin action: advance every order in a disabled desk's states to the next
+	enabled stage. Roles: Pharmacy Manager / Owner / System Manager.
+	"""
+	if desk not in _DESK_STATES:
+		frappe.throw(_("Invalid desk: {0}").format(desk))
+
+	roles = set(frappe.get_roles(frappe.session.user))
+	if not (roles & {"Pharmacy Manager", "Pharmacy Owner", "System Manager"}):
+		frappe.throw(_("Only Pharmacy Manager/Owner may drain a desk."), frappe.PermissionError)
+
+	settings = _get_settings()
+	if _desk_flag(desk, settings):
+		frappe.throw(_("Cannot drain — {0} desk is currently enabled.").format(desk))
+
+	states = _DESK_STATES[desk]
+	names = frappe.get_all(
+		"Pharmacy Order",
+		filters={"workflow_state": ("in", list(states)), "docstatus": ("<", 2)},
+		pluck="name",
+	)
+
+	moved = 0
+	skipped = 0
+	for name in names:
+		try:
+			doc = frappe.get_doc("Pharmacy Order", name)
+			nxt = _next_state_from(doc.workflow_state, settings)
+			if nxt == doc.workflow_state:
+				skipped += 1
+				continue
+			doc.workflow_state = nxt
+			# Clear in-progress claim fields so the next desk doesn't inherit stale
+			# ownership; the next worker will re-claim naturally.
+			if desk == "pick":
+				doc.picker = None
+			elif desk == "review":
+				doc.reviewer = None
+			elif desk == "handover":
+				doc.handover_by = None
+			doc.flags.ignore_permissions = True
+			doc.save()
+			moved += 1
+		except Exception as exc:
+			frappe.log_error(
+				frappe.get_traceback(),
+				f"drain_disabled_desk failed for {name}: {exc}",
+			)
+			skipped += 1
+
+	frappe.db.commit()
+	return {"moved": moved, "skipped": skipped, "desk": desk}
+
+
+@frappe.whitelist()
+def void_queue_order(name, reason=""):
+	"""Thin wrapper over cancel_order used by the close-shift resolve modal."""
+	reason = (reason or "Voided from close-shift resolve-queue").strip()
+	return cancel_order(name, reason=reason)
+
+
+@frappe.whitelist()
+def get_orphan_counts():
+	"""Return orphan counts per desk — powers the "N orphan(s)" chip at the
+	top of each desk page."""
+	rows = frappe.db.sql(
+		"""
+		SELECT o.workflow_state, o.cashier
+		FROM `tabPharmacy Order` o
+		WHERE o.workflow_state IN %(states)s AND o.docstatus < 2 AND o.cashier IS NOT NULL
+		""",
+		{"states": _ALL_QUEUE_STATES},
+		as_dict=True,
+	)
+	if not rows:
+		return {"pick": 0, "review": 0, "handover": 0, "total": 0}
+	cashiers = {r.cashier for r in rows if r.cashier}
+	open_users = set()
+	try:
+		open_rows = frappe.db.sql(
+			"""
+			SELECT user FROM `tabPOS Opening Entry`
+			WHERE user IN %(users)s AND status = 'Open' AND docstatus = 1
+			""",
+			{"users": tuple(cashiers)},
+			as_dict=True,
+		)
+		open_users = {r.user for r in open_rows}
+	except Exception:
+		pass
+
+	buckets = {"pick": 0, "review": 0, "handover": 0}
+	for r in rows:
+		if r.cashier in open_users:
+			continue
+		if r.workflow_state in ("Pending Pick", "Picking"):
+			buckets["pick"] += 1
+		elif r.workflow_state in ("Pending Review", "Reviewing"):
+			buckets["review"] += 1
+		else:
+			buckets["handover"] += 1
+	buckets["total"] = sum(buckets.values())
+	return buckets
+
+
+@frappe.whitelist()
+def resolve_orphan_order(name, action, approver_user=None, approver_pin=None, notes=""):
+	"""Resolve a Pharmacy Order whose originating POS session is already closed.
+
+	action:
+	  - "void"                     → cancel the order (any staff, logged).
+	  - "convert_to_sales_invoice" → create a non-POS Sales Invoice for the order's
+	                                  items and mark the order Complete.
+	                                  Requires Pharmacy Manager/Owner/System Manager
+	                                  + a verified supervisor PIN.
+	"""
+	doc = frappe.get_doc("Pharmacy Order", name)
+	if not _is_order_orphaned(doc):
+		frappe.throw(_("Order {0} is not orphaned — use the desk's normal flow.").format(doc.name))
+	if doc.workflow_state == "Cancelled":
+		frappe.throw(_("Order {0} is already cancelled.").format(doc.name))
+
+	action = (action or "").strip().lower()
+	if action not in ("void", "convert_to_sales_invoice"):
+		frappe.throw(_("Invalid resolve action: {0}").format(action))
+
+	if action == "void":
+		reason = (notes or "Orphaned — POS session closed").strip()
+		return {
+			"action": "void",
+			"result": cancel_order(doc.name, reason=reason),
+		}
+
+	# Convert path — Manager + supervisor PIN.
+	roles = set(frappe.get_roles())
+	if not (roles & {"Pharmacy Manager", "Pharmacy Owner", "System Manager"}):
+		frappe.throw(_("Only Pharmacy Manager/Owner may convert orphans to Sales Invoice."), frappe.PermissionError)
+	if not approver_user or not approver_pin:
+		frappe.throw(_("Supervisor PIN approval is required to convert an orphan to a Sales Invoice."))
+
+	from pharmacy_pos.pharmacy_pos.api.supervisor import verify_supervisor_pin
+	verify_supervisor_pin(
+		approver=approver_user,
+		pin=approver_pin,
+		action="Orphan → Sales Invoice",
+		shift=None,
+		context_amount=flt(doc.grand_total),
+		notes=f"order={doc.name} previous_cashier={doc.cashier} notes={notes or ''}",
+	)
+
+	# Reuse the credit-sale Sales Invoice builder — it already handles items,
+	# warehouse resolution, price list currency, batch numbers and totals.
+	si_name = _create_sales_invoice_for_credit(doc)
+	if not si_name:
+		frappe.throw(_(
+			"Sales Invoice creation failed. See the Error Log for details, "
+			"or Void the order and re-enter it through POS."
+		))
+
+	doc.pos_invoice      = si_name  # Sales Invoice stored in the same link field
+	doc.workflow_state   = "Complete"
+	doc.payment_method   = doc.payment_method or "Credit"
+	append_note = (doc.notes or "").rstrip()
+	stamp = f"[Resolved as Sales Invoice {si_name} — orphaned session, approver {approver_user}]"
+	doc.notes = f"{append_note}\n{stamp}".strip() if append_note else stamp
+	doc.flags.ignore_permissions = True
+	doc.save()
+
+	return {
+		"action":        "convert_to_sales_invoice",
+		"sales_invoice": si_name,
+		"order":         doc.name,
+	}
 
 
 @frappe.whitelist()
@@ -667,8 +1072,12 @@ def get_sales_summary(date_from=None, date_to=None):
 
 
 @frappe.whitelist()
-def get_orders(search="", page=1, page_size=20, status="", date_from=None, date_to=None):
-	"""List Pharmacy Orders for Sales History page with filters."""
+def get_orders(search="", page=1, page_size=20, status="", date_from=None, date_to=None, type=""):
+	"""List Pharmacy Orders for Sales History page with filters.
+
+	type: "" | "all" → all orders, "sale" → only non-return orders,
+	      "return" → only return orders.
+	"""
 	page = max(1, cint(page))
 	page_size = min(max(1, cint(page_size)), 100)
 	offset = (page - 1) * page_size
@@ -679,11 +1088,15 @@ def get_orders(search="", page=1, page_size=20, status="", date_from=None, date_
 	vals = {"d1": date_from, "d2": date_to, "lim": page_size, "off": offset}
 
 	if search:
-		conds.append("(name LIKE %(sq)s OR customer_name LIKE %(sq)s)")
+		conds.append("(name LIKE %(sq)s OR customer_name LIKE %(sq)s OR return_against LIKE %(sq)s)")
 		vals["sq"] = f"%{search}%"
 	if status:
 		conds.append("workflow_state = %(wfst)s")
 		vals["wfst"] = status
+	if type == "sale":
+		conds.append("(is_return IS NULL OR is_return = 0)")
+	elif type == "return":
+		conds.append("is_return = 1")
 
 	where = " AND ".join(conds)
 	total = frappe.db.sql(
@@ -692,16 +1105,38 @@ def get_orders(search="", page=1, page_size=20, status="", date_from=None, date_
 
 	rows = frappe.db.sql(
 		f"""
-		SELECT name, posting_date, posting_time, customer_name, grand_total,
-		       payment_method, workflow_state, cashier, is_urgent, patient_type, is_return
-		FROM `tabPharmacy Order`
+		SELECT o.name, o.posting_date, o.posting_time, o.customer_name, o.grand_total,
+		       o.payment_method, o.workflow_state, o.cashier, o.is_urgent, o.patient_type,
+		       o.is_return, o.return_against, o.pos_invoice,
+		       ABS(COALESCE((
+		         SELECT SUM(grand_total) FROM `tabPharmacy Order`
+		         WHERE return_against = o.name AND workflow_state = 'Complete'
+		       ), 0)) AS returned_amount
+		FROM `tabPharmacy Order` o
 		WHERE {where}
-		ORDER BY posting_date DESC, posting_time DESC
+		ORDER BY o.posting_date DESC, o.posting_time DESC
 		LIMIT %(lim)s OFFSET %(off)s
 		""",
 		vals,
 		as_dict=True,
 	)
+
+	inv_names = [r.pos_invoice for r in rows if r.pos_invoice]
+	closed_invs = set()
+	if inv_names:
+		try:
+			closed_rows = frappe.db.sql("""
+				SELECT DISTINCT pir.pos_invoice
+				FROM `tabPOS Invoice Reference` pir
+				INNER JOIN `tabPOS Closing Entry` pce ON pce.name = pir.parent
+				WHERE pir.pos_invoice IN %(invs)s AND pce.docstatus = 1
+			""", {"invs": inv_names}, as_dict=True)
+			closed_invs = {r.pos_invoice for r in closed_rows}
+		except Exception:
+			pass
+	for r in rows:
+		r["session_closed"] = bool(r.pos_invoice and r.pos_invoice in closed_invs)
+
 	return {"orders": rows, "total": int(total), "page": page}
 
 

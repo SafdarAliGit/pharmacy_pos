@@ -117,8 +117,7 @@ const NAV_CONFIG = [
       { id: 'pos', label: 'New Sale', path: '/pharmacy/pos', icon: 'plus-circle' },
       { id: 'pos-session', label: 'POS Session', path: '/pharmacy/pos-session', icon: 'lock',
         roles: ['Cashier', 'Pharmacist', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'] },
-      { id: 'sales', label: 'Sales History', path: '/pharmacy/sales', icon: 'list' },
-      { id: 'returns', label: 'Returns', path: '/pharmacy/returns', icon: 'rotate-ccw' },
+      { id: 'sales', label: 'POS Sales', path: '/pharmacy/sales', icon: 'list' },
       { id: 'pick', label: 'Pick Desk', path: '/pharmacy/pick', icon: 'package',
         roles: ['Picker', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'] },
       { id: 'review', label: 'Review Desk', path: '/pharmacy/review', icon: 'clipboard-check',
@@ -131,8 +130,6 @@ const NAV_CONFIG = [
     id: 'inventory-group', label: 'Inventory', icon: 'archive', roles: ['*'],
     children: [
       { id: 'medicines', label: 'Medicine List', path: '/pharmacy/medicines', icon: 'pill' },
-      { id: 'stock', label: 'Stock Overview', path: '/pharmacy/stock', icon: 'layers',
-        roles: ['Inventory Manager', 'Store Manager', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'] },
       { id: 'batches', label: 'Batch & Expiry', path: '/pharmacy/batches', icon: 'calendar',
         roles: ['Inventory Manager', 'Store Manager', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'] },
       { id: 'warehouses', label: 'Warehouses', path: '/pharmacy/warehouses', icon: 'warehouse',
@@ -158,27 +155,25 @@ const NAV_CONFIG = [
     ],
   },
   {
-    id: 'customers', label: 'Customers', icon: 'users', path: '/pharmacy/customers',
+    id: 'customers', label: 'Customer', icon: 'users', path: '/pharmacy/customers',
     roles: ['Cashier', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'],
   },
   {
-    id: 'shifts-group', label: 'Shift', icon: 'clock',
+    id: 'employees', label: 'Employee', icon: 'users-round', path: '/pharmacy/employees',
+    roles: ['Pharmacy Manager', 'Pharmacy Owner', 'System Manager'],
+  },
+  {
+    id: 'shift', label: 'Shift', icon: 'clock', path: '/pharmacy/shift',
     roles: ['Cashier', 'Accountant', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'],
-    children: [
-      { id: 'shift-management', label: 'Shift Management', path: '/pharmacy/shift-management', icon: 'calendar-clock',
-        roles: ['Pharmacy Manager', 'Pharmacy Owner', 'System Manager'] },
-      { id: 'shifts', label: 'Shift History', path: '/pharmacy/shifts', icon: 'history' },
-      { id: 'employees', label: 'Employee Management', path: '/pharmacy/employees', icon: 'users-round',
-        roles: ['Pharmacy Manager', 'Pharmacy Owner', 'System Manager'] },
-    ],
   },
   {
     id: 'payments-group', label: 'Payments', icon: 'banknote',
     roles: ['Cashier', 'Accountant', 'Pharmacy Manager', 'Pharmacy Owner', 'System Manager'],
     children: [
       { id: 'receive-payment', label: 'Receive Payment', path: '/pharmacy/receive-payment', icon: 'credit-card' },
-      { id: 'payments', label: 'Payment History', path: '/pharmacy/payments', icon: 'history' },
       { id: 'supplier-payments', label: 'Pay Supplier', path: '/pharmacy/supplier-payments', icon: 'send' },
+      { id: 'expenses', label: 'Expenses & Drawings', path: '/pharmacy/expenses', icon: 'receipt',
+        roles: ['Pharmacy Manager', 'Pharmacy Owner', 'Accountant', 'System Manager'] },
       { id: 'payment-modes', label: 'Payment Modes', path: '/pharmacy/payment-modes', icon: 'credit-card',
         roles: ['Pharmacy Manager', 'Pharmacy Owner', 'System Manager'] },
     ],
@@ -203,6 +198,8 @@ const NAV_CONFIG = [
         roles: ['Pharmacy Manager', 'Pharmacy Owner', 'System Manager'] },
       { id: 'users', label: 'Users', path: '/pharmacy/users', icon: 'user-cog',
         roles: ['Pharmacy Owner', 'System Manager'] },
+      { id: 'backups', label: 'Backups', path: '/pharmacy/backups', icon: 'database',
+        roles: ['System Manager'] },
       { id: 'settings', label: 'Settings', path: '/pharmacy/settings', icon: 'settings',
         roles: ['Pharmacy Owner', 'System Manager'] },
     ],
@@ -1663,6 +1660,170 @@ const MedicineForm = {
    DeskHistory — shared left-panel history helper for desk pages
    Queue and History share one content area; header toggles between modes.
    ================================================================ */
+/* Half-disabled desk helper — renders a banner at the top of a desk page
+   when that desk has been turned off in Pharmacy Settings. New orders skip
+   the desk; orders already queued stay visible until cleared, and admins
+   get a one-click Drain action that advances them to the next enabled stage. */
+const DeskDisabled = {
+  bannerHTML(desk, enabled, legacyCount, isAdmin) {
+    if (enabled) return '';
+    const descBits = legacyCount > 0
+      ? `<strong>${legacyCount}</strong> legacy order${legacyCount === 1 ? '' : 's'} still in this desk's queue.`
+      : `No orders remain in this desk's queue.`;
+    const action = (isAdmin && legacyCount > 0)
+      ? `<button class="ph-btn ph-btn-secondary ph-btn-sm" data-desk-drain="${desk}">${icon('fast-forward')} Drain Queue</button>`
+      : '';
+    return `
+      <div class="ph-alert ph-alert-warning" data-desk-disabled-banner style="margin-top:var(--ph-space-4);display:flex;align-items:center;gap:var(--ph-space-3);flex-wrap:wrap">
+        <span style="flex:1;min-width:220px">
+          ${icon('alert-triangle')} <strong>This desk is disabled for new orders.</strong>
+          ${descBits}
+        </span>
+        ${action}
+      </div>`;
+  },
+
+  async wireDrain(container, desk, onDone) {
+    const btn = container.querySelector(`[data-desk-drain="${desk}"]`);
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const ok = await Modal.confirm({
+        title: 'Drain disabled desk',
+        body:  `<p style="line-height:1.55">Advance every order in this desk's queue to the next enabled stage? Items with no next stage will stay put.</p>`,
+        confirmLabel: 'Drain',
+      });
+      if (!ok) return;
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Draining…`;
+      try {
+        const res = await API.call('pharmacy_pos.pharmacy_pos.api.order.drain_disabled_desk', { desk });
+        Toast.success(`Moved ${res.moved} order(s)${res.skipped ? `, ${res.skipped} skipped` : ''}.`, 'Drain');
+        if (onDone) onDone();
+      } catch (err) {
+        Toast.error(err.message, 'Drain failed');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    });
+  },
+};
+
+/* Orphan order resolver — opens a modal with Void + Convert-to-Sales-Invoice.
+   An order is "orphaned" when the cashier's POS session has been closed while
+   the order is still sitting in Pick / Review / Handover. The backend blocks
+   any desk action on orphans and expects them to be resolved here. */
+const OrphanResolver = {
+  badgeHTML() {
+    return `<span class="ph-pill" style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;font-size:10px;margin-left:4px" title="POS session is closed">${icon('alert-triangle')} Orphaned</span>`;
+  },
+
+  open(order, { onDone } = {}) {
+    const sym = (App.boot && App.boot.settings?.currency_symbol) || '₨';
+    const roles = (App.boot && App.boot.roles) || App.roles || [];
+    const isManager = ['Pharmacy Manager','Pharmacy Owner','System Manager'].some(r => roles.includes(r));
+
+    const body = document.createElement('div');
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="ph-alert ph-alert-warning" style="display:flex;gap:10px;align-items:flex-start;margin:0">
+          ${icon('alert-triangle')}
+          <div style="min-width:0">
+            <strong>${_escape(order.name)} is orphaned.</strong>
+            <div style="margin-top:4px;font-size:var(--ph-text-sm)">Its POS session has been closed — no active session can invoice it. Pick one of the options below to resolve.</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;font-size:var(--ph-text-sm)">
+          <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase">Customer</div><div style="font-weight:600">${_escape(order.customer_name || order.customer || '')}</div></div>
+          <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase">Stage</div><div style="font-weight:600">${_escape(order.workflow_state || '')}</div></div>
+          <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase">Amount</div><div style="font-weight:600">${sym} ${Number(order.grand_total || 0).toFixed(2)}</div></div>
+          <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase">Cashier</div><div style="font-weight:600">${_escape(order.cashier || '')}</div></div>
+        </div>
+        <label class="ph-label">Resolution notes (optional)
+          <textarea id="orNotes" class="ph-input" rows="2" placeholder="e.g. Customer walked away / dispensed manually / etc."
+            style="width:100%;box-sizing:border-box;font-family:var(--ph-font-sans);font-size:var(--ph-text-sm);resize:vertical"></textarea>
+        </label>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="ph-btn ph-btn-danger" id="orVoidBtn" style="justify-content:flex-start;padding:12px 14px">
+            ${icon('x-circle')} <span style="margin-left:8px;text-align:left"><strong>Void</strong><br><span style="font-size:11px;font-weight:400;opacity:.85">Cancel the order. Released stock reservations. Any staff role.</span></span>
+          </button>
+          <button class="ph-btn ${isManager ? 'ph-btn-primary' : 'ph-btn-secondary'}" id="orConvertBtn"
+            ${isManager ? '' : 'disabled title="Manager role required"'}
+            style="justify-content:flex-start;padding:12px 14px">
+            ${icon('file-text')} <span style="margin-left:8px;text-align:left"><strong>Convert to Sales Invoice</strong><br><span style="font-size:11px;font-weight:400;opacity:.85">Post a non-POS Sales Invoice and mark the order Complete. Manager + supervisor PIN.</span></span>
+          </button>
+        </div>
+      </div>`;
+
+    const footer = document.createElement('div');
+    footer.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;width:100%';
+    footer.innerHTML = `<button class="ph-btn ph-btn-secondary" id="orCancel">Close</button>`;
+
+    Modal.open({
+      title: `${icon('alert-triangle')} Resolve orphaned order — ${_escape(order.name)}`,
+      body, footer, size: 'md',
+    });
+    footer.querySelector('#orCancel').onclick = () => Modal.close();
+    setTimeout(() => body.querySelector('#orNotes')?.focus(), 30);
+
+    body.querySelector('#orVoidBtn').addEventListener('click', async () => {
+      const ok = await Modal.confirm({
+        title: 'Void order',
+        body:  `<p>Cancel <strong>${_escape(order.name)}</strong>? This releases any stock reservation and marks the order <em>Cancelled</em>.</p>`,
+        confirmLabel: 'Void',
+        danger: true,
+      });
+      if (!ok) return;
+      const btn = body.querySelector('#orVoidBtn');
+      const orig = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Voiding…`;
+      try {
+        await API.call('pharmacy_pos.pharmacy_pos.api.order.resolve_orphan_order', {
+          name:   order.name,
+          action: 'void',
+          notes:  body.querySelector('#orNotes').value.trim(),
+        });
+        Toast.success(`${order.name} voided.`, 'Orphan resolved');
+        Modal.close();
+        if (onDone) onDone();
+      } catch (err) {
+        Toast.error(err.message, 'Void failed');
+        btn.disabled = false; btn.innerHTML = orig;
+      }
+    });
+
+    if (isManager) {
+      body.querySelector('#orConvertBtn').addEventListener('click', async () => {
+        const creds = await SupervisorPin.prompt({
+          title:       'Convert to Sales Invoice',
+          reason:      `Create a non-POS Sales Invoice for ${order.name} and mark it Complete.`,
+          actionLabel: 'Approve & Convert',
+        });
+        if (!creds) return;
+        const btn = body.querySelector('#orConvertBtn');
+        const orig = btn.innerHTML;
+        btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Converting…`;
+        try {
+          const res = await API.call('pharmacy_pos.pharmacy_pos.api.order.resolve_orphan_order', {
+            name:          order.name,
+            action:        'convert_to_sales_invoice',
+            approver_user: creds.approver,
+            approver_pin:  creds.pin,
+            notes:         body.querySelector('#orNotes').value.trim(),
+          });
+          Toast.success(`Sales Invoice ${res.sales_invoice} created; ${order.name} completed.`, 'Orphan resolved');
+          Modal.close();
+          if (onDone) onDone();
+        } catch (err) {
+          Toast.error(err.message, 'Conversion failed');
+          btn.disabled = false; btn.innerHTML = orig;
+        }
+      });
+    }
+  },
+};
+
 const DeskHistory = {
   ids(desk) {
     return {
@@ -1970,100 +2131,115 @@ const DeskHistory = {
 };
 
 /* ================================================================
+   Shared OCR helpers — used by both OCRWizard (purchase) and
+   PrescriptionOCRWizard (POS). Previously inlined on OCRWizard;
+   extracted so the prescription wizard doesn't re-implement them.
+   `previewApi` lets each wizard point at the ocr_* module that owns
+   the whitelisted preview_file / find_existing_file endpoints.
+   ================================================================ */
+
+// SHA-256 of a Blob/File → lowercase hex. Used to dedup uploads.
+async function _ocrFileHash(blob) {
+  if (!blob || !blob.arrayBuffer || !window.crypto?.subtle) return '';
+  try {
+    const buf  = await blob.arrayBuffer();
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (_err) {
+    return '';
+  }
+}
+
+// Canvas-downsize an image to maxLongEdge px. Returns a new File or null when
+// the original is already small enough. Keeps aspect, re-encodes as JPEG.
+async function _ocrDownsizeImage(file, maxLongEdge = 1600) {
+  if (!file || !file.type || !file.type.startsWith('image/')) return null;
+  const bitmap = await (typeof createImageBitmap === 'function'
+    ? createImageBitmap(file)
+    : new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload  = () => resolve(img);
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      }));
+  const longEdge = Math.max(bitmap.width, bitmap.height);
+  if (longEdge <= maxLongEdge) {
+    if (bitmap.close) bitmap.close();
+    return null;
+  }
+  const scale = maxLongEdge / longEdge;
+  const w = Math.round(bitmap.width * scale);
+  const h = Math.round(bitmap.height * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  if (bitmap.close) bitmap.close();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+  if (!blob) return null;
+  const base = (file.name || 'scan').replace(/\.(png|jpg|jpeg|webp|gif|bmp|tiff)$/i, '');
+  return new File([blob], `${base}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
+}
+
+// Upload a file (with content-hash dedup) and fetch a PNG data URL preview.
+// Mutates `state` in-place so the caller can re-render — same contract the
+// purchase wizard had before extraction. `apiModule` is 'ocr_purchase' or
+// 'ocr_prescription' (both expose preview_file + find_existing_file).
+async function _ocrUploadFileForPreview(state, file, apiModule, onReady) {
+  let fileUrl = state.fileUrl || '';
+  if (!fileUrl) {
+    try {
+      const hash = await _ocrFileHash(file);
+      if (hash) {
+        const existing = await API.call(
+          `pharmacy_pos.pharmacy_pos.api.${apiModule}.find_existing_file`,
+          { content_hash: hash }
+        );
+        if (existing?.file_url) fileUrl = existing.file_url;
+      }
+    } catch (_) { /* fall through to upload */ }
+  }
+  if (!fileUrl) {
+    const fd = new FormData();
+    fd.append('file', file, file.name);
+    fd.append('is_private', '1');
+    fd.append('folder', 'Home/Attachments');
+    const up = await fetch('/api/method/upload_file', {
+      method:      'POST',
+      headers:     { 'X-Frappe-CSRF-Token': (App.boot || {}).csrf_token || '' },
+      body:        fd,
+      credentials: 'same-origin',
+    });
+    const upJson = await up.json();
+    fileUrl = upJson.message?.file_url || upJson.file_url;
+    if (!fileUrl) throw new Error(upJson.exc || 'Upload failed');
+  }
+  state.fileUrl = fileUrl;
+  const res = await API.call(
+    `pharmacy_pos.pharmacy_pos.api.${apiModule}.preview_file`,
+    { file_url: fileUrl }
+  );
+  if (state.file !== file) return;   // user swapped file mid-upload
+  state.filePreview      = res?.data_url || '';
+  state.filePreviewReady = true;
+  if (typeof onReady === 'function') onReady();
+}
+
+/* ================================================================
    Purchase OCR Wizard — scan an invoice image/PDF, review, match
    items against the catalog, and create a Draft PO/PR/PI.
    ================================================================ */
 const OCRWizard = {
   _state: null,
 
-  // Upload a PDF and ask the server to rasterise page 1 into a PNG data URL
-  // so the preview panel shows the real page content — not a generic icon.
-  // Reuses the content-hash dedup so a re-selected invoice skips the upload.
-  async _uploadFileForPreview(file) {
-    let fileUrl = this._state.fileUrl || '';
-    if (!fileUrl) {
-      try {
-        const hash = await this._fileHash(file);
-        if (hash) {
-          const existing = await API.call(
-            'pharmacy_pos.pharmacy_pos.api.ocr_purchase.find_existing_file',
-            { content_hash: hash }
-          );
-          if (existing?.file_url) fileUrl = existing.file_url;
-        }
-      } catch (_) { /* fall through to upload */ }
-    }
-    if (!fileUrl) {
-      const fd = new FormData();
-      fd.append('file', file, file.name);
-      fd.append('is_private', '1');
-      fd.append('folder', 'Home/Attachments');
-      const up = await fetch('/api/method/upload_file', {
-        method:      'POST',
-        headers:     { 'X-Frappe-CSRF-Token': (App.boot || {}).csrf_token || '' },
-        body:        fd,
-        credentials: 'same-origin',
-      });
-      const upJson = await up.json();
-      fileUrl = upJson.message?.file_url || upJson.file_url;
-      if (!fileUrl) throw new Error(upJson.exc || 'Upload failed');
-    }
-    this._state.fileUrl = fileUrl;
-    const res = await API.call(
-      'pharmacy_pos.pharmacy_pos.api.ocr_purchase.preview_file',
-      { file_url: fileUrl }
-    );
-    if (!this._state || this._state.file !== file) return;   // user swapped file
-    this._state.filePreview      = res?.data_url || '';
-    this._state.filePreviewReady = true;
-    this._render();
+  // Delegates to the shared helpers above. Kept as instance methods so the
+  // rest of the wizard code (callsites below) doesn't need any changes.
+  _uploadFileForPreview(file) {
+    return _ocrUploadFileForPreview(this._state, file, 'ocr_purchase', () => this._render());
   },
 
-  // Compute SHA-256 of a Blob/File → lowercase hex. Used to dedup uploads so
-  // re-scanning the same invoice doesn't re-upload bytes we already have.
-  async _fileHash(blob) {
-    if (!blob || !blob.arrayBuffer || !window.crypto?.subtle) return '';
-    try {
-      const buf  = await blob.arrayBuffer();
-      const hash = await crypto.subtle.digest('SHA-256', buf);
-      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
-    } catch (_err) {
-      return '';
-    }
-  },
-
-  // Canvas-downsize an image file to maxLongEdge px (keeping aspect). Returns
-  // a new File with the same name or null if the original is already small.
-  async _downsizeImage(file, maxLongEdge = 1600) {
-    if (!file || !file.type || !file.type.startsWith('image/')) return null;
-    const bitmap = await (typeof createImageBitmap === 'function'
-      ? createImageBitmap(file)
-      : new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload  = () => resolve(img);
-          img.onerror = reject;
-          img.src = URL.createObjectURL(file);
-        }));
-    const longEdge = Math.max(bitmap.width, bitmap.height);
-    if (longEdge <= maxLongEdge) {
-      if (bitmap.close) bitmap.close();
-      return null; // original is already small enough
-    }
-    const scale = maxLongEdge / longEdge;
-    const w = Math.round(bitmap.width * scale);
-    const h = Math.round(bitmap.height * scale);
-    const canvas = document.createElement('canvas');
-    canvas.width = w; canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(bitmap, 0, 0, w, h);
-    if (bitmap.close) bitmap.close();
-    // Prefer JPEG at 0.88 — invoices tolerate lossy, size shrinks ~5–10×
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
-    if (!blob) return null;
-    // Strip original extension, force .jpg so the MIME matches
-    const base = (file.name || 'scan').replace(/\.(png|jpg|jpeg|webp|gif|bmp|tiff)$/i, '');
-    return new File([blob], `${base}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
-  },
+  _fileHash(blob)       { return _ocrFileHash(blob); },
+  _downsizeImage(file)  { return _ocrDownsizeImage(file); },
 
   open(doctype, onDone) {
     this._state = {
@@ -5164,6 +5340,987 @@ const OCRWizard = {
 };
 
 /* ================================================================
+   Prescription OCR Wizard — scan a prescription (printed or
+   handwritten) image/PDF, review patient + physician + medicines,
+   and push them into the POS cart. Two-step wizard: Upload → Review.
+   Shares file-handling helpers (_ocrFileHash, _ocrDownsizeImage,
+   _ocrUploadFileForPreview) with the Purchase OCR wizard.
+   ================================================================ */
+const PrescriptionOCRWizard = {
+  _state: null,
+
+  _uploadFileForPreview(file) {
+    return _ocrUploadFileForPreview(this._state, file, 'ocr_prescription', () => this._render());
+  },
+
+  open(onDone) {
+    this._state = {
+      onDone:           onDone || (() => {}),
+      step:             1,
+      file:             null,
+      fileUrl:          '',
+      filePreview:      '',
+      filePreviewReady: false,
+      filePdf:          false,
+      extracted:        null,
+      itemRows:         [],   // [{extracted_name, name, item_code, item_name, uom, candidates}]
+      config:           null,
+      aiStatus:         null,
+    };
+    Modal.open({
+      title: `${icon('scan-line')} Scan Prescription — Medicine Names`,
+      size:  'xxl',
+      body:  `<div id="rxOcrWizardRoot" style="min-height:420px"></div>`,
+    });
+    this._render();
+    this._loadMeta();
+  },
+
+  async _loadMeta() {
+    try {
+      const [cfg, status] = await Promise.all([
+        API.call('pharmacy_pos.pharmacy_pos.api.ocr_prescription.get_pos_ocr_config'),
+        API.call('pharmacy_pos.pharmacy_pos.api.ocr_common.get_install_status').catch(() => ({ state: 'idle' })),
+      ]);
+      this._state.config       = cfg;
+      this._state.installStatus = status || { state: 'idle' };
+      this._render();
+    } catch (err) {
+      const root = document.getElementById('rxOcrWizardRoot');
+      if (root) root.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+    }
+  },
+
+  _close() {
+    this._state = null;
+    Modal.close();
+  },
+
+  _render() {
+    if (!this._state) return;
+    const root = document.getElementById('rxOcrWizardRoot');
+    if (!root) return;
+    if (this._state.step === 2) {
+      this._renderReview(root);
+    } else {
+      this._renderUpload(root);
+    }
+  },
+
+  _renderUpload(root) {
+    const cfg = this._state.config;
+    let banner = '';
+    if (cfg && !cfg.enabled) {
+      banner = `<span class="ph-pill ph-pill-warning" title="Turn on Enable Prescription OCR in Pharmacy Settings.">
+        ${icon('alert-triangle')} Prescription OCR is disabled — enable in Pharmacy Settings</span>`;
+    } else if (cfg) {
+      const modeLabel = cfg.engine_mode || 'Auto';
+      const visionPill = cfg.ai_vision_capable
+        ? `<span class="ph-pill ph-pill-success">${icon('sparkles')} Vision AI ready (${_escape(cfg.ai_backend)})</span>`
+        : (modeLabel === 'Always Vision'
+            ? `<span class="ph-pill ph-pill-danger">${icon('alert-triangle')} Vision required but no AI backend configured</span>`
+            : `<span class="ph-pill ph-pill-info">${icon('info')} Tesseract only — handwritten prescriptions may be inaccurate</span>`);
+      const tesseractPill = cfg.has_tesseract
+        ? `<span class="ph-pill ph-pill-success">${icon('check')} Tesseract ${_escape(cfg.tesseract_version || '')}</span>`
+        : `<span class="ph-pill ph-pill-warning">${icon('alert-triangle')} Tesseract not installed</span>`;
+      banner = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+          <span class="ph-pill ph-pill-info">${icon('scan-line')} Engine mode: <strong>${_escape(modeLabel)}</strong></span>
+          ${tesseractPill}
+          ${visionPill}
+        </div>`;
+    }
+
+    const file = this._state.file;
+    const preview = this._state.filePreview;
+    const previewReady = this._state.filePreviewReady;
+
+    root.innerHTML = `
+      ${banner}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;min-height:360px">
+        <div>
+          <div id="rxDropZone" style="border:2px dashed var(--ph-border);border-radius:10px;padding:36px 20px;text-align:center;cursor:pointer;background:var(--ph-surface-2);transition:all .15s">
+            <div style="color:var(--ph-text-muted);font-size:40px;margin-bottom:8px">${icon('file-text')}</div>
+            <div style="font-weight:600;margin-bottom:4px">Drag &amp; drop or click to upload</div>
+            <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Image (JPG/PNG) or PDF, up to 20 MB. Handwritten scans supported if Vision AI is configured.</div>
+            ${file ? `<div style="margin-top:12px;font-weight:600;color:var(--ph-primary)">${icon('file')} ${_escape(file.name)} <span style="color:var(--ph-text-muted);font-weight:400">(${(file.size/1024).toFixed(0)} KB)</span></div>` : ''}
+          </div>
+          <input type="file" id="rxFileInput" accept="image/*,application/pdf" style="display:none" />
+          <div style="margin-top:12px;font-size:var(--ph-text-xs);color:var(--ph-text-muted)">
+            Tip: Fill-flash and a flat background give the best OCR. Avoid shadows across medicine names.
+          </div>
+        </div>
+        <div style="background:var(--ph-surface-2);border-radius:10px;padding:12px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+          ${preview
+            ? `<img src="${preview}" style="max-width:100%;max-height:340px;object-fit:contain;border-radius:6px" alt="preview" />`
+            : (file && !previewReady
+                ? `<div style="text-align:center;color:var(--ph-text-muted)"><div class="ph-spinner ph-spinner-sm" style="margin:0 auto 8px"></div>Rendering preview…</div>`
+                : `<div style="text-align:center;color:var(--ph-text-muted);font-size:var(--ph-text-sm)">${icon('image','ph-mb-2')}<br/>Preview appears here</div>`)
+          }
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:16px">
+        <button class="ph-btn ph-btn-slate" id="rxCancelBtn">${icon('x')} Cancel</button>
+        <div style="display:flex;gap:8px">
+          ${file ? `<button class="ph-btn ph-btn-danger-outline" id="rxResetBtn">${icon('trash-2')} Remove</button>` : ''}
+          <button class="ph-btn ph-btn-primary" id="rxExtractBtn" ${file ? '' : 'disabled'}>
+            ${icon('wand')} Extract
+          </button>
+        </div>
+      </div>
+    `;
+
+    const input = root.querySelector('#rxFileInput');
+    const drop  = root.querySelector('#rxDropZone');
+
+    const accept = async (f) => {
+      if (!f) return;
+      if (f.size > 20 * 1024 * 1024) { Toast.error('File exceeds 20 MB.', 'Too large'); return; }
+      // Downsize large photos client-side so OCR sees the same bytes the server would.
+      try {
+        const smaller = await _ocrDownsizeImage(f, 1800);
+        if (smaller) f = smaller;
+      } catch (_) {}
+      this._state.file             = f;
+      this._state.fileUrl          = '';
+      this._state.filePreview      = '';
+      this._state.filePreviewReady = false;
+      this._state.filePdf          = f.type === 'application/pdf';
+      this._render();
+      this._uploadFileForPreview(f).catch(err => {
+        Toast.error(err.message || 'Preview failed', 'Preview error');
+      });
+    };
+
+    drop?.addEventListener('click', () => input?.click());
+    drop?.addEventListener('dragover',  e => { e.preventDefault(); drop.style.borderColor = 'var(--ph-primary)'; drop.style.background = 'var(--ph-primary-tint)'; });
+    drop?.addEventListener('dragleave', e => { e.preventDefault(); drop.style.borderColor = 'var(--ph-border)';  drop.style.background = 'var(--ph-surface-2)'; });
+    drop?.addEventListener('drop',      e => {
+      e.preventDefault();
+      drop.style.borderColor = 'var(--ph-border)'; drop.style.background = 'var(--ph-surface-2)';
+      accept(e.dataTransfer?.files?.[0]);
+    });
+    input?.addEventListener('change', e => accept(e.target?.files?.[0]));
+    root.querySelector('#rxCancelBtn')?.addEventListener('click', () => this._close());
+    root.querySelector('#rxResetBtn')?.addEventListener('click', () => {
+      this._state.file = null; this._state.fileUrl = ''; this._state.filePreview = ''; this._state.filePreviewReady = false;
+      this._render();
+    });
+    root.querySelector('#rxExtractBtn')?.addEventListener('click', () => this._doExtract());
+  },
+
+  async _doExtract() {
+    const root = document.getElementById('rxOcrWizardRoot');
+    if (!root) return;
+    root.innerHTML = `
+      <div style="padding:60px 20px;text-align:center">
+        <div class="ph-spinner" style="margin:0 auto 16px"></div>
+        <div style="font-weight:600;margin-bottom:6px">Reading prescription…</div>
+        <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Pre-processing the image, running OCR and extracting medicine names. Can take 5–30 seconds on handwritten scripts.</div>
+      </div>`;
+
+    try {
+      // Ensure the file is uploaded (user may have hit Extract before preview completed)
+      if (!this._state.fileUrl && this._state.file) {
+        await this._uploadFileForPreview(this._state.file);
+      }
+      const payload = await API.call(
+        'pharmacy_pos.pharmacy_pos.api.ocr_prescription.extract_medicine_names',
+        { file_url: this._state.fileUrl }
+      );
+      this._state.extracted = payload || {};
+      const rows = (payload.names || []).filter(r => r && r.name);
+      this._state.itemRows = rows.map(r => ({
+        extracted_name: r.name,
+        name:           r.name,
+        status:         r.status || 'none',
+        item_code:      r.item_code || '',
+        item_name:      r.item_name || '',
+        uom:            r.uom || '',
+        confidence:     Number(r.confidence || 0),
+        candidates:     r.candidates || [],
+      }));
+      this._state.step = 2;
+      this._render();
+    } catch (err) {
+      const msg = err.message || 'Extraction failed';
+      // Mirror the Purchase wizard's manual-install handling
+      if (msg.indexOf('[OCR_NEEDS_MANUAL_INSTALL]') !== -1) {
+        root.innerHTML = `
+          <div class="ph-alert ph-alert-warning" style="margin-bottom:12px">
+            ${icon('alert-triangle')} <strong>Tesseract OCR engine not installed.</strong>
+            Run this on the server, then retry:
+            <pre style="margin:8px 0 0;padding:8px;background:var(--ph-surface-2);border-radius:6px;font-size:12px;overflow:auto">${_escape(msg.replace('[OCR_NEEDS_MANUAL_INSTALL]', '').trim())}</pre>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <button class="ph-btn ph-btn-slate" id="rxBackToUploadBtn">${icon('chevron-left')} Back</button>
+            <button class="ph-btn ph-btn-primary" id="rxRetryExtractBtn">${icon('refresh-cw')} Retry</button>
+          </div>`;
+        document.getElementById('rxBackToUploadBtn')?.addEventListener('click', () => { this._state.step = 1; this._render(); });
+        document.getElementById('rxRetryExtractBtn')?.addEventListener('click', () => this._doExtract());
+        return;
+      }
+      root.innerHTML = `
+        <div class="ph-alert ph-alert-danger" style="margin-bottom:12px">${icon('alert-triangle')} ${_escape(msg)}</div>
+        <div style="display:flex;justify-content:space-between">
+          <button class="ph-btn ph-btn-slate" id="rxBackToUploadBtn">${icon('chevron-left')} Back</button>
+          <button class="ph-btn ph-btn-primary" id="rxRetryExtractBtn">${icon('refresh-cw')} Retry</button>
+        </div>`;
+      document.getElementById('rxBackToUploadBtn')?.addEventListener('click', () => { this._state.step = 1; this._render(); });
+      document.getElementById('rxRetryExtractBtn')?.addEventListener('click', () => this._doExtract());
+    }
+  },
+
+  _renderReview(root) {
+    const s = this._state;
+    const items = s.itemRows || [];
+    const stats = this._rxCounts(items);
+    const extracted = s.extracted || {};
+    const src = extracted.source || '';
+    let sourcePill = '';
+    if (src.startsWith('table')) {
+      const variant = src === 'table-strict' ? 'strict' : (src === 'table-light' ? 'light' : '');
+      sourcePill = `<span class="ph-pill ph-pill-info" title="Auto-detected a medicine-name column (Item / Medicine / Description / …) using the ${_escape(variant || 'table')} detector and extracted only its values." style="font-size:11px">${icon('table') || icon('list')} Column-aware${variant ? ' (' + _escape(variant) + ')' : ''}</span>`;
+    } else if (src === 'text') {
+      const why = extracted.table_detail
+        ? ` — reason: ${_escape(extracted.table_detail)}`
+        : '';
+      sourcePill = `<span class="ph-pill ph-pill-warning" style="font-size:11px" title="No medicine-name column header was detectable in this file${why}. Showing only names that catalog-matched.">${icon('text') || icon('align-left')} Text-mode (no table header found)</span>`;
+    }
+    const droppedNote = (extracted.dropped_noise > 0)
+      ? `<span style="font-size:11px;color:var(--ph-text-muted)" title="Lines with no catalog match (dates, patient/doctor info, totals) were filtered out automatically.">${icon('filter')} ${extracted.dropped_noise} noise row${extracted.dropped_noise === 1 ? '' : 's'} filtered</span>`
+      : '';
+
+    root.innerHTML = `
+      ${(sourcePill || droppedNote) ? `
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+        ${sourcePill}${droppedNote}
+      </div>` : ''}
+      <div class="ph-card" style="padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <span style="font-weight:600;margin-right:6px">${icon('wand')} Clean names:</span>
+        <button type="button" class="ph-btn ph-btn-secondary ph-btn-sm" data-clean="trim" title="Collapse whitespace on every row">${icon('align-left')} Trim</button>
+        <button type="button" class="ph-btn ph-btn-secondary ph-btn-sm" data-clean="digits" title="Remove all digits">${icon('hash')} Strip digits</button>
+        <button type="button" class="ph-btn ph-btn-secondary ph-btn-sm" data-clean="parens" title="Remove bracketed notes like (for cough)">${icon('parentheses') || icon('x-circle')} Strip ( )</button>
+        <button type="button" class="ph-btn ph-btn-secondary ph-btn-sm" data-clean="title" title="Convert to Title Case">${icon('type')} Title Case</button>
+        <button type="button" class="ph-btn ph-btn-danger-outline ph-btn-sm" data-clean="unmatched" title="Remove rows with no catalog link">${icon('filter-x') || icon('trash-2')} Remove not-in-catalog</button>
+        <button type="button" class="ph-btn ph-btn-danger-outline ph-btn-sm" data-clean="clear" title="Clear every row">${icon('trash-2')} Clear all</button>
+        <span style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:var(--ph-text-xs)">
+          <span class="ph-pill ph-pill-success" id="rxCountExact">${icon('check-circle')} ${stats.exact} in catalog</span>
+          <span class="ph-pill ph-pill-warning" id="rxCountFuzzy">${icon('alert-triangle')} ${stats.fuzzy} need review</span>
+          <span class="ph-pill ph-pill-danger"  id="rxCountNone">${icon('x-circle')} ${stats.none} not in catalog</span>
+        </span>
+      </div>
+
+      <div class="ph-card" style="padding:0;margin-bottom:12px;overflow:hidden">
+        <div style="padding:10px 14px;background:var(--ph-surface-2);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span>${icon('pill')} Medicine Names <span style="color:var(--ph-text-muted);font-weight:400">(${items.length})</span></span>
+          <button type="button" class="ph-btn ph-btn-primary ph-btn-sm" id="rxRvAddRowBtn">${icon('plus')} Add row</button>
+        </div>
+        <div style="overflow:auto;max-height:460px">
+          <table class="ph-table ph-table-compact" style="width:100%;min-width:640px">
+            <thead>
+              <tr>
+                <th style="width:40px">#</th>
+                <th style="width:150px">Status</th>
+                <th>Medicine</th>
+                <th style="width:40px"></th>
+              </tr>
+            </thead>
+            <tbody id="rxRvItemsBody">
+              ${items.length
+                ? items.map((r, i) => this._renderItemRow(r, i)).join('')
+                : `<tr><td colspan="4" style="text-align:center;color:var(--ph-text-muted);padding:16px">No medicines extracted. Click <strong>Add row</strong> to add one manually.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="rxRvFooter" style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+        <button class="ph-btn ph-btn-slate" id="rxRvBackBtn">${icon('chevron-left')} Back</button>
+        <div id="rxRvFooterRight" style="display:flex;gap:10px;align-items:center">
+          <span id="rxRvWarn" style="font-size:var(--ph-text-xs);color:var(--ph-danger);display:none">
+            ${icon('alert-triangle')} Rows without a catalog match will NOT be added to the cart.
+          </span>
+          <button class="ph-btn ph-btn-secondary" id="rxRvCancelBtn">Cancel</button>
+          <button class="ph-btn ph-btn-primary" id="rxRvApplyBtn" disabled>${icon('shopping-cart')} Add to Cart</button>
+        </div>
+      </div>
+    `;
+
+    this._bindReviewEvents(root);
+    this._updateRxFooter();
+  },
+
+  _rxStatusPill(status, confidence) {
+    const pct = confidence ? ` ${Math.round(confidence * 100)}%` : '';
+    if (status === 'exact') {
+      return `<span class="ph-pill ph-pill-success" style="font-size:11px">${icon('check-circle')} In Catalog${pct}</span>`;
+    }
+    if (status === 'fuzzy') {
+      return `<span class="ph-pill ph-pill-warning" style="font-size:11px">${icon('alert-triangle')} Needs Review${pct}</span>`;
+    }
+    return `<span class="ph-pill ph-pill-danger" style="font-size:11px">${icon('x-circle')} Not in Catalog</span>`;
+  },
+
+  _renderItemRow(r, idx) {
+    const status = r.status || (r.item_code ? 'exact' : 'none');
+    const linked = status === 'exact' && !!r.item_code;
+    const trAttrs = linked
+      ? ` data-item-code="${_escape(r.item_code)}" data-item-name="${_escape(r.item_name || '')}" data-status="exact"`
+      : ` data-status="${_escape(status)}"`;
+    const linkBtn = `<button type="button" class="ph-btn ph-btn-slate ph-btn-sm rx-link" title="Search and link medicine" style="padding:4px 6px;flex-shrink:0">${icon('search')}</button>`;
+    const pill = linked ? `
+      <div class="rx-link-pill" style="margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:2px 8px;background:#DCFCE7;color:#166534;border:1px solid #86EFAC;border-radius:999px;font-size:11px;font-weight:500">
+        ${icon('check-circle')} <span class="rx-link-name" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(r.item_name || '')}</span>
+        <span class="rx-link-code" style="font-family:var(--ph-font-mono);opacity:.75">${_escape(r.item_code)}</span>
+        <button type="button" class="rx-unlink" title="Unlink" style="border:none;background:transparent;cursor:pointer;color:#166534;padding:0;font-size:14px;line-height:1">×</button>
+      </div>` : '';
+    const chips = (!linked && (r.candidates || []).length)
+      ? `<div class="rx-chips" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">
+           <span style="font-size:11px;color:var(--ph-text-muted);align-self:center">Suggestions:</span>
+           ${(r.candidates || []).slice(0, 3).map(c => `
+             <button type="button" class="rx-cand"
+                 data-code="${_escape(c.item_code)}"
+                 data-name="${_escape(c.item_name || '')}"
+                 data-uom="${_escape(c.uom || '')}"
+                 title="Link ${_escape(c.item_name || c.item_code)} (${Math.round((c.confidence || 0) * 100)}%)"
+                 style="font-size:11px;padding:2px 8px;border:1px solid var(--ph-border);background:var(--ph-surface-2);border-radius:999px;cursor:pointer;display:inline-flex;gap:4px;align-items:center">
+               <span style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(c.item_name || c.item_code)}</span>
+               <span style="color:var(--ph-text-muted);font-family:var(--ph-font-mono)">${Math.round((c.confidence || 0) * 100)}%</span>
+             </button>`).join('')}
+         </div>`
+      : '';
+    const nameVal = linked ? (r.item_name || r.name || '') : (r.name || r.extracted_name || '');
+    return `
+      <tr data-i="${idx}"${trAttrs}>
+        <td style="text-align:center;color:var(--ph-text-muted);font-size:var(--ph-text-xs)">${idx + 1}</td>
+        <td class="rx-status-cell">${this._rxStatusPill(status, r.confidence)}</td>
+        <td>
+          <div style="display:flex;gap:4px;align-items:center">
+            <input class="ph-input ph-input-sm rx-name" value="${_escape(nameVal)}" style="flex:1;min-width:0;box-sizing:border-box" placeholder="Medicine name" />
+            ${linkBtn}
+          </div>
+          ${pill}
+          ${chips}
+        </td>
+        <td style="text-align:center">
+          <button type="button" class="ph-row-remove rx-remove" title="Remove row" aria-label="Remove row">${icon('x')}</button>
+        </td>
+      </tr>`;
+  },
+
+  _rxCounts(items) {
+    const list = items || Array.from(document.querySelectorAll('#rxRvItemsBody tr[data-i]'))
+      .map(tr => ({
+        status:    tr.dataset.status || 'none',
+        item_code: tr.dataset.itemCode || '',
+      }));
+    const c = { exact: 0, fuzzy: 0, none: 0 };
+    list.forEach(r => {
+      const st = r.item_code ? 'exact' : (r.status === 'fuzzy' ? 'fuzzy' : 'none');
+      c[st] = (c[st] || 0) + 1;
+    });
+    return c;
+  },
+
+  _updateRxFooter() {
+    const stats = this._rxCounts();
+    const applyBtn = document.getElementById('rxRvApplyBtn');
+    const warn     = document.getElementById('rxRvWarn');
+    const total    = stats.exact + stats.fuzzy + stats.none;
+    if (applyBtn) {
+      applyBtn.disabled = stats.exact === 0;
+      applyBtn.innerHTML = `${icon('shopping-cart')} Add ${stats.exact} to Cart`;
+    }
+    if (warn) warn.style.display = (stats.fuzzy + stats.none) > 0 && total > 0 ? 'inline' : 'none';
+    const counters = {
+      rxCountExact: stats.exact, rxCountFuzzy: stats.fuzzy, rxCountNone: stats.none,
+    };
+    Object.entries(counters).forEach(([id, n]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const label = { rxCountExact: 'in catalog', rxCountFuzzy: 'need review', rxCountNone: 'not in catalog' }[id];
+      const ico   = { rxCountExact: 'check-circle', rxCountFuzzy: 'alert-triangle', rxCountNone: 'x-circle' }[id];
+      el.innerHTML = `${icon(ico)} ${n} ${label}`;
+    });
+  },
+
+  _bindReviewEvents(root) {
+    const s = this._state;
+    const body = root.querySelector('#rxRvItemsBody');
+
+    root.querySelector('#rxRvBackBtn')?.addEventListener('click', () => { s.step = 1; this._render(); });
+    root.querySelector('#rxRvCancelBtn')?.addEventListener('click', () => this._close());
+    root.querySelector('#rxRvApplyBtn')?.addEventListener('click', () => this._applyToCart());
+
+    // Cleaning toolbar
+    root.querySelectorAll('[data-clean]').forEach(btn => {
+      btn.addEventListener('click', () => this._cleanRxNames(btn.dataset.clean));
+    });
+
+    // Per-row wiring: remove, catalog search / link, unlink, candidate chips, rematch
+    const bindRow = (tr) => {
+      tr.querySelector('.rx-remove')?.addEventListener('click', () => {
+        tr.remove();
+        this._renumberRxRows();
+        this._updateRxFooter();
+      });
+      tr.querySelector('.rx-link')?.addEventListener('click', (ev) => {
+        const nameInp = tr.querySelector('.rx-name');
+        this._openMedicinePopup(ev.currentTarget, {
+          initialQuery: (nameInp?.value || '').trim(),
+          onSelect: (item) => this._linkRxRow(tr, item),
+        });
+      });
+      tr.querySelector('.rx-unlink')?.addEventListener('click', () => this._unlinkRxRow(tr));
+
+      // Candidate suggestion chips → one-click link
+      tr.querySelectorAll('.rx-cand').forEach(chip => {
+        chip.addEventListener('click', () => {
+          this._linkRxRow(tr, {
+            item_code: chip.dataset.code,
+            item_name: chip.dataset.name,
+            uom:       chip.dataset.uom || '',
+          });
+        });
+      });
+
+      // Debounced rematch as user edits the name
+      const nameInp = tr.querySelector('.rx-name');
+      if (nameInp) {
+        let timer;
+        nameInp.addEventListener('input', () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => this._rematchRow(tr), 320);
+        });
+        nameInp.addEventListener('blur', () => {
+          clearTimeout(timer);
+          this._rematchRow(tr);
+        });
+      }
+    };
+    body?.querySelectorAll('tr[data-i]').forEach(bindRow);
+
+    // Add row
+    root.querySelector('#rxRvAddRowBtn')?.addEventListener('click', () => {
+      if (!body.querySelector('tr[data-i]')) body.innerHTML = '';
+      const idx = body.querySelectorAll('tr[data-i]').length;
+      const tmp = document.createElement('tbody');
+      tmp.innerHTML = this._renderItemRow({ extracted_name: '', name: '', item_code: '', item_name: '', status: 'none', candidates: [] }, idx);
+      const row = tmp.firstElementChild;
+      body.appendChild(row);
+      bindRow(row);
+      this._updateRxFooter();
+      row.querySelector('.rx-name')?.focus();
+    });
+  },
+
+  async _rematchRow(tr) {
+    if (!tr || !document.body.contains(tr)) return;
+    // Don't clobber a row the user has already linked — unlink first if they
+    // want to re-match.
+    if (tr.dataset.itemCode) return;
+    const nameInp = tr.querySelector('.rx-name');
+    const name = (nameInp?.value || '').trim();
+    if (!name) {
+      this._applyRxStatus(tr, 'none', 0);
+      this._renderCandidateChips(tr, []);
+      this._updateRxFooter();
+      return;
+    }
+    try {
+      const res = await API.call(
+        'pharmacy_pos.pharmacy_pos.api.ocr_prescription.rematch_name',
+        { name },
+      );
+      if (!document.body.contains(tr)) return;
+      const status = res.status || 'none';
+      if (status === 'exact' && res.item_code) {
+        this._linkRxRow(tr, { item_code: res.item_code, item_name: res.item_name, uom: res.uom || '' });
+        return;
+      }
+      this._applyRxStatus(tr, status, res.confidence);
+      this._renderCandidateChips(tr, res.candidates || []);
+      this._updateRxFooter();
+    } catch (_) {
+      // Non-fatal — leave the row as-is.
+    }
+  },
+
+  _applyRxStatus(tr, status, confidence) {
+    tr.dataset.status = status;
+    const cell = tr.querySelector('.rx-status-cell');
+    if (cell) cell.innerHTML = this._rxStatusPill(status, confidence || 0);
+  },
+
+  _renderCandidateChips(tr, candidates) {
+    const nameCell = tr.children[2];
+    if (!nameCell) return;
+    let host = nameCell.querySelector('.rx-chips');
+    const list = (candidates || []).slice(0, 3);
+    if (!list.length) {
+      host?.remove();
+      return;
+    }
+    if (!host) {
+      host = document.createElement('div');
+      host.className = 'rx-chips';
+      host.style.cssText = 'margin-top:6px;display:flex;gap:4px;flex-wrap:wrap';
+      nameCell.appendChild(host);
+    }
+    host.innerHTML = `
+      <span style="font-size:11px;color:var(--ph-text-muted);align-self:center">Suggestions:</span>
+      ${list.map(c => `
+        <button type="button" class="rx-cand"
+            data-code="${_escape(c.item_code)}"
+            data-name="${_escape(c.item_name || '')}"
+            data-uom="${_escape(c.uom || '')}"
+            title="Link ${_escape(c.item_name || c.item_code)} (${Math.round((c.confidence || 0) * 100)}%)"
+            style="font-size:11px;padding:2px 8px;border:1px solid var(--ph-border);background:var(--ph-surface-2);border-radius:999px;cursor:pointer;display:inline-flex;gap:4px;align-items:center">
+          <span style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(c.item_name || c.item_code)}</span>
+          <span style="color:var(--ph-text-muted);font-family:var(--ph-font-mono)">${Math.round((c.confidence || 0) * 100)}%</span>
+        </button>`).join('')}`;
+    host.querySelectorAll('.rx-cand').forEach(chip => {
+      chip.addEventListener('click', () => {
+        this._linkRxRow(tr, {
+          item_code: chip.dataset.code,
+          item_name: chip.dataset.name,
+          uom:       chip.dataset.uom || '',
+        });
+      });
+    });
+  },
+
+  _renumberRxRows() {
+    const body = document.getElementById('rxRvItemsBody');
+    if (!body) return;
+    body.querySelectorAll('tr[data-i]').forEach((tr, i) => {
+      tr.dataset.i = String(i);
+      const cell = tr.firstElementChild;
+      if (cell) cell.textContent = String(i + 1);
+    });
+  },
+
+  _cleanRxNames(op) {
+    const body = document.getElementById('rxRvItemsBody');
+    if (!body) return;
+    const rows = Array.from(body.querySelectorAll('tr[data-i]'));
+    if (!rows.length && op !== 'clear') { Toast.info('No rows to clean.', 'Empty'); return; }
+
+    if (op === 'clear') {
+      if (!confirm('Remove every row?')) return;
+      body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--ph-text-muted);padding:16px">No medicines. Click <strong>Add row</strong> to add one manually.</td></tr>`;
+      this._updateRxFooter();
+      return;
+    }
+    if (op === 'unmatched') {
+      const kept = rows.filter(tr => tr.dataset.itemCode);
+      if (!kept.length) { Toast.info('No linked rows to keep.', 'Nothing linked'); return; }
+      if (kept.length === rows.length) { Toast.info('All rows are already linked.', 'Nothing to remove'); return; }
+      if (!confirm(`Remove ${rows.length - kept.length} unlinked row${rows.length - kept.length === 1 ? '' : 's'}?`)) return;
+      rows.forEach(tr => { if (!tr.dataset.itemCode) tr.remove(); });
+      this._renumberRxRows();
+      this._updateRxFooter();
+      return;
+    }
+
+    const transform = {
+      trim:   v => v.replace(/\s+/g, ' ').trim(),
+      digits: v => v.replace(/\d+/g, '').replace(/\s+/g, ' ').trim(),
+      parens: v => v.replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim(),
+      title:  v => v.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()),
+    }[op];
+    if (!transform) return;
+
+    let changed = 0;
+    const touchedRows = [];
+    rows.forEach(tr => {
+      const inp = tr.querySelector('.rx-name');
+      if (!inp) return;
+      const next = transform(inp.value || '');
+      if (next !== inp.value) {
+        inp.value = next;
+        changed++;
+        if (!tr.dataset.itemCode) touchedRows.push(tr);
+      }
+    });
+    if (changed) {
+      Toast.success(`Cleaned ${changed} name${changed === 1 ? '' : 's'}.`, 'Done');
+      // Re-match unlinked rows whose names changed (fire-and-forget).
+      touchedRows.forEach(tr => this._rematchRow(tr));
+    } else {
+      Toast.info('No changes needed.', 'Already clean');
+    }
+  },
+
+  // Anchored catalog search popup for prescription mapping. Searches by name /
+  // generic / code via medicine.search_medicine and links the chosen item.
+  _openMedicinePopup(anchorEl, { onSelect, initialQuery = '' } = {}) {
+    document.querySelectorAll('.ph-rx-cat-popup').forEach(n => n.remove());
+    const popup = document.createElement('div');
+    popup.className = 'ph-rx-cat-popup';
+    popup.style.cssText = 'position:fixed;z-index:10000;background:var(--ph-surface);border:1px solid var(--ph-border);border-radius:8px;box-shadow:0 12px 32px rgba(15,23,42,.18);width:380px;overflow:hidden';
+    popup.innerHTML = `
+      <div style="padding:8px 10px;border-bottom:1px solid var(--ph-border);background:var(--ph-surface-2);display:flex;align-items:center;gap:6px">
+        ${icon('search')}
+        <input type="text" class="ph-input ph-input-sm rx-cp-q" placeholder="Search name / generic / code (2+ chars)" value="${_escape(initialQuery)}" style="flex:1;box-sizing:border-box" />
+        <button type="button" class="ph-btn ph-btn-slate ph-btn-sm rx-cp-close" title="Close">${icon('x')}</button>
+      </div>
+      <div class="rx-cp-results" style="max-height:280px;overflow-y:auto;font-size:12px"></div>`;
+    document.body.appendChild(popup);
+
+    const r = anchorEl.getBoundingClientRect();
+    const popW = 380;
+    popup.style.top  = `${Math.min(window.innerHeight - 320, r.bottom + 4)}px`;
+    popup.style.left = `${Math.max(8, Math.min(window.innerWidth - popW - 8, r.left))}px`;
+
+    const q = popup.querySelector('.rx-cp-q');
+    const results = popup.querySelector('.rx-cp-results');
+    let timer;
+
+    const render = async (query) => {
+      const text = (query || '').trim();
+      if (text.length < 2) {
+        results.innerHTML = '<div style="padding:12px;color:var(--ph-text-muted);text-align:center">Type 2+ characters to search.</div>';
+        return;
+      }
+      results.innerHTML = '<div style="padding:12px;text-align:center"><div class="ph-spinner ph-spinner-sm"></div></div>';
+      try {
+        const res = await API.call('pharmacy_pos.pharmacy_pos.api.medicine.search_medicine', { query: text, page: 1, page_size: 20 });
+        if (q.value.trim() !== text) return;
+        const list = res.items || res || [];
+        if (!list.length) {
+          results.innerHTML = '<div style="padding:12px;color:var(--ph-text-muted);text-align:center">No matches.</div>';
+          return;
+        }
+        results.innerHTML = list.map(it => `
+          <div class="rx-cp-row" data-code="${_escape(it.item_code)}" data-name="${_escape(it.item_name)}" data-uom="${_escape(it.stock_uom || '')}"
+            style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--ph-border);display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="min-width:0;flex:1">
+              <div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(it.item_name)}</div>
+              <div style="font-size:11px;color:var(--ph-text-muted)">${_escape(it.item_code)}${it.generic_name ? ' · ' + _escape(it.generic_name) : ''}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;font-size:11px;color:var(--ph-text-muted)">${_escape(it.stock_uom || '')}</div>
+          </div>`).join('');
+        results.querySelectorAll('.rx-cp-row').forEach((row) => {
+          row.addEventListener('mouseenter', () => { row.style.background = 'var(--ph-surface-2)'; });
+          row.addEventListener('mouseleave', () => { row.style.background = ''; });
+          row.addEventListener('mousedown', (ev) => {
+            ev.preventDefault();
+            onSelect?.({
+              item_code: row.dataset.code,
+              item_name: row.dataset.name,
+              uom:       row.dataset.uom || '',
+            });
+            close();
+          });
+        });
+      } catch (err) {
+        results.innerHTML = `<div style="padding:12px;color:var(--ph-danger)">${_escape(err.message || 'Search failed')}</div>`;
+      }
+    };
+
+    const close = () => {
+      popup.remove();
+      document.removeEventListener('mousedown', onDocClick, true);
+      document.removeEventListener('keydown', onKey);
+    };
+    const onDocClick = (e) => { if (!popup.contains(e.target) && e.target !== anchorEl) close(); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+
+    q.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => render(q.value), 240);
+    });
+    popup.querySelector('.rx-cp-close').addEventListener('click', close);
+    setTimeout(() => document.addEventListener('mousedown', onDocClick, true), 0);
+    document.addEventListener('keydown', onKey);
+
+    q.focus();
+    if (initialQuery) render(initialQuery);
+  },
+
+  _linkRxRow(tr, item) {
+    tr.dataset.itemCode = item.item_code;
+    tr.dataset.itemName = item.item_name || '';
+    tr.dataset.status   = 'exact';
+    const nameInp = tr.querySelector('.rx-name');
+    if (nameInp && item.item_name) nameInp.value = item.item_name;
+
+    // Status cell → "In Catalog"
+    const statusCell = tr.querySelector('.rx-status-cell');
+    if (statusCell) statusCell.innerHTML = this._rxStatusPill('exact', 1);
+
+    // Candidate chips are irrelevant once linked.
+    tr.querySelector('.rx-chips')?.remove();
+
+    // Name cell is the 3rd column (0=#, 1=Status, 2=Medicine).
+    const nameCell = tr.children[2];
+    let pill = nameCell?.querySelector('.rx-link-pill');
+    const pillInner = `
+      ${icon('check-circle')} <span class="rx-link-name" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(item.item_name || '')}</span>
+      <span class="rx-link-code" style="font-family:var(--ph-font-mono);opacity:.75">${_escape(item.item_code)}</span>
+      <button type="button" class="rx-unlink" title="Unlink" style="border:none;background:transparent;cursor:pointer;color:#166534;padding:0;font-size:14px;line-height:1">×</button>`;
+    if (!pill) {
+      const wrap = document.createElement('div');
+      wrap.className = 'rx-link-pill';
+      wrap.style.cssText = 'margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:2px 8px;background:#DCFCE7;color:#166534;border:1px solid #86EFAC;border-radius:999px;font-size:11px;font-weight:500';
+      wrap.innerHTML = pillInner;
+      nameCell.appendChild(wrap);
+      pill = wrap;
+    } else {
+      pill.innerHTML = pillInner;
+    }
+    pill.querySelector('.rx-unlink')?.addEventListener('click', () => this._unlinkRxRow(tr));
+    this._updateRxFooter();
+  },
+
+  _unlinkRxRow(tr) {
+    delete tr.dataset.itemCode;
+    delete tr.dataset.itemName;
+    tr.dataset.status = 'none';
+    tr.querySelector('.rx-link-pill')?.remove();
+    const statusCell = tr.querySelector('.rx-status-cell');
+    if (statusCell) statusCell.innerHTML = this._rxStatusPill('none', 0);
+    this._updateRxFooter();
+    // Re-run matcher so fresh suggestions appear.
+    this._rematchRow(tr);
+  },
+
+  _applyToCart() {
+    const s = this._state;
+    const body = document.getElementById('rxRvItemsBody');
+    const rows = Array.from(body?.querySelectorAll('tr[data-i]') || []);
+    const picks = [];
+    const skippedUnlinked = [];
+    rows.forEach(tr => {
+      const itemCode = tr.dataset.itemCode;
+      const nameInp  = tr.querySelector('.rx-name');
+      const nameVal  = (nameInp?.value || '').trim();
+      if (!itemCode) {
+        if (nameVal) skippedUnlinked.push(nameVal);
+        return;
+      }
+      picks.push({
+        item_code: itemCode,
+        item_name: tr.dataset.itemName || nameVal,
+        qty:       1,
+      });
+    });
+    if (!picks.length) {
+      Toast.warning('No medicines linked. Use the search button on each row to map a catalog item, then Add to Cart.', 'Nothing to add');
+      return;
+    }
+    if (skippedUnlinked.length) {
+      Toast.info(`Skipped ${skippedUnlinked.length} unlinked row${skippedUnlinked.length === 1 ? '' : 's'}: ${skippedUnlinked.slice(0, 3).join(', ')}${skippedUnlinked.length > 3 ? '…' : ''}`, 'Skipped');
+    }
+    try {
+      s.onDone({ items: picks });
+    } finally {
+      this._close();
+    }
+  },
+};
+
+/* ================================================================
+   ExpenseEntryModal — shared quick-entry modal for recording an
+   Expense or an Owner's Drawing. Used from:
+     * Expenses dashboard "New …" button (Pages.expenses)
+   ----------------------------------------------------------------
+   Flow:
+     1. Load /get_expense_config → categories / modes / thresholds.
+     2. Cashier picks category → amount → mode of payment → reason.
+     3. Modal computes needs_pin client-side so it can enforce the
+        supervisor PIN step before posting. Backend re-checks.
+     4. Posts via /record_expense and fires onSaved(result).
+   ================================================================ */
+const ExpenseEntryModal = {
+  _state: null,
+
+  async open({ transactionType = 'Expense', onSaved } = {}) {
+    this._state = {
+      type: transactionType,
+      onSaved,
+      config: null,
+      posting: false,
+    };
+    Modal.open({
+      title: `${icon(transactionType === 'Drawing' ? 'wallet' : 'receipt')} Record ${transactionType}`,
+      size:  'md',
+      body:  `<div id="exEntryRoot" style="min-height:260px"><div style="padding:40px;text-align:center"><div class="ph-spinner"></div></div></div>`,
+    });
+    try {
+      this._state.config = await API.call('pharmacy_pos.pharmacy_pos.api.expenses.get_expense_config');
+      this._render();
+    } catch (err) {
+      const root = document.getElementById('exEntryRoot');
+      if (root) root.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+    }
+  },
+
+  _close() {
+    this._state = null;
+    Modal.close();
+  },
+
+  _render() {
+    const s = this._state;
+    const root = document.getElementById('exEntryRoot');
+    if (!root) return;
+    const cfg = s.config || {};
+    const isDrawing = s.type === 'Drawing';
+    const options = isDrawing ? (cfg.drawing_accounts || []) : (cfg.categories || []);
+    const sym = cfg.currency_symbol || '₨';
+    const threshold = isDrawing ? (cfg.drawing_threshold || 0) : (cfg.expense_threshold || 0);
+
+    const emptyNote = !options.length
+      ? `<div class="ph-alert ph-alert-warning" style="margin-bottom:12px">${icon('alert-triangle')}
+           No ${_escape(isDrawing ? 'drawing accounts' : 'expense categories')} are mapped yet.
+           ${(cfg.default_company || '') ? `Open <a href="#" id="exGoSettings">Settings</a> to map at least one account.` : ''}
+         </div>` : '';
+
+    const modeOpts = (cfg.modes_of_payment || []).map(m => `<option value="${_escape(m.name)}">${_escape(m.name)}</option>`).join('');
+
+    root.innerHTML = `
+      ${emptyNote}
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <label class="ph-label">
+          ${isDrawing ? 'Drawing Account' : 'Expense Category'} <span style="color:var(--ph-danger)">*</span>
+          <select id="exCategory" class="ph-input">
+            <option value="">— Select —</option>
+            ${options.map(o => `<option value="${_escape(o.label)}" data-account="${_escape(o.account)}">${_escape(o.label)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="ph-label">
+          Amount <span style="color:var(--ph-danger)">*</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="color:var(--ph-text-muted);font-weight:600">${_escape(sym)}</span>
+            <input type="number" id="exAmount" class="ph-input" min="0.01" step="0.01" placeholder="0.00" style="flex:1" />
+          </div>
+          ${threshold > 0
+            ? `<span style="font-size:11px;color:var(--ph-text-muted)">Amounts over ${_escape(sym)} ${threshold.toLocaleString()} require supervisor PIN.</span>`
+            : (isDrawing ? `<span style="font-size:11px;color:var(--ph-warning)">${icon('alert-triangle')} Every drawing requires supervisor PIN (threshold = 0).</span>` : '')}
+        </label>
+        <label class="ph-label">
+          Mode of Payment <span style="color:var(--ph-danger)">*</span>
+          <select id="exMop" class="ph-input">${modeOpts}</select>
+        </label>
+        <label class="ph-label">
+          Reason / Notes
+          <textarea id="exReason" class="ph-input" rows="2" placeholder="e.g. Oct 2026 electricity bill"></textarea>
+        </label>
+        ${cfg.open_shift
+          ? `<div style="font-size:11px;color:var(--ph-text-muted)">${icon('link')} Will be attached to open shift <strong>${_escape(cfg.open_shift)}</strong>.</div>`
+          : `<div style="font-size:11px;color:var(--ph-text-muted)">${icon('info')} No open shift — this entry will be standalone.</div>`
+        }
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+        <button class="ph-btn ph-btn-secondary" id="exCancel">Cancel</button>
+        <button class="ph-btn ph-btn-primary" id="exSave" ${options.length ? '' : 'disabled'}>
+          ${icon('check')} Post ${_escape(s.type)}
+        </button>
+      </div>
+    `;
+
+    root.querySelector('#exCancel').addEventListener('click', () => this._close());
+    root.querySelector('#exSave').addEventListener('click', () => this._submit());
+    root.querySelector('#exGoSettings')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      this._close();
+      App.router.navigate('/pharmacy/expenses');
+    });
+    // Default to Cash when present
+    const mopSel = root.querySelector('#exMop');
+    if (mopSel && [...mopSel.options].some(o => o.value === 'Cash')) mopSel.value = 'Cash';
+  },
+
+  async _submit() {
+    if (this._state.posting) return;
+    const s = this._state;
+    const cfg = s.config || {};
+    const root = document.getElementById('exEntryRoot');
+
+    const catSel = root.querySelector('#exCategory');
+    const category = catSel?.value?.trim() || '';
+    const amount = parseFloat(root.querySelector('#exAmount')?.value || '0') || 0;
+    const mop = (root.querySelector('#exMop')?.value || '').trim();
+    const reason = (root.querySelector('#exReason')?.value || '').trim();
+
+    if (!category) { Toast.error('Pick a category.', 'Required'); catSel?.focus(); return; }
+    if (amount <= 0) { Toast.error('Amount must be greater than zero.', 'Invalid amount'); return; }
+    if (!mop)      { Toast.error('Pick a mode of payment.', 'Required'); return; }
+
+    const isDrawing = s.type === 'Drawing';
+    const threshold = isDrawing ? (cfg.drawing_threshold || 0) : (cfg.expense_threshold || 0);
+    // Drawings: threshold 0 ⇒ PIN required for every amount. Expenses: only above.
+    const needsPin = isDrawing ? (threshold <= 0 || amount > threshold) : (threshold > 0 && amount > threshold);
+
+    let approver = null;
+    if (needsPin) {
+      approver = await this._askPin();
+      if (!approver) return;
+    }
+
+    s.posting = true;
+    const btn = root.querySelector('#exSave');
+    if (btn) { btn.disabled = true; btn.innerHTML = `${icon('loader')} Posting…`; }
+    try {
+      const res = await API.call('pharmacy_pos.pharmacy_pos.api.expenses.record_expense', {
+        transaction_type: s.type,
+        category,
+        amount,
+        mode_of_payment: mop,
+        reason,
+        approver_user: approver?.user || '',
+        approver_pin:  approver?.pin  || '',
+      });
+      s.onSaved?.(res);
+      this._close();
+    } catch (err) {
+      Toast.error(err.message || 'Could not post', 'Posting failed');
+      if (btn) { btn.disabled = false; btn.innerHTML = `${icon('check')} Post ${_escape(s.type)}`; }
+      s.posting = false;
+    }
+  },
+
+  _askPin() {
+    return new Promise((resolve) => {
+      const bodyEl = document.createElement('div');
+      bodyEl.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label class="ph-label">Supervisor
+            <input type="text" id="exPinUser" class="ph-input" placeholder="supervisor@example.com" />
+          </label>
+          <label class="ph-label">Supervisor PIN
+            <input type="password" id="exPinCode" class="ph-input" maxlength="12" autocomplete="off" />
+          </label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+          <button class="ph-btn ph-btn-secondary" id="exPinCancel">Cancel</button>
+          <button class="ph-btn ph-btn-primary"   id="exPinOk">${icon('check')} Approve</button>
+        </div>`;
+      Modal.openNested?.({ title: `${icon('shield')} Supervisor Approval`, body: bodyEl, size: 'sm' }) ||
+      Modal.open({ title: `${icon('shield')} Supervisor Approval`, body: bodyEl, size: 'sm' });
+      setTimeout(() => bodyEl.querySelector('#exPinUser')?.focus(), 30);
+      bodyEl.querySelector('#exPinCancel').addEventListener('click', () => {
+        Modal.close(); resolve(null);
+      });
+      bodyEl.querySelector('#exPinOk').addEventListener('click', () => {
+        const user = bodyEl.querySelector('#exPinUser').value.trim();
+        const pin  = bodyEl.querySelector('#exPinCode').value.trim();
+        if (!user || !pin) { Toast.error('Enter supervisor + PIN.', 'Required'); return; }
+        Modal.close();
+        // Re-open the entry modal underneath in case nested isn't supported
+        if (!document.getElementById('exEntryRoot')) {
+          Modal.open({ title: `${icon('shield')} Posting…`, body: `<div style="padding:40px;text-align:center"><div class="ph-spinner"></div></div>`, size: 'sm' });
+        }
+        resolve({ user, pin });
+      });
+    });
+  },
+};
+
+/* ================================================================
    Purchase-form helpers — shared by PO / PR / PI new/edit forms
    ---------------------------------------------------------------
    Keeps the three forms consistent and makes advanced ERPNext fields
@@ -5533,26 +6690,32 @@ const Pages = {
 
         <!-- Quick actions -->
         <div class="ph-card" style="margin-bottom:var(--ph-space-6)">
-          <div class="ph-card-header">
+          <div class="ph-card-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
             <span class="ph-card-title">${icon('grid')} Quick Actions</span>
+            <div style="position:relative;min-width:220px;flex:0 1 280px">
+              <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ph-text-muted);pointer-events:none">${icon('search')}</span>
+              <input type="search" id="dashQuickActionSearch" class="ph-input ph-input-sm" placeholder="Search actions…" autocomplete="off"
+                style="padding-left:32px;width:100%;box-sizing:border-box" />
+            </div>
           </div>
           <div class="ph-card-body">
-            <div class="ph-quick-actions">
+            <div class="ph-quick-actions" id="dashQuickActionGrid">
               ${[
                 { label:'New Sale',          icon:'shopping-cart',    path:'/pharmacy/pos',               show: App.access?.pos },
-                { label:'Sales History',     icon:'receipt',          path:'/pharmacy/sales',              show: App.access?.sales },
-                { label:'Returns',           icon:'rotate-ccw',       path:'/pharmacy/returns',            show: App.access?.returns },
+                { label:'POS Sales',         icon:'receipt',          path:'/pharmacy/sales',              show: App.access?.sales },
+                { label:'Returns',           icon:'rotate-ccw',       path:'/pharmacy/returns',            show: App.access?.sales || App.access?.returns },
                 { label:'POS Session',       icon:'lock',             path:'/pharmacy/pos-session',        show: App.access?.['pos-session'] },
+                { label:'Receive Payment',   icon:'credit-card',      path:'/pharmacy/receive-payment',    show: App.access?.['receive-payment'] },
                 { label:'Pick Desk',         icon:'package',          path:'/pharmacy/pick',               show: App.access?.pick && boot.settings?.enable_pick_desk },
                 { label:'Review Desk',       icon:'clipboard-check',  path:'/pharmacy/review',             show: App.access?.review && boot.settings?.enable_review_desk },
                 { label:'Handover Desk',     icon:'hand',             path:'/pharmacy/handover',           show: App.access?.handover && boot.settings?.enable_handover_desk },
                 { label:'Medicine List',     icon:'pill',             path:'/pharmacy/medicines',          show: true },
-                { label:'Stock Check',       icon:'archive',          path:'/pharmacy/stock',              show: App.access?.stock },
                 { label:'Batches',           icon:'layers',           path:'/pharmacy/batches',            show: App.access?.batches },
                 { label:'Transfers',         icon:'arrow-right-left', path:'/pharmacy/transfers',          show: App.access?.transfers },
                 { label:'Warehouses',        icon:'building',         path:'/pharmacy/warehouses',         show: App.access?.warehouses },
                 { label:'Categories',        icon:'tag',              path:'/pharmacy/categories',         show: App.access?.categories },
                 { label:'Barcodes',          icon:'barcode',          path:'/pharmacy/barcodes',           show: App.access?.barcodes },
+                { label:'Price Lists',       icon:'banknote',         path:'/pharmacy/price-lists',        show: App.access?.['price-lists'] },
                 { label:'Purchase Orders',   icon:'truck',            path:'/pharmacy/purchase-orders',    show: App.access?.['purchase-orders'] },
                 { label:'Purchase Receipts', icon:'package-check',    path:'/pharmacy/purchase-receipts',  show: App.access?.['purchase-receipts'] },
                 { label:'Purchase Invoices', icon:'receipt',          path:'/pharmacy/purchase-invoices',  show: App.access?.['purchase-invoices'] },
@@ -5562,17 +6725,28 @@ const Pages = {
                 { label:'Shift & Cash',      icon:'clock',            path:'/pharmacy/shifts',             show: App.access?.shifts },
                 { label:'Shift Management',  icon:'calendar-clock',   path:'/pharmacy/shift-management',   show: App.access?.['shift-management'] },
                 { label:'Employees',         icon:'users-round',      path:'/pharmacy/employees',          show: App.access?.employees },
-                { label:'Payments',          icon:'banknote',         path:'/pharmacy/payments',           show: App.access?.payments },
-                { label:'Reports',           icon:'bar-chart',        path:'/pharmacy/reports/sales',      show: App.access?.reports },
+                { label:'Expenses & Drawings', icon:'minus-circle',   path:'/pharmacy/expenses',           show: App.access?.expenses },
+                { label:'Payment Modes',     icon:'credit-card',      path:'/pharmacy/payment-modes',      show: App.access?.['payment-modes'] },
+                { label:'Journal Entry',     icon:'book-open',        path:'/pharmacy/journal-entry',      show: App.access?.['journal-entry'] },
+                { label:'Sales Reports',     icon:'trending-up',      path:'/pharmacy/reports/sales',      show: App.access?.reports },
+                { label:'Stock Reports',     icon:'archive',          path:'/pharmacy/reports/stock',      show: App.access?.reports },
+                { label:'Expiry Report',     icon:'calendar-x',       path:'/pharmacy/reports/expiry',     show: App.access?.reports },
+                { label:'Purchase Report',   icon:'truck',            path:'/pharmacy/reports/purchase',   show: App.access?.reports },
+                { label:'Low Stock',         icon:'alert-triangle',   path:'/pharmacy/reports/low-stock',  show: App.access?.reports },
+                { label:'Batch Report',      icon:'layers',           path:'/pharmacy/reports/batch',      show: App.access?.reports },
                 { label:'Users',             icon:'user-cog',         path:'/pharmacy/users',              show: App.access?.users },
                 { label:'Import Center',     icon:'upload',           path:'/pharmacy/imports',            show: App.access?.imports },
+                { label:'Backups',           icon:'database',         path:'/pharmacy/backups',            show: App.access?.backups },
                 { label:'Settings',          icon:'settings',         path:'/pharmacy/settings',           show: App.access?.settings },
               ].filter(a => a.show).map(a => `
-                <button class="ph-quick-action" data-route="${a.path}">
+                <button class="ph-quick-action" data-route="${a.path}" data-label="${_escape(a.label.toLowerCase())}">
                   <div class="ph-quick-action-icon">${icon(a.icon)}</div>
                   <span>${_escape(a.label)}</span>
                 </button>
               `).join('')}
+            </div>
+            <div id="dashQuickActionEmpty" style="display:none;padding:20px;text-align:center;color:var(--ph-text-muted);font-size:var(--ph-text-sm)">
+              ${icon('search')} No actions match your search.
             </div>
           </div>
         </div>
@@ -5624,6 +6798,23 @@ const Pages = {
       container.querySelectorAll('.ph-quick-action[data-route]').forEach(btn => {
         btn.addEventListener('click', () => App.router.navigate(btn.dataset.route));
       });
+
+      // Quick action search filter: case-insensitive substring match against
+      // the pre-lowercased data-label attribute on each tile.
+      const qaSearch = container.querySelector('#dashQuickActionSearch');
+      const qaEmpty  = container.querySelector('#dashQuickActionEmpty');
+      if (qaSearch) {
+        qaSearch.addEventListener('input', () => {
+          const q = qaSearch.value.trim().toLowerCase();
+          let visible = 0;
+          container.querySelectorAll('.ph-quick-action[data-label]').forEach(btn => {
+            const match = !q || btn.dataset.label.includes(q);
+            btn.style.display = match ? '' : 'none';
+            if (match) visible++;
+          });
+          if (qaEmpty) qaEmpty.style.display = visible === 0 ? '' : 'none';
+        });
+      }
 
       // View all orders
       container.querySelector('#dashViewAllOrders')?.addEventListener('click', () => App.router.navigate('/pharmacy/sales'));
@@ -6073,12 +7264,14 @@ const Pages = {
     ],
     _page: 1,
     _pageSize: 50,
+    _histPage: 1,
     _tab: 'new',
 
     render(container, path, boot) {
       this._container = container;
       this._boot = boot;
       this._page = 1;
+      this._histPage = 1;
       this._tab = 'new';
 
       const today    = new Date().toISOString().slice(0, 10);
@@ -6140,6 +7333,28 @@ const Pages = {
 
         <!-- History Tab -->
         <div id="retTabHistory" hidden>
+          <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+            <div class="ph-card-body" style="padding:var(--ph-space-3)">
+              <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:flex-end">
+                <div>
+                  <label class="ph-label" style="font-size:var(--ph-text-xs)">From</label>
+                  <input type="date" id="retHistFrom" class="ph-input ph-input-sm" value="${monthAgo}" style="width:150px" />
+                </div>
+                <div>
+                  <label class="ph-label" style="font-size:var(--ph-text-xs)">To</label>
+                  <input type="date" id="retHistTo" class="ph-input ph-input-sm" value="${today}" style="width:150px" />
+                </div>
+                <div style="flex:1;min-width:200px">
+                  <label class="ph-label" style="font-size:var(--ph-text-xs)">Search Return / Customer / Order</label>
+                  <div style="position:relative">
+                    <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                    <input type="search" id="retHistSearch" class="ph-input ph-input-sm" placeholder="Return no., customer, or original order…" style="padding-left:32px" />
+                  </div>
+                </div>
+                <div><label class="ph-label" style="font-size:var(--ph-text-xs)">&nbsp;</label><button class="ph-btn ph-btn-primary ph-btn-sm" id="retHistApply" style="display:block">${icon('search')} Search</button></div>
+              </div>
+            </div>
+          </div>
           <div class="ph-card">
             <div class="ph-card-body" style="padding:0">
               <div id="retHistoryWrap">
@@ -6147,6 +7362,7 @@ const Pages = {
               </div>
             </div>
           </div>
+          <div class="ph-pagination" id="retHistPagination"></div>
         </div>`;
 
       // Tab switching
@@ -6158,17 +7374,19 @@ const Pages = {
             b.classList.toggle('is-active', active);
             b.style.color = active ? 'var(--ph-primary)' : 'var(--ph-text-muted)';
             b.style.fontWeight = active ? '600' : '500';
-            b.style.borderBottom = active ? '2px solid var(--ph-primary)' : 'none';
+            b.style.borderBottom = active ? '2px solid var(--ph-primary)' : '2px solid transparent';
+            b.style.marginBottom = '-2px';
           });
-          container.getElementById && null;
-          document.getElementById('retTabNew').hidden    = (this._tab !== 'new');
-          document.getElementById('retTabHistory').hidden = (this._tab !== 'history');
-          if (this._tab === 'history') this._loadHistory();
+          container.querySelector('#retTabNew').hidden      = (this._tab !== 'new');
+          container.querySelector('#retTabHistory').hidden  = (this._tab !== 'history');
+          if (this._tab === 'history') { this._histPage = 1; this._loadHistory(); }
         });
       });
 
       container.querySelector('#retApply').addEventListener('click', () => { this._page = 1; this._loadOrders(); });
       container.querySelector('#retSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { this._page = 1; this._loadOrders(); } });
+      container.querySelector('#retHistApply').addEventListener('click', () => { this._histPage = 1; this._loadHistory(); });
+      container.querySelector('#retHistSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { this._histPage = 1; this._loadHistory(); } });
       this._loadOrders();
     },
 
@@ -6270,8 +7488,30 @@ const Pages = {
         const result = await API.call('pharmacy_pos.pharmacy_pos.api.returns.get_order_items_for_return', { order_name: orderName });
         const items  = Array.isArray(result) ? result : (result.items || []);
         const sym    = this._boot?.settings?.currency_symbol || '₨';
+        const closingState   = (result && !Array.isArray(result)) ? result.closing_state   : 'none';
+        const consolidatedSI = (result && !Array.isArray(result)) ? result.consolidated_si : '';
+
+        // Flow banner — mirrors ERPNext principles for returns around POS Closing Entry.
+        let flowBanner = '';
+        if (closingState === 'before_closing') {
+          flowBanner = `
+            <div class="ph-alert ph-alert-info" style="margin-bottom:12px">
+              ${icon('info')} <strong>POS session is open.</strong> This return will be recorded as a <strong>POS Invoice return</strong> and consolidated into a credit note when the session closes.
+            </div>`;
+        } else if (closingState === 'after_closing') {
+          flowBanner = `
+            <div class="ph-alert ph-alert-warning" style="margin-bottom:12px">
+              ${icon('alert-triangle')} <strong>POS session already closed.</strong> This return will be recorded as a <strong>Sales Invoice credit note</strong> against ${consolidatedSI ? `<span class="ph-mono">${_escape(consolidatedSI)}</span>` : 'the consolidated invoice'}. Stock is returned immediately and refund is posted to the same payment channel.
+            </div>`;
+        } else if (closingState === 'credit_sale') {
+          flowBanner = `
+            <div class="ph-alert ph-alert-info" style="margin-bottom:12px">
+              ${icon('info')} <strong>Credit sale.</strong> This return will be recorded as a <strong>Sales Invoice credit note</strong> and reduce the customer's receivable.
+            </div>`;
+        }
 
         document.getElementById('phModalBody').innerHTML = `
+          ${flowBanner}
           <div class="ret-order-banner">
             ${icon('info')}
             <strong>${_escape(orderName)}</strong>
@@ -6352,12 +7592,22 @@ const Pages = {
             procBtn.disabled = true;
             procBtn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Processing…`;
             try {
-              await API.call('pharmacy_pos.pharmacy_pos.api.returns.create_return', {
+              const resp = await API.call('pharmacy_pos.pharmacy_pos.api.returns.create_return', {
                 order_name: orderName, items: returnItems, reason,
               });
-              Toast.success('Return processed successfully.');
+              const msg = resp && resp.invoice_type === 'Sales Invoice'
+                ? `Return processed — credit note ${resp.pos_invoice || ''} created.`
+                : resp && resp.invoice_type === 'POS Invoice'
+                ? `Return processed — POS Invoice return ${resp.pos_invoice || ''} created.`
+                : 'Return processed successfully.';
+              Toast.success(msg);
               Modal.close();
-              this._loadOrders();
+              // Reload whichever page is active: returns list if rendered, else sales list.
+              if (this._container && this._container.querySelector('#retOrderWrap')) {
+                this._loadOrders();
+              } else if (Pages.sales && Pages.sales._container && Pages.sales._container.querySelector('#salesTableWrap')) {
+                Pages.sales._load(Pages.sales._lastFilter || 'today');
+              }
             } catch (err) {
               Toast.error(err.message || 'Failed to process return.');
               procBtn.disabled = false;
@@ -6374,18 +7624,37 @@ const Pages = {
       const c    = this._container;
       const wrap = c.querySelector('#retHistoryWrap');
       wrap.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
+
+      const from_date = c.querySelector('#retHistFrom')?.value || '';
+      const to_date   = c.querySelector('#retHistTo')?.value   || '';
+      const search    = (c.querySelector('#retHistSearch')?.value || '').trim().toLowerCase();
+
       try {
-        const result = await API.call('pharmacy_pos.pharmacy_pos.api.returns.get_return_history', {});
-        const returns = Array.isArray(result) ? result : (result.returns || result.items || []);
+        const result = await API.call('pharmacy_pos.pharmacy_pos.api.returns.get_return_history', {
+          page: this._histPage, page_size: this._pageSize,
+        });
+        let returns = Array.isArray(result) ? result : (result.returns || result.items || []);
+        // Backend doesn't yet support filters here; filter client-side for date/search.
+        if (from_date) returns = returns.filter(r => String(r.posting_date || '') >= from_date);
+        if (to_date)   returns = returns.filter(r => String(r.posting_date || '') <= to_date);
+        if (search) {
+          returns = returns.filter(r =>
+            String(r.name || '').toLowerCase().includes(search) ||
+            String(r.return_against || '').toLowerCase().includes(search) ||
+            String(r.customer_name || r.customer || '').toLowerCase().includes(search)
+          );
+        }
+        const total = (from_date || to_date || search) ? returns.length : (result.total || returns.length);
         const sym = this._boot?.settings?.currency_symbol || '₨';
 
         if (!returns.length) {
           wrap.innerHTML = `
             <div class="ph-empty" style="padding:var(--ph-space-8)">
               ${icon('history','ph-empty-icon')}
-              <p class="ph-empty-title">No returns yet</p>
+              <p class="ph-empty-title">No returns found</p>
               <p class="ph-empty-desc">Processed returns will appear here.</p>
             </div>`;
+          c.querySelector('#retHistPagination').innerHTML = '';
           return;
         }
         wrap.innerHTML = `
@@ -6393,20 +7662,47 @@ const Pages = {
             <table class="ph-table">
               <thead><tr>
                 <th>Return No</th><th>Original Order</th><th>Date</th><th>Customer</th>
-                <th style="text-align:right">Amount</th>
+                <th>Payment</th>
+                <th style="text-align:right">Refund</th><th></th>
               </tr></thead>
               <tbody>
                 ${returns.map(r => `
                   <tr>
                     <td><span class="ph-mono">${_escape(r.name)}</span></td>
-                    <td><span class="ph-mono">${_escape(r.return_against || r.original_order || '-')}</span></td>
-                    <td>${_formatDate(r.posting_date || r.transaction_date)}</td>
-                    <td>${_escape(r.customer || '-')}</td>
-                    <td style="text-align:right">${_formatCurrency(Math.abs(r.grand_total || 0), sym)}</td>
+                    <td>${r.return_against
+                          ? `<a href="javascript:void(0)" class="ret-view-original ph-mono" data-order="${_escape(r.return_against)}" style="color:var(--ph-primary);text-decoration:none">${_escape(r.return_against)}</a>`
+                          : '<span class="ph-text-muted">—</span>'}</td>
+                    <td>${_formatDate(r.posting_date)}</td>
+                    <td>${_escape(r.customer_name || r.customer || '-')}</td>
+                    <td>${_escape(r.payment_method || '-')}</td>
+                    <td style="text-align:right;color:var(--ph-danger);font-weight:600">- ${_formatCurrency(Math.abs(r.grand_total || 0), sym)}</td>
+                    <td>
+                      <button class="ph-btn ph-btn-secondary ph-btn-sm ret-view-btn" data-order="${_escape(r.name)}">${icon('info')} View</button>
+                    </td>
                   </tr>`).join('')}
               </tbody>
             </table>
           </div>`;
+
+        wrap.querySelectorAll('.ret-view-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            Pages.sales._boot = this._boot;
+            Pages.sales._openDetail(btn.dataset.order);
+          });
+        });
+        wrap.querySelectorAll('.ret-view-original').forEach(a => {
+          a.addEventListener('click', () => {
+            Pages.sales._boot = this._boot;
+            Pages.sales._openDetail(a.dataset.order);
+          });
+        });
+
+        const pages = Math.ceil(total / this._pageSize);
+        const pg = c.querySelector('#retHistPagination');
+        pg.innerHTML = pages > 1 ? this._paginationHTML(this._histPage, pages, 'retHistPage') : '';
+        pg.querySelectorAll('[data-rethistpage]').forEach(b => {
+          b.addEventListener('click', () => { this._histPage = parseInt(b.dataset.rethistpage, 10); this._loadHistory(); });
+        });
       } catch (err) {
         wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:16px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
       }
@@ -10308,7 +11604,6 @@ const Pages = {
     title: 'Pay Supplier',
     breadcrumbs: [
       { label: 'Dashboard',        path: '/pharmacy' },
-      { label: 'Payments',         path: '/pharmacy/payments' },
       { label: 'Pay Supplier',     path: '/pharmacy/supplier-payments' },
     ],
     _tab: 'pay',         // 'pay' | 'history'
@@ -10338,42 +11633,63 @@ const Pages = {
         </div>
 
         <!-- PAY INVOICES TAB -->
-        <div id="spPayPanel">
-          <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
-            <div class="ph-card-body" style="padding:var(--ph-space-3)">
-              <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:flex-end">
-                <div style="min-width:220px;flex:2">
-                  <label class="ph-label" style="font-size:var(--ph-text-xs)">Supplier</label>
-                  <select id="spSupplier" class="ph-input ph-input-sm">
-                    <option value="">— Select Supplier —</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="ph-label" style="font-size:var(--ph-text-xs)">Invoice From</label>
-                  <input type="date" id="spInvFrom" class="ph-input ph-input-sm" value="${monthAgo}" style="width:150px" />
-                </div>
-                <div>
-                  <label class="ph-label" style="font-size:var(--ph-text-xs)">Invoice To</label>
-                  <input type="date" id="spInvTo" class="ph-input ph-input-sm" value="${today}" style="width:150px" />
-                </div>
-                <div><label class="ph-label" style="font-size:var(--ph-text-xs)">&nbsp;</label>
-                  <button class="ph-btn ph-btn-secondary ph-btn-sm" id="spLoadInv" style="display:block">
+        <div id="spPayPanel" style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--ph-space-4);align-items:start">
+          <div style="min-width:0">
+            <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+              <div class="ph-card-body" style="padding:var(--ph-space-3)">
+                <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:flex-end">
+                  <div style="flex:1 1 240px;min-width:200px;display:flex;flex-direction:column;gap:4px">
+                    <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Supplier</label>
+                    <select id="spSupplier" class="ph-input ph-input-sm" style="width:100%">
+                      <option value="">— Select Supplier —</option>
+                    </select>
+                  </div>
+                  <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:4px">
+                    <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Invoice From</label>
+                    <input type="date" id="spInvFrom" class="ph-input ph-input-sm" value="${monthAgo}" style="width:100%" />
+                  </div>
+                  <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:4px">
+                    <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Invoice To</label>
+                    <input type="date" id="spInvTo" class="ph-input ph-input-sm" value="${today}" style="width:100%" />
+                  </div>
+                  <button class="ph-btn ph-btn-secondary ph-btn-sm" id="spLoadInv">
                     ${icon('search')} Load Invoices
                   </button>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div id="spInvPanel">
-            <div class="ph-card">
-              <div class="ph-card-body" style="padding:var(--ph-space-4)">
-                <p style="color:var(--ph-text-muted);text-align:center;padding:var(--ph-space-6) 0">
-                  ${icon('arrow-up-circle')} Select a supplier above and click "Load Invoices"
-                </p>
+            <div id="spInvPanel">
+              <div class="ph-card">
+                <div class="ph-card-body" style="padding:var(--ph-space-4)">
+                  <p style="color:var(--ph-text-muted);text-align:center;padding:var(--ph-space-6) 0">
+                    ${icon('arrow-up-circle')} Select a supplier above or from the right panel
+                  </p>
+                </div>
               </div>
             </div>
           </div>
+
+          <aside class="ph-card" id="spUnpaidPane" style="position:sticky;top:var(--ph-space-4)">
+            <div class="ph-card-header" style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <span style="font-weight:600;display:flex;align-items:center;gap:6px">
+                  ${icon('truck')} Suppliers to Pay
+                  <span id="spUnpaidCount" class="ph-pill ph-pill-warning" style="font-size:10px">0</span>
+                </span>
+                <button class="ph-btn ph-btn-ghost ph-btn-sm" id="spUnpaidReload" title="Reload">${icon('refresh-cw')}</button>
+              </div>
+              <div style="position:relative">
+                <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                <input type="search" id="spUnpaidSearch" class="ph-input ph-input-sm" placeholder="Search suppliers…" style="padding-left:30px;width:100%" />
+              </div>
+            </div>
+            <div class="ph-card-body" style="padding:0">
+              <div id="spUnpaidSuppliers" style="max-height:calc(100vh - 280px);min-height:200px;overflow-y:auto">
+                <div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>
+              </div>
+            </div>
+          </aside>
         </div>
 
         <!-- HISTORY TAB -->
@@ -10381,32 +11697,30 @@ const Pages = {
           <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
             <div class="ph-card-body" style="padding:var(--ph-space-3)">
               <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:flex-end">
-                <div style="min-width:200px;flex:2">
-                  <label class="ph-label" style="font-size:var(--ph-text-xs)">Supplier (optional)</label>
-                  <select id="spHistSupplier" class="ph-input ph-input-sm">
+                <div style="flex:1 1 220px;min-width:200px;display:flex;flex-direction:column;gap:4px">
+                  <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Supplier (optional)</label>
+                  <select id="spHistSupplier" class="ph-input ph-input-sm" style="width:100%">
                     <option value="">All Suppliers</option>
                   </select>
                 </div>
-                <div>
-                  <label class="ph-label" style="font-size:var(--ph-text-xs)">From</label>
-                  <input type="date" id="spHistFrom" class="ph-input ph-input-sm" value="${monthAgo}" style="width:150px" />
+                <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:4px">
+                  <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">From</label>
+                  <input type="date" id="spHistFrom" class="ph-input ph-input-sm" value="${monthAgo}" style="width:100%" />
                 </div>
-                <div>
-                  <label class="ph-label" style="font-size:var(--ph-text-xs)">To</label>
-                  <input type="date" id="spHistTo" class="ph-input ph-input-sm" value="${today}" style="width:150px" />
+                <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:4px">
+                  <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">To</label>
+                  <input type="date" id="spHistTo" class="ph-input ph-input-sm" value="${today}" style="width:100%" />
                 </div>
-                <div style="flex:1;min-width:160px">
-                  <label class="ph-label" style="font-size:var(--ph-text-xs)">Search</label>
+                <div style="flex:1 1 180px;min-width:160px;display:flex;flex-direction:column;gap:4px">
+                  <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Search</label>
                   <div style="position:relative">
                     <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
-                    <input type="search" id="spHistSearch" class="ph-input ph-input-sm" placeholder="Payment no. or supplier…" style="padding-left:32px" />
+                    <input type="search" id="spHistSearch" class="ph-input ph-input-sm" placeholder="Payment no. or supplier…" style="width:100%;padding-left:32px" />
                   </div>
                 </div>
-                <div><label class="ph-label" style="font-size:var(--ph-text-xs)">&nbsp;</label>
-                  <button class="ph-btn ph-btn-primary ph-btn-sm" id="spHistApply" style="display:block">
-                    ${icon('search')} Apply
-                  </button>
-                </div>
+                <button class="ph-btn ph-btn-primary ph-btn-sm" id="spHistApply">
+                  ${icon('search')} Apply
+                </button>
               </div>
             </div>
           </div>
@@ -10430,14 +11744,96 @@ const Pages = {
       // Load suppliers into both selects
       this._loadSuppliers();
 
+      // Load suppliers with outstanding into the right pane
+      this._loadUnpaidSuppliers();
+
       // Load invoices button
       container.querySelector('#spLoadInv').addEventListener('click', () => this._loadInvoices());
+
+      container.querySelector('#spUnpaidReload')?.addEventListener('click', () => this._loadUnpaidSuppliers());
+      let _spUnpaidTimer = null;
+      container.querySelector('#spUnpaidSearch')?.addEventListener('input', e => {
+        clearTimeout(_spUnpaidTimer);
+        const val = e.target.value;
+        _spUnpaidTimer = setTimeout(() => this._loadUnpaidSuppliers(val), 250);
+      });
 
       // History apply/search
       container.querySelector('#spHistApply').addEventListener('click', () => { this._histPage = 1; this._loadHistory(); });
       container.querySelector('#spHistSearch').addEventListener('keydown', e => {
         if (e.key === 'Enter') { this._histPage = 1; this._loadHistory(); }
       });
+    },
+
+    async _loadUnpaidSuppliers(search) {
+      const c   = this._container;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const wrap = c.querySelector('#spUnpaidSuppliers');
+      if (!wrap) return;
+      wrap.innerHTML = `<div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`;
+      try {
+        const { suppliers } = await API.call(
+          'pharmacy_pos.pharmacy_pos.api.supplier_payment.get_suppliers_with_outstanding',
+          { search: (search || '').trim(), limit: 200 }
+        );
+        const countEl = c.querySelector('#spUnpaidCount');
+        if (countEl) countEl.textContent = (suppliers || []).length;
+        if (!suppliers || !suppliers.length) {
+          wrap.innerHTML = `
+            <div style="padding:var(--ph-space-5) var(--ph-space-3);text-align:center;color:var(--ph-text-muted);font-size:var(--ph-text-sm)">
+              ${icon('check-circle')} No suppliers with outstanding balance.
+            </div>`;
+          return;
+        }
+        wrap.innerHTML = `<ul class="sp-unpaid-list" style="list-style:none;margin:0;padding:0">${
+          suppliers.map(sp => `
+            <li style="border-bottom:1px solid var(--ph-border)">
+              <a href="#" class="sp-unpaid-link" data-supplier="${_escape(sp.name)}"
+                style="display:flex;flex-direction:column;gap:2px;padding:10px 14px;text-decoration:none;color:var(--ph-text);cursor:pointer;transition:background .12s">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <span style="font-weight:600;font-size:var(--ph-text-sm);color:var(--ph-primary);text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(sp.supplier_name)}</span>
+                  <span style="font-weight:700;color:var(--ph-warning);font-size:var(--ph-text-sm);white-space:nowrap">${_formatCurrency(sp.outstanding, sym)}</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--ph-text-xs);color:var(--ph-text-muted)">
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(sp.mobile_no || sp.name)}</span>
+                  <span>${sp.inv_count} invoice${sp.inv_count === 1 ? '' : 's'}</span>
+                </div>
+              </a>
+            </li>`).join('')
+        }</ul>`;
+        wrap.querySelectorAll('.sp-unpaid-link').forEach(a => {
+          a.addEventListener('mouseenter', () => { a.style.background = 'var(--ph-surface-hover, #f3f4f6)'; });
+          a.addEventListener('mouseleave', () => { a.style.background = 'transparent'; });
+          a.addEventListener('click', e => {
+            e.preventDefault();
+            this._selectUnpaidSupplier(a.dataset.supplier);
+          });
+        });
+      } catch (err) {
+        wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:var(--ph-space-3)">${icon('alert-triangle')} ${_escape(err.message || 'Failed to load suppliers')}</div>`;
+      }
+    },
+
+    _selectUnpaidSupplier(supplier) {
+      if (!supplier) return;
+      const c   = this._container;
+      const sel = c.querySelector('#spSupplier');
+      if (!sel) return;
+      if (![...sel.options].some(o => o.value === supplier)) {
+        const label = c.querySelector(`.sp-unpaid-link[data-supplier="${supplier}"] span`)?.textContent || supplier;
+        const opt = document.createElement('option');
+        opt.value = supplier;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      }
+      sel.value = supplier;
+      const invFrom = c.querySelector('#spInvFrom');
+      const invTo   = c.querySelector('#spInvTo');
+      if (invFrom) invFrom.value = '';
+      if (invTo)   invTo.value   = '';
+      this._loadInvoices();
+      const panel = c.querySelector('#spInvPanel');
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
 
     async _loadSuppliers() {
@@ -10542,7 +11938,7 @@ const Pages = {
           <div class="ph-card">
             <div class="ph-card-header" style="font-weight:600">${icon('credit-card')} Payment Details</div>
             <div class="ph-card-body">
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-4)">
+              <div class="ph-pay-details-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-4)">
                 <div>
                   <label class="ph-label">Mode of Payment <span style="color:var(--ph-danger)">*</span></label>
                   <select id="spMop" class="ph-input">
@@ -10741,6 +12137,7 @@ const Pages = {
 
         // Reload invoices to reflect new outstanding amounts
         this._loadInvoices();
+        this._loadUnpaidSuppliers(this._container.querySelector('#spUnpaidSearch')?.value || '');
       } catch (err) {
         Toast.error(err.message || 'Payment failed', 'Error');
         if (payBtn) { payBtn.disabled = false; payBtn.innerHTML = `${icon('send')} Pay Supplier`; }
@@ -11398,137 +12795,706 @@ const Pages = {
     },
   },
 
-  /* Receive Payment ───────────────────────────────────────────── */
+
+  /* ── Receive Payment ─────────────────────────────────────────── */
   'receive-payment': {
     title: 'Receive Payment',
     breadcrumbs: [
-      { label: 'Dashboard', path: '/pharmacy' },
-      { label: 'Payments',  path: '/pharmacy/payments' },
+      { label: 'Dashboard',       path: '/pharmacy' },
       { label: 'Receive Payment', path: '/pharmacy/receive-payment' },
     ],
-
-    _container: null,
-    _boot: null,
-    _session: null,
-    _profiles: [],
-    _selectedProfile: '',
-    _sym: '₨',
+    _tab: 'receive',
+    _histPage: 1,
+    _histPageSize: 20,
+    _canCancel: false,
 
     render(container, path, boot) {
       this._container = container;
-      this._boot  = boot;
-      this._sym   = boot?.settings?.currency_symbol || '₨';
+      this._boot      = boot;
+      this._tab       = 'receive';
+      this._histPage  = 1;
+      const roles     = (boot?.roles || App.roles || []);
+      this._canCancel = ['Pharmacy Manager','Pharmacy Owner','System Manager','Accountant']
+        .some(r => roles.includes(r));
+
+      const sym      = boot?.settings?.currency_symbol || '₨';
+      const today    = new Date().toISOString().slice(0, 10);
+      const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+
+      const qs = new URLSearchParams(location.search);
+      const preCust = qs.get('customer') || '';
+
       container.innerHTML = `
         <div class="ph-page-header">
           <div>
             <h1 class="ph-page-title">${icon('credit-card')} Receive Payment</h1>
-            <p class="ph-page-subtitle">Collect an outstanding balance from a customer against one or more invoices.</p>
+            <p class="ph-page-subtitle">Collect outstanding balances against submitted sales invoices</p>
           </div>
         </div>
-        <div id="rpPageBody">
-          <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
+
+        <div class="ph-tabs" id="rpTabs">
+          <button class="ph-tab is-active" data-tab="receive">${icon('credit-card')} Receive Payment</button>
+          <button class="ph-tab" data-tab="history">${icon('clock')} Payment History</button>
         </div>
-      `;
-      this._load();
-    },
 
-    async _load() {
-      const wrap = this._container.querySelector('#rpPageBody');
-      try {
-        const [session, profiles] = await Promise.all([
-          API.call('pharmacy_pos.pharmacy_pos.api.pos.get_active_session', {}).catch(() => null),
-          API.call('pharmacy_pos.pharmacy_pos.api.pos.get_pos_profiles', {}).catch(() => []),
-        ]);
-        this._session  = session || null;
-        this._profiles = profiles || [];
-        this._selectedProfile = this._session?.pos_profile || this._profiles[0]?.name || '';
-        this._renderPanel(wrap);
-      } catch (err) {
-        wrap.innerHTML = `<div class="ph-card"><div class="ph-card-body">
-          <div style="color:var(--ph-danger)">${icon('alert-circle')} ${_escape(err.message || 'Could not load profile information.')}</div>
-        </div></div>`;
-      }
-    },
-
-    _renderPanel(wrap) {
-      const hasSession = !!this._session?.opening_entry;
-      const profiles   = this._profiles;
-
-      if (!profiles.length) {
-        wrap.innerHTML = `
-          <div class="ph-card"><div class="ph-card-body" style="display:flex;flex-direction:column;align-items:center;gap:var(--ph-space-3);padding:var(--ph-space-6)">
-            ${icon('alert-triangle', 'ph-denied-icon')}
-            <div style="font-weight:600">No POS Profile found.</div>
-            <div style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);text-align:center;max-width:460px">
-              Payments must be recorded against a POS Profile.
-              Ask an administrator to create one from the POS Session page.
+        <!-- RECEIVE PANEL -->
+        <div id="rpPayPanel" style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--ph-space-4);align-items:start">
+          <div style="min-width:0">
+            <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+              <div class="ph-card-body" style="padding:var(--ph-space-3)">
+                <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:flex-end">
+                  <div style="flex:1 1 240px;min-width:200px;display:flex;flex-direction:column;gap:4px">
+                    <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Customer</label>
+                    <select id="rpCustomer" class="ph-input ph-input-sm" style="width:100%">
+                      <option value="">— Select Customer —</option>
+                    </select>
+                  </div>
+                  <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:4px">
+                    <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Invoice From</label>
+                    <input type="date" id="rpInvFrom" class="ph-input ph-input-sm" value="${monthAgo}" style="width:100%" />
+                  </div>
+                  <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:4px">
+                    <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Invoice To</label>
+                    <input type="date" id="rpInvTo" class="ph-input ph-input-sm" value="${today}" style="width:100%" />
+                  </div>
+                  <button class="ph-btn ph-btn-secondary ph-btn-sm" id="rpLoadInv">
+                    ${icon('search')} Load Invoices
+                  </button>
+                </div>
+              </div>
             </div>
-            <button class="ph-btn ph-btn-primary" onclick="App.router.navigate('/pharmacy/pos-session')">
-              ${icon('lock')} Go to POS Session
-            </button>
-          </div></div>
-        `;
-        return;
-      }
 
-      const sessionCard = hasSession ? `
-        <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--ph-radius);background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);margin-bottom:var(--ph-space-3)">
-          <span style="width:8px;height:8px;border-radius:50%;background:#10B981"></span>
-          <span style="font-size:var(--ph-text-sm)">
-            Active session <strong>${_escape(this._session.opening_entry)}</strong>
-            &nbsp;·&nbsp; Profile: <strong>${_escape(this._session.pos_profile)}</strong>
-          </span>
-        </div>` : `
-        <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--ph-radius);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);margin-bottom:var(--ph-space-3)">
-          ${icon('alert-triangle')}
-          <span style="font-size:var(--ph-text-sm)">
-            No active POS session — pick a POS Profile below to record a payment against it.
-          </span>
+            <div id="rpInvPanel">
+              <div class="ph-card">
+                <div class="ph-card-body" style="padding:var(--ph-space-4)">
+                  <p style="color:var(--ph-text-muted);text-align:center;padding:var(--ph-space-6) 0">
+                    ${icon('arrow-up-circle')} Select a customer above or from the right panel
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="ph-card" id="rpUnpaidPane" style="position:sticky;top:var(--ph-space-4)">
+            <div class="ph-card-header" style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <span style="font-weight:600;display:flex;align-items:center;gap:6px">
+                  ${icon('users')} Unpaid Customers
+                  <span id="rpUnpaidCount" class="ph-pill ph-pill-warning" style="font-size:10px">0</span>
+                </span>
+                <button class="ph-btn ph-btn-ghost ph-btn-sm" id="rpUnpaidReload" title="Reload">${icon('refresh-cw')}</button>
+              </div>
+              <div style="position:relative">
+                <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                <input type="search" id="rpUnpaidSearch" class="ph-input ph-input-sm" placeholder="Search customers…" style="padding-left:30px;width:100%" />
+              </div>
+            </div>
+            <div class="ph-card-body" style="padding:0">
+              <div id="rpUnpaidCustomers" style="max-height:calc(100vh - 280px);min-height:200px;overflow-y:auto">
+                <div style="display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- HISTORY PANEL -->
+        <div id="rpHistPanel" style="display:none">
+          <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+            <div class="ph-card-body" style="padding:var(--ph-space-3)">
+              <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:flex-end">
+                <div style="flex:1 1 220px;min-width:200px;display:flex;flex-direction:column;gap:4px">
+                  <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Customer (optional)</label>
+                  <select id="rpHistCustomer" class="ph-input ph-input-sm" style="width:100%">
+                    <option value="">All Customers</option>
+                  </select>
+                </div>
+                <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:4px">
+                  <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">From</label>
+                  <input type="date" id="rpHistFrom" class="ph-input ph-input-sm" value="${monthAgo}" style="width:100%" />
+                </div>
+                <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:4px">
+                  <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">To</label>
+                  <input type="date" id="rpHistTo" class="ph-input ph-input-sm" value="${today}" style="width:100%" />
+                </div>
+                <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:4px">
+                  <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Status</label>
+                  <select id="rpHistStatus" class="ph-input ph-input-sm" style="width:100%">
+                    <option value="Submitted">Submitted</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="">All</option>
+                  </select>
+                </div>
+                <div style="flex:1 1 180px;min-width:160px;display:flex;flex-direction:column;gap:4px">
+                  <label class="ph-label" style="font-size:var(--ph-text-xs);margin:0">Search</label>
+                  <div style="position:relative">
+                    <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
+                    <input type="search" id="rpHistSearch" class="ph-input ph-input-sm" placeholder="Payment no. or customer…" style="width:100%;padding-left:32px" />
+                  </div>
+                </div>
+                <button class="ph-btn ph-btn-primary ph-btn-sm" id="rpHistApply">
+                  ${icon('search')} Apply
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="rpHistWrap">
+            <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
+          </div>
+          <div class="ph-pagination" id="rpHistPagination"></div>
         </div>`;
 
-      wrap.innerHTML = `
-        ${sessionCard}
-        <div class="ph-card">
-          <div class="ph-card-header">
-            <span class="ph-card-title">${icon('credit-card')} Record a Customer Payment</span>
-          </div>
-          <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
-            <div class="ph-form-group">
-              <label class="ph-label">POS Profile <span style="color:var(--ph-danger)">*</span></label>
-              <select id="rpPageProfile" class="ph-input" ${hasSession ? 'disabled' : ''} style="width:100%;box-sizing:border-box;max-width:480px">
-                ${profiles.map(p =>
-                  `<option value="${_escape(p.name)}"${p.name === this._selectedProfile ? ' selected' : ''}>${_escape(p.name)}</option>`
-                ).join('')}
-              </select>
-              ${hasSession ? '<div style="font-size:11px;color:var(--ph-text-muted);margin-top:4px">Locked to the active session.</div>' : ''}
-            </div>
-            <div style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);line-height:1.5">
-              Click <strong>Open Receive Payment</strong> to pick the customer, choose the invoices to settle, and submit the payment entry.
-            </div>
-            <div>
-              <button class="ph-btn ph-btn-success" id="rpPageOpenBtn">${icon('credit-card')} Open Receive Payment</button>
-            </div>
-          </div>
-        </div>
-      `;
+      // Tab switching
+      container.querySelectorAll('.ph-tab[data-tab]').forEach(btn =>
+        btn.addEventListener('click', () => {
+          this._tab = btn.dataset.tab;
+          container.querySelectorAll('.ph-tab[data-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
+          container.querySelector('#rpPayPanel').style.display  = this._tab === 'receive' ? '' : 'none';
+          container.querySelector('#rpHistPanel').style.display = this._tab === 'history' ? '' : 'none';
+          if (this._tab === 'history') this._loadHistory();
+        })
+      );
 
-      const profSel = wrap.querySelector('#rpPageProfile');
-      profSel?.addEventListener('change', () => { this._selectedProfile = profSel.value; });
+      // Load customers into both selects
+      this._loadCustomers().then(() => {
+        if (preCust) {
+          const sel = container.querySelector('#rpCustomer');
+          if (sel && [...sel.options].some(o => o.value === preCust)) {
+            sel.value = preCust;
+            this._loadInvoices();
+          }
+        }
+      });
 
-      wrap.querySelector('#rpPageOpenBtn')?.addEventListener('click', () => this._openModal());
+      // Load customers with outstanding balance into the pane
+      this._loadUnpaidCustomers();
+
+      container.querySelector('#rpLoadInv').addEventListener('click', () => this._loadInvoices());
+
+      container.querySelector('#rpUnpaidReload')?.addEventListener('click', () => this._loadUnpaidCustomers());
+      let _unpaidSearchTimer = null;
+      container.querySelector('#rpUnpaidSearch')?.addEventListener('input', e => {
+        clearTimeout(_unpaidSearchTimer);
+        const val = e.target.value;
+        _unpaidSearchTimer = setTimeout(() => this._loadUnpaidCustomers(val), 250);
+      });
+
+      container.querySelector('#rpHistApply').addEventListener('click', () => { this._histPage = 1; this._loadHistory(); });
+      container.querySelector('#rpHistSearch').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { this._histPage = 1; this._loadHistory(); }
+      });
     },
 
-    _openModal() {
-      const profile = this._selectedProfile;
-      if (!profile) {
-        Toast.warning('Pick a POS Profile first.', 'Profile required');
-        return;
+    async _loadUnpaidCustomers(search) {
+      const c   = this._container;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const wrap = c.querySelector('#rpUnpaidCustomers');
+      if (!wrap) return;
+      wrap.innerHTML = `<div style="grid-column:1/-1;display:grid;place-items:center;height:120px"><div class="ph-spinner"></div></div>`;
+      try {
+        const { customers } = await API.call(
+          'pharmacy_pos.pharmacy_pos.api.receive_payment.get_customers_with_outstanding',
+          { search: (search || '').trim(), limit: 200 }
+        );
+        const countEl = c.querySelector('#rpUnpaidCount');
+        if (countEl) countEl.textContent = (customers || []).length;
+        if (!customers || !customers.length) {
+          wrap.innerHTML = `
+            <div style="padding:var(--ph-space-5) var(--ph-space-3);text-align:center;color:var(--ph-text-muted);font-size:var(--ph-text-sm)">
+              ${icon('check-circle')} No customers with outstanding balance.
+            </div>`;
+          return;
+        }
+        wrap.innerHTML = `<ul class="rp-unpaid-list" style="list-style:none;margin:0;padding:0">${
+          customers.map(cu => `
+            <li style="border-bottom:1px solid var(--ph-border)">
+              <a href="#" class="rp-unpaid-link" data-customer="${_escape(cu.name)}"
+                style="display:flex;flex-direction:column;gap:2px;padding:10px 14px;text-decoration:none;color:var(--ph-text);cursor:pointer;transition:background .12s">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <span style="font-weight:600;font-size:var(--ph-text-sm);color:var(--ph-primary);text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(cu.customer_name)}</span>
+                  <span style="font-weight:700;color:var(--ph-warning);font-size:var(--ph-text-sm);white-space:nowrap">${_formatCurrency(cu.outstanding, sym)}</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--ph-text-xs);color:var(--ph-text-muted)">
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(cu.mobile_no || cu.name)}</span>
+                  <span>${cu.inv_count} invoice${cu.inv_count === 1 ? '' : 's'}</span>
+                </div>
+              </a>
+            </li>`).join('')
+        }</ul>`;
+        wrap.querySelectorAll('.rp-unpaid-link').forEach(a => {
+          a.addEventListener('mouseenter', () => { a.style.background = 'var(--ph-surface-hover, #f3f4f6)'; });
+          a.addEventListener('mouseleave', () => { a.style.background = 'transparent'; });
+          a.addEventListener('click', e => {
+            e.preventDefault();
+            this._selectUnpaidCustomer(a.dataset.customer);
+          });
+        });
+      } catch (err) {
+        wrap.innerHTML = `<div style="grid-column:1/-1" class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message || 'Failed to load customers')}</div>`;
       }
-      // Reuse the existing POS page modal by priming its state.
-      const posPage = Pages['pos'];
-      posPage._boot = this._boot;
-      posPage._posProfile = profile;
-      posPage._openReceivePaymentModal();
+    },
+
+    _selectUnpaidCustomer(customer) {
+      if (!customer) return;
+      const c   = this._container;
+      const sel = c.querySelector('#rpCustomer');
+      if (!sel) return;
+      if (![...sel.options].some(o => o.value === customer)) {
+        const label = c.querySelector(`.rp-unpaid-link[data-customer="${customer}"] span`)?.textContent || customer;
+        const opt = document.createElement('option');
+        opt.value = customer;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      }
+      sel.value = customer;
+      const invFrom = c.querySelector('#rpInvFrom');
+      const invTo   = c.querySelector('#rpInvTo');
+      if (invFrom) invFrom.value = '';
+      if (invTo)   invTo.value   = '';
+      this._loadInvoices();
+      const panel = c.querySelector('#rpInvPanel');
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+
+    async _loadCustomers() {
+      try {
+        const { customers } = await API.call(
+          'pharmacy_pos.pharmacy_pos.api.receive_payment.get_customers_for_payment',
+          { page_size: 500 }
+        );
+        const opts = (customers || []).map(c =>
+          `<option value="${_escape(c.name)}">${_escape(c.customer_name || c.name)}</option>`
+        ).join('');
+        const c = this._container;
+        ['#rpCustomer', '#rpHistCustomer'].forEach(sel => {
+          const el = c.querySelector(sel);
+          if (el) el.innerHTML = el.innerHTML.split('</option>')[0] + '</option>' + opts;
+        });
+      } catch (_) {}
+    },
+
+    async _loadInvoices() {
+      const c   = this._container;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const customer = c.querySelector('#rpCustomer').value;
+      if (!customer) { Toast.warning('Please select a customer first.', 'Required'); return; }
+
+      const panel = c.querySelector('#rpInvPanel');
+      panel.innerHTML = `<div class="ph-card"><div class="ph-card-body" style="display:grid;place-items:center;height:140px"><div class="ph-spinner ph-spinner-lg"></div></div></div>`;
+
+      try {
+        const { invoices, outstanding } = await API.call(
+          'pharmacy_pos.pharmacy_pos.api.receive_payment.get_customer_outstanding',
+          {
+            customer,
+            from_date: c.querySelector('#rpInvFrom').value || null,
+            to_date:   c.querySelector('#rpInvTo').value   || null,
+          }
+        );
+
+        if (!invoices.length) {
+          panel.innerHTML = `
+            <div class="ph-card"><div class="ph-card-body" style="padding:var(--ph-space-6)">
+              <div class="ph-empty">
+                ${icon('check-circle', 'ph-empty-icon')}
+                <p class="ph-empty-title">No outstanding invoices</p>
+                <p class="ph-empty-desc">This customer has no unpaid sales invoices in the selected range.</p>
+              </div>
+            </div></div>`;
+          return;
+        }
+
+        panel.innerHTML = `
+          <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+            <div class="ph-card-header" style="display:flex;align-items:center;justify-content:space-between">
+              <span style="font-weight:600">${icon('file-text')} Outstanding Invoices</span>
+              <label style="display:flex;align-items:center;gap:6px;font-size:var(--ph-text-xs);cursor:pointer;font-weight:500">
+                <input type="checkbox" id="rpSelectAll" style="width:14px;height:14px"> Select All
+              </label>
+            </div>
+            <div class="ph-table-wrap">
+              <table class="ph-table">
+                <thead><tr>
+                  <th style="width:36px"></th>
+                  <th>Invoice</th>
+                  <th>Date</th>
+                  <th>Due Date</th>
+                  <th style="text-align:right">Total</th>
+                  <th style="text-align:right">Outstanding</th>
+                  <th style="text-align:right;width:140px">Receive Amount</th>
+                </tr></thead>
+                <tbody id="rpInvRows">
+                  ${invoices.map((inv, i) => {
+                    const overdue = inv.due_date && new Date(inv.due_date) < new Date();
+                    const isPOS   = !!inv.is_pos_invoice;
+                    return `<tr id="rpRow${i}">
+                      <td style="text-align:center">
+                        <input type="checkbox" class="rp-inv-chk" data-idx="${i}"
+                          data-name="${_escape(inv.name)}"
+                          data-outstanding="${inv.outstanding_amount}"
+                          data-is-pos="${isPOS ? '1' : '0'}"
+                          style="width:15px;height:15px">
+                      </td>
+                      <td>
+                        <span style="font-family:var(--ph-font-mono);font-size:var(--ph-text-xs)">${_escape(inv.name)}</span>
+                        ${isPOS ? `<span style="margin-left:5px;font-size:10px;padding:1px 5px;border-radius:4px;background:#fef9c3;color:#92400e;border:1px solid #fde68a">POS</span>` : ''}
+                      </td>
+                      <td style="white-space:nowrap">${_formatDate(inv.posting_date)}</td>
+                      <td style="white-space:nowrap${overdue ? ';color:var(--ph-danger);font-weight:600' : ''}">
+                        ${_formatDate(inv.due_date)}${overdue ? ` ${icon('alert-triangle')}` : ''}
+                      </td>
+                      <td style="text-align:right">${_formatCurrency(inv.grand_total, sym)}</td>
+                      <td style="text-align:right;font-weight:600;color:var(--ph-warning)">${_formatCurrency(inv.outstanding_amount, sym)}</td>
+                      <td style="text-align:right">
+                        <input type="number" class="ph-input ph-input-sm rp-inv-amt" data-idx="${i}"
+                          value="${Number(inv.outstanding_amount).toFixed(2)}"
+                          min="0.01" max="${inv.outstanding_amount}" step="0.01"
+                          style="width:120px;text-align:right" disabled />
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ph-card">
+            <div class="ph-card-header" style="font-weight:600">${icon('credit-card')} Payment Details</div>
+            <div class="ph-card-body">
+              <div class="ph-pay-details-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--ph-space-4)">
+                <div>
+                  <label class="ph-label">Mode of Payment <span style="color:var(--ph-danger)">*</span></label>
+                  <select id="rpMop" class="ph-input">
+                    <option value="">— Select —</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="ph-label">Payment Date</label>
+                  <input type="date" id="rpPayDate" class="ph-input" value="${new Date().toISOString().slice(0,10)}" />
+                </div>
+                <div>
+                  <label class="ph-label">Total Amount</label>
+                  <input type="number" id="rpTotalAmt" class="ph-input" value="0" min="0.01" step="0.01" />
+                </div>
+                <div>
+                  <label class="ph-label">Remarks (optional)</label>
+                  <input type="text" id="rpRemarks" class="ph-input" placeholder="e.g. Payment for March invoices" />
+                </div>
+                <div id="rpRefNoWrap" style="display:none">
+                  <label class="ph-label">Reference No <span style="color:var(--ph-danger)">*</span></label>
+                  <input type="text" id="rpRefNo" class="ph-input" placeholder="Cheque / transaction number" />
+                </div>
+                <div id="rpRefDateWrap" style="display:none">
+                  <label class="ph-label">Reference Date <span style="color:var(--ph-danger)">*</span></label>
+                  <input type="date" id="rpRefDate" class="ph-input" value="${new Date().toISOString().slice(0,10)}" />
+                </div>
+              </div>
+              <div style="margin-top:var(--ph-space-4);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+                <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">
+                  Total outstanding: <strong style="color:var(--ph-warning)">${_formatCurrency(outstanding, sym)}</strong>
+                </div>
+                <button class="ph-btn ph-btn-primary" id="rpPayBtn" disabled>
+                  ${icon('credit-card')} Receive Payment
+                </button>
+              </div>
+            </div>
+          </div>`;
+
+        // Load modes of payment
+        let _mopTypes = {};
+        try {
+          const modes = await API.call('pharmacy_pos.pharmacy_pos.api.receive_payment.get_payment_modes');
+          _mopTypes = Object.fromEntries((modes || []).map(m => [m.name, m.type]));
+          const mopSel = c.querySelector('#rpMop');
+          if (mopSel) {
+            mopSel.innerHTML = `<option value="">— Select —</option>` +
+              (modes || []).map(m => `<option value="${_escape(m.name)}" data-type="${_escape(m.type || '')}">${_escape(m.name)}</option>`).join('');
+            mopSel.addEventListener('change', () => {
+              const t = _mopTypes[mopSel.value] || '';
+              const needsRef = !!(t && t !== 'Cash');
+              c.querySelector('#rpRefNoWrap').style.display   = needsRef ? '' : 'none';
+              c.querySelector('#rpRefDateWrap').style.display = needsRef ? '' : 'none';
+              if (!needsRef) {
+                const refNo = c.querySelector('#rpRefNo');
+                const refDt = c.querySelector('#rpRefDate');
+                if (refNo) refNo.value = '';
+                if (refDt) refDt.value = new Date().toISOString().slice(0, 10);
+              }
+            });
+          }
+        } catch (_) {}
+
+        const updateTotal = () => {
+          let total = 0;
+          c.querySelectorAll('.rp-inv-chk:checked').forEach(chk => {
+            const idx    = chk.dataset.idx;
+            const amtInp = c.querySelector(`.rp-inv-amt[data-idx="${idx}"]`);
+            total += parseFloat(amtInp?.value || 0) || 0;
+          });
+          const totalEl = c.querySelector('#rpTotalAmt');
+          if (totalEl) totalEl.value = total.toFixed(2);
+          const payBtn = c.querySelector('#rpPayBtn');
+          if (payBtn) payBtn.disabled = total <= 0;
+        };
+
+        c.querySelector('#rpSelectAll')?.addEventListener('change', e => {
+          c.querySelectorAll('.rp-inv-chk').forEach(chk => {
+            chk.checked = e.target.checked;
+            const amtInp = c.querySelector(`.rp-inv-amt[data-idx="${chk.dataset.idx}"]`);
+            if (amtInp) amtInp.disabled = !e.target.checked;
+          });
+          updateTotal();
+        });
+
+        c.querySelectorAll('.rp-inv-chk').forEach(chk =>
+          chk.addEventListener('change', () => {
+            const amtInp = c.querySelector(`.rp-inv-amt[data-idx="${chk.dataset.idx}"]`);
+            if (amtInp) amtInp.disabled = !chk.checked;
+            const allChk = c.querySelector('#rpSelectAll');
+            if (allChk) allChk.checked = [...c.querySelectorAll('.rp-inv-chk')].every(x => x.checked);
+            updateTotal();
+          })
+        );
+
+        c.querySelectorAll('.rp-inv-amt').forEach(inp =>
+          inp.addEventListener('input', updateTotal)
+        );
+
+        c.querySelector('#rpPayBtn')?.addEventListener('click', () => this._submitPayment(invoices));
+
+      } catch (err) {
+        panel.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:0">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    async _submitPayment(invoices) {
+      const c   = this._container;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const customer   = c.querySelector('#rpCustomer')?.value;
+      const mop        = c.querySelector('#rpMop')?.value;
+      const totalAmt   = parseFloat(c.querySelector('#rpTotalAmt')?.value || 0);
+      const payDate    = c.querySelector('#rpPayDate')?.value || '';
+      const remarks    = c.querySelector('#rpRemarks')?.value?.trim() || '';
+      const refNo      = c.querySelector('#rpRefNo')?.value?.trim() || '';
+      const refDate    = c.querySelector('#rpRefDate')?.value || '';
+      const needsRef   = c.querySelector('#rpRefNoWrap')?.style.display !== 'none';
+
+      if (!customer) { Toast.warning('Please select a customer.', 'Required'); return; }
+      if (!mop)      { Toast.warning('Please select a Mode of Payment.', 'Required'); return; }
+      if (totalAmt <= 0) { Toast.warning('Payment amount must be greater than zero.', 'Required'); return; }
+      if (needsRef && !refNo)   { Toast.warning('Reference No is required for non-Cash payments.', 'Required'); return; }
+      if (needsRef && !refDate) { Toast.warning('Reference Date is required for non-Cash payments.', 'Required'); return; }
+
+      const allocations = [];
+      c.querySelectorAll('.rp-inv-chk:checked').forEach(chk => {
+        const idx    = chk.dataset.idx;
+        const name   = chk.dataset.name;
+        const amount = parseFloat(c.querySelector(`.rp-inv-amt[data-idx="${idx}"]`)?.value || 0);
+        if (name && amount > 0) allocations.push({ invoice: name, amount });
+      });
+
+      const custName = c.querySelector('#rpCustomer option:checked')?.textContent || customer;
+
+      const ok = await Modal.confirm({
+        title: 'Confirm Payment',
+        body: `<div style="line-height:1.7">
+          Receive <strong>${_formatCurrency(totalAmt, sym)}</strong> from <strong>${_escape(custName)}</strong>
+          via <strong>${_escape(mop)}</strong>?<br>
+          <span style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">
+            ${allocations.length
+              ? `${allocations.length} invoice${allocations.length > 1 ? 's' : ''} will be allocated.`
+              : 'No invoices selected — full amount will be recorded as an advance.'}
+          </span>
+        </div>`,
+        confirmLabel: 'Receive Now',
+      });
+      if (!ok) return;
+
+      const payBtn = c.querySelector('#rpPayBtn');
+      if (payBtn) { payBtn.disabled = true; payBtn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Processing…`; }
+
+      const clientUuid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+      // POS Profile is optional — attach if there's an active session, else let
+      // the backend fall back to the company default.
+      let posProfile = '';
+      try {
+        const session = await API.call('pharmacy_pos.pharmacy_pos.api.pos.get_active_session', {}).catch(() => null);
+        posProfile = session?.pos_profile || '';
+      } catch (_) {}
+
+      try {
+        const result = await API.call(
+          'pharmacy_pos.pharmacy_pos.api.receive_payment.receive_payment',
+          {
+            customer,
+            amount:          totalAmt,
+            mode_of_payment: mop,
+            allocations:     JSON.stringify(allocations),
+            pos_profile:     posProfile || null,
+            posting_date:    payDate || null,
+            reference_no:    refNo   || null,
+            reference_date:  refDate || null,
+            remarks:         remarks || null,
+            client_uuid:     clientUuid,
+          }
+        );
+
+        if (result.already_exists) {
+          Toast.warning(`Payment already recorded: ${result.payment_entry}`, 'Duplicate');
+        } else {
+          Toast.success(
+            `${result.payment_entry} — ${_formatCurrency(result.allocated_amount, sym)} allocated.` +
+            (result.remaining_balance > 0 ? ` Remaining: ${_formatCurrency(result.remaining_balance, sym)}` : ''),
+            'Payment Received'
+          );
+          _printReceivePaymentReceipt({
+            payment_entry:      result.payment_entry,
+            customer_name:      custName,
+            amount:             totalAmt,
+            mode_of_payment:    mop,
+            allocated_amount:   result.allocated_amount,
+            unallocated_amount: result.unallocated_amount,
+            remaining_balance:  result.remaining_balance,
+            allocations,
+            sym,
+          });
+        }
+
+        this._loadInvoices();
+        this._loadUnpaidCustomers(this._container.querySelector('#rpUnpaidSearch')?.value || '');
+      } catch (err) {
+        Toast.error(err.message || 'Payment failed', 'Error');
+        if (payBtn) { payBtn.disabled = false; payBtn.innerHTML = `${icon('credit-card')} Receive Payment`; }
+      }
+    },
+
+    async _loadHistory() {
+      const c   = this._container;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const wrap = c.querySelector('#rpHistWrap');
+      wrap.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
+
+      try {
+        const { rows, total, pages } = await API.call(
+          'pharmacy_pos.pharmacy_pos.api.receive_payment.get_received_payment_history',
+          {
+            customer:  c.querySelector('#rpHistCustomer')?.value || '',
+            from_date: c.querySelector('#rpHistFrom')?.value     || null,
+            to_date:   c.querySelector('#rpHistTo')?.value       || null,
+            status:    c.querySelector('#rpHistStatus')?.value   || '',
+            search:    c.querySelector('#rpHistSearch')?.value   || '',
+            page:      this._histPage,
+            page_size: this._histPageSize,
+          }
+        );
+
+        if (!rows.length) {
+          wrap.innerHTML = `
+            <div class="ph-card"><div class="ph-card-body" style="padding:var(--ph-space-6)">
+              <div class="ph-empty">
+                ${icon('inbox', 'ph-empty-icon')}
+                <p class="ph-empty-title">No payments found</p>
+                <p class="ph-empty-desc">No customer payments match the current filters.</p>
+              </div>
+            </div></div>`;
+          c.querySelector('#rpHistPagination').innerHTML = '';
+          return;
+        }
+
+        const canCancel = this._canCancel;
+        wrap.innerHTML = `
+          <div class="ph-card">
+            <div class="ph-table-wrap">
+              <table class="ph-table">
+                <thead><tr>
+                  <th>Payment Entry</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Mode</th>
+                  <th>Reference</th>
+                  <th style="text-align:right">Amount</th>
+                  <th style="text-align:right">Unallocated</th>
+                  <th>Status</th>
+                  <th>Remarks</th>
+                  ${canCancel ? '<th style="width:90px"></th>' : ''}
+                </tr></thead>
+                <tbody>
+                  ${rows.map(p => {
+                    const unalloc   = parseFloat(p.unallocated_amount || 0);
+                    const cancelled = p.status === 'Cancelled';
+                    return `<tr${cancelled ? ' style="opacity:.55"' : ''}>
+                      <td><span style="font-family:var(--ph-font-mono);font-size:var(--ph-text-xs)">${_escape(p.name)}</span></td>
+                      <td style="white-space:nowrap">${_formatDate(p.posting_date)}</td>
+                      <td>${_escape(p.customer_name || p.customer || '')}</td>
+                      <td>${_escape(p.mode_of_payment || '')}</td>
+                      <td style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">
+                        ${p.reference_no ? _escape(p.reference_no) : '—'}
+                        ${p.reference_date ? `<br><span style="color:var(--ph-text-muted)">${_formatDate(p.reference_date)}</span>` : ''}
+                      </td>
+                      <td style="text-align:right;font-weight:600;color:var(--ph-primary)">${_formatCurrency(p.amount, sym)}</td>
+                      <td style="text-align:right;${unalloc > 0 ? 'color:var(--ph-warning);font-weight:600' : 'color:var(--ph-text-muted)'}">
+                        ${unalloc > 0 ? _formatCurrency(unalloc, sym) : '—'}
+                      </td>
+                      <td>
+                        <span class="ph-pill ${cancelled ? 'ph-pill-danger' : 'ph-pill-success'}" style="font-size:10px">
+                          ${_escape(p.status || '')}
+                        </span>
+                      </td>
+                      <td style="color:var(--ph-text-muted);font-size:var(--ph-text-xs);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${_escape(p.remarks || '')}">
+                        ${_escape(p.remarks || '—')}
+                      </td>
+                      ${canCancel ? `<td>
+                        ${!cancelled ? `<button class="ph-btn ph-btn-danger ph-btn-sm" data-cancel="${_escape(p.name)}" title="Cancel payment">Cancel</button>` : ''}
+                      </td>` : ''}
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+
+        if (canCancel) {
+          wrap.querySelectorAll('[data-cancel]').forEach(btn => {
+            btn.addEventListener('click', () => this._cancelPayment(btn.dataset.cancel));
+          });
+        }
+
+        const pageCount = pages || Math.ceil(total / this._histPageSize);
+        const pg        = c.querySelector('#rpHistPagination');
+        pg.innerHTML = pageCount > 1 ? this._paginationHTML(this._histPage, pageCount) : '';
+        pg.querySelectorAll('[data-rphistpage]').forEach(b =>
+          b.addEventListener('click', () => { this._histPage = parseInt(b.dataset.rphistpage, 10); this._loadHistory(); })
+        );
+      } catch (err) {
+        wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:0">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    async _cancelPayment(name) {
+      const ok = await Modal.confirm({
+        title: 'Cancel Payment',
+        body: `<div>Cancel Payment Entry <strong>${_escape(name)}</strong>? Linked invoices' outstanding amounts will be restored.</div>`,
+        confirmLabel: 'Cancel Payment',
+        confirmClass: 'ph-btn-danger',
+      });
+      if (!ok) return;
+      try {
+        await API.call('pharmacy_pos.pharmacy_pos.api.receive_payment.cancel_received_payment', { name });
+        Toast.success(`${name} cancelled.`, 'Cancelled');
+        this._loadHistory();
+      } catch (err) {
+        Toast.error(err.message || 'Cancel failed', 'Error');
+      }
+    },
+
+    _paginationHTML(current, total) {
+      let html = '';
+      if (current > 1)     html += `<button class="ph-btn ph-btn-ghost ph-btn-sm" data-rphistpage="${current - 1}">${icon('chevron-left')}</button>`;
+      html += `<span style="font-size:var(--ph-text-sm);padding:0 8px">Page ${current} of ${total}</span>`;
+      if (current < total) html += `<button class="ph-btn ph-btn-ghost ph-btn-sm" data-rphistpage="${current + 1}">${icon('chevron-right')}</button>`;
+      return html;
     },
   },
 
@@ -11933,10 +13899,11 @@ const Pages = {
               title="Receive payment for a credit sale">
               ${icon('credit-card')} Receive Payment
             </button>
-            <button class="ph-btn ph-btn-secondary ph-btn-sm" id="posHistoryBtn"
-              title="View previous sales">
-              ${icon('clock')} History
-            </button>
+            ${boot.settings?.enable_pos_ocr ? `
+              <button class="ph-btn ph-btn-indigo ph-btn-sm" id="posScanRxBtn"
+                title="Scan a prescription — auto-fill patient / physician info and add medicines to the cart">
+                ${icon('scan-line')} Scan Rx
+              </button>` : ''}
             <button class="ph-btn ph-btn-secondary ph-btn-sm" id="posClearCart">
               ${icon('x-circle')} Clear Cart
             </button>
@@ -12180,8 +14147,8 @@ const Pages = {
                 <div class="ph-pos-order-footer-row">
                   <button id="posReturnBtnBottom" class="ph-btn ph-btn-sm ph-pos-act ph-pos-act-indigo"
                     style="flex:1;white-space:nowrap;padding:0 13px;font-weight:600"
-                    title="Process a return or refund (F5)">
-                    ${icon('rotate-ccw')} Return
+                    title="Process a return, or cancel a sale while the POS session is open (F5)">
+                    ${icon('rotate-ccw')} Return &amp; Cancel
                   </button>
                   <button class="ph-btn ph-btn-sm ph-pos-act ph-pos-act-amber" id="posHoldBtn" disabled
                     style="flex:0 0 auto;white-space:nowrap;padding:0 12px;font-weight:600" title="Save current cart (F3)">
@@ -12306,6 +14273,99 @@ const Pages = {
           ? 'var(--ph-text-muted)' : color;
         const labelSpan = b.querySelectorAll('span')[1];
         if (labelSpan) labelSpan.style.color = '';
+      }
+    },
+
+    /* ── Prescription OCR — open wizard, then apply its result to cart ── */
+    _openScanRx() {
+      if (!this._posProfile) {
+        Toast.error('Open a POS session before scanning prescriptions.', 'No Session');
+        return;
+      }
+      PrescriptionOCRWizard.open((result) => this._applyRxResult(result));
+    },
+
+    async _applyRxResult(result) {
+      if (!result) return;
+      const items = result.items || [];
+      if (!items.length) {
+        Toast.info('No medicines to add.', 'Rx Applied');
+        return;
+      }
+
+      const mode      = this._boot.settings?.batch_selection_mode || 'Manual';
+      const warehouse = this._boot.settings?.default_warehouse || '';
+      let added = 0;
+      const skipped = [];
+
+      for (const it of items) {
+        try {
+          const itemData = await API.call(
+            'pharmacy_pos.pharmacy_pos.api.ocr_prescription.resolve_cart_item',
+            { item_code: it.item_code }
+          );
+          itemData.selected_uom = itemData.stock_uom || '';
+
+          let batch = null;
+          if (itemData.has_batch_no) {
+            try {
+              const batches = await API.call(
+                'pharmacy_pos.pharmacy_pos.api.stock.get_item_batches',
+                { item_code: it.item_code, warehouse }
+              );
+              if (batches?.length && mode === 'FEFO') batch = batches[0];
+            } catch (_) {}
+          }
+
+          const batchNo = batch?.batch_no || '';
+          const existing = this._cart.find(i => i.item_code === it.item_code && i.batch_no === batchNo);
+
+          // Stock-exceeded warning policy for the OCR cart-add flow:
+          //   * batch picked (FEFO)       → use that batch's qty — we know
+          //                                 exactly what's available.
+          //   * batched + no batch picked  → -1 (unknown). The cashier will
+          //                                 pick a batch later; the Complete
+          //                                 Sale check enforces stock then.
+          //   * non-batched item          → -1 (unknown). Bin-summed qty
+          //                                 regularly reads 0 even when batch
+          //                                 stock exists (inventory splits
+          //                                 between tabBin and tabBatch) and
+          //                                 showing "exceeds stock 0" on every
+          //                                 Rx-added item was being flagged
+          //                                 as a bug by cashiers.
+          const actualQty = batch ? Number(batch.qty ?? -1) : -1;
+
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            this._cart.push({
+              item_code:             itemData.item_code,
+              item_name:             itemData.item_name,
+              rate:                  Number(itemData.rate || 0),
+              base_rate:             Number(itemData.base_rate != null ? itemData.base_rate : itemData.rate || 0),
+              qty:                   1,
+              actual_qty:            actualQty,
+              stock_uom:             itemData.stock_uom || '',
+              uom_conversions:       itemData.uom_conversions || [],
+              selected_uom:          itemData.selected_uom || itemData.stock_uom || '',
+              requires_prescription: !!itemData.requires_prescription,
+              nearest_expiry_date:   batch?.expiry_date || itemData.nearest_expiry_date || '',
+              has_batch_no:          !!itemData.has_batch_no,
+              batch_no:              batchNo,
+              batch_id:              batch?.batch_id || batchNo,
+              batch_expiry:          batch?.expiry_date || '',
+            });
+          }
+          added++;
+        } catch (err) {
+          skipped.push(it.item_code);
+        }
+      }
+      this._renderCart();
+
+      if (added) Toast.success(`Added ${added} medicine${added !== 1 ? 's' : ''} to cart.`, 'Rx Applied');
+      if (skipped.length) {
+        Toast.warning(`Could not add: ${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? '…' : ''}`, 'Skipped');
       }
     },
 
@@ -12889,9 +14949,10 @@ const Pages = {
       c.querySelector('#posRectifyBtn').addEventListener('click', () => this._openRectifyModal());
       this._refreshRectifyBadge();
 
-      /* ── Previous sales history ── */
       c.querySelector('#posReceivePayBtn')?.addEventListener('click', () => this._openReceivePaymentModal());
-      c.querySelector('#posHistoryBtn').addEventListener('click', () => this._openPreviousSales());
+
+      /* ── Scan Rx (Prescription OCR) ── */
+      c.querySelector('#posScanRxBtn')?.addEventListener('click', () => this._openScanRx());
 
       /* ── Process return ── */
       c.querySelector('#posReturnBtnBottom')?.addEventListener('click', () => this._openReturnFlow());
@@ -13717,6 +15778,20 @@ const Pages = {
         Toast.warning(`No batch stock available for ${item.item_name}.`, 'No Stock');
         return;
       }
+      // Stock-elsewhere path: backend found no stock in the POS warehouse but
+      // other warehouses have inventory. Show the batch picker anyway so the
+      // cashier can see which warehouses hold it, with a clear warning.
+      const stockElsewhere = batches.every(b => b.stock_elsewhere);
+      if (stockElsewhere) {
+        const whs = Array.from(new Set(batches.flatMap(b => (b.warehouses || '').split(',').map(s => s.trim()).filter(Boolean))));
+        const whLabel = whs.length ? whs.join(', ') : 'another warehouse';
+        Toast.warning(
+          `${item.item_name} is in stock at: ${whLabel}. The current POS warehouse${warehouse ? ' (' + warehouse + ')' : ''} has none — transfer stock or switch warehouse.`,
+          'Stock in different warehouse'
+        );
+        this._showBatchPickerModal(item, batches);
+        return;
+      }
       if (mode === 'FEFO') {
         this._addToCartDirect(item, batches[0]);
         Toast.info(`Auto-selected batch ${batches[0].batch_id || batches[0].batch_no} (nearest expiry).`, 'FEFO');
@@ -13819,6 +15894,13 @@ const Pages = {
       if (!batches?.length) {
         Toast.warning(`No batch stock available for ${ci.item_name}.`, 'No Stock');
         return;
+      }
+      if (batches.every(b => b.stock_elsewhere)) {
+        const whs = Array.from(new Set(batches.flatMap(b => (b.warehouses || '').split(',').map(s => s.trim()).filter(Boolean))));
+        Toast.warning(
+          `${ci.item_name} stock is at: ${whs.join(', ') || 'another warehouse'}. The current POS warehouse${warehouse ? ' (' + warehouse + ')' : ''} has none.`,
+          'Stock in different warehouse'
+        );
       }
       this._showBatchPickerModal(ci, batches, (batch) => {
         this._cart[idx] = {
@@ -14218,302 +16300,6 @@ const Pages = {
       });
     },
 
-    /* ── Previous Sales ────────────────────────────────────────── */
-    _openPreviousSales() {
-      const sym      = this._boot.settings?.currency_symbol || '₨';
-      const today    = new Date().toISOString().slice(0,10);
-      const weekAgo  = new Date(Date.now() - 7*86400000).toISOString().slice(0,10);
-      let   filter   = 'today';
-      let   page     = 1;
-      const PAGE_SZ  = 15;
-      let   srch     = '';
-      let   stFilter = '';
-
-      const stateColor = s => {
-        if (s === 'Complete')   return 'success';
-        if (s === 'Cancelled')  return 'danger';
-        if (['Pending Pick','Picking'].includes(s))           return 'info';
-        if (['Pending Review','Reviewing'].includes(s))       return 'warning';
-        if (['Ready for Handover','Handover'].includes(s))    return 'info';
-        return 'neutral';
-      };
-
-      const wrap = document.createElement('div');
-
-      /* ── show list view ── */
-      const showList = () => {
-        if (Modal._title) Modal._title.innerHTML = `${icon('clock')} Previous Sales`;
-        if (Modal._footer) Modal._footer.innerHTML = '';
-
-        wrap.innerHTML = `
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">
-            <div style="display:flex;gap:6px">
-              ${['today','week','custom'].map(f => `
-                <button class="ph-filter-chip ${f===filter?'is-active':''}" data-pf="${f}">
-                  ${f==='today'?'Today':f==='week'?'This Week':'Custom'}
-                </button>`).join('')}
-            </div>
-            <div id="psCustomRange" style="${filter==='custom'?'display:flex':'display:none'};gap:6px;align-items:center;flex-wrap:wrap">
-              <input type="date" id="psFrom" class="ph-input ph-input-sm" value="${today}" style="width:128px" />
-              <span style="color:var(--ph-text-muted)">—</span>
-              <input type="date" id="psTo" class="ph-input ph-input-sm" value="${today}" style="width:128px" />
-              <button class="ph-btn ph-btn-primary ph-btn-sm" id="psApply">${icon('check')} Apply</button>
-            </div>
-            <select id="psStatus" class="ph-input ph-input-sm" style="width:170px">
-              <option value="">All Statuses</option>
-              ${['Complete','Cancelled','Pending Pick','Picking','Pending Review','Reviewing','Ready for Handover','Handover']
-                .map(s => `<option value="${s}" ${stFilter===s?'selected':''}>${s}</option>`).join('')}
-            </select>
-            <div style="flex:1;min-width:140px;position:relative">
-              <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.4;pointer-events:none">${icon('search')}</span>
-              <input type="search" id="psSearch" class="ph-input ph-input-sm"
-                value="${_escape(srch)}" placeholder="Order no. or customer…"
-                style="padding-left:30px;width:100%;box-sizing:border-box" />
-            </div>
-          </div>
-          <div id="psBody">
-            <div style="display:grid;place-items:center;height:180px"><div class="ph-spinner ph-spinner-lg"></div></div>
-          </div>
-          <div id="psPager" style="margin-top:8px"></div>`;
-
-        wrap.querySelectorAll('[data-pf]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            filter = btn.dataset.pf;
-            page   = 1;
-            const rng = wrap.querySelector('#psCustomRange');
-            rng.style.display = filter === 'custom' ? 'flex' : 'none';
-            wrap.querySelectorAll('[data-pf]').forEach(b => b.classList.toggle('is-active', b.dataset.pf===filter));
-            if (filter !== 'custom') loadList();
-          });
-        });
-        wrap.querySelector('#psApply')?.addEventListener('click', () => { page=1; loadList(); });
-        wrap.querySelector('#psStatus').addEventListener('change', e => { stFilter=e.target.value; page=1; loadList(); });
-        wrap.querySelector('#psSearch').addEventListener('keydown', e => {
-          if (e.key==='Enter') { srch=e.target.value.trim(); page=1; loadList(); }
-        });
-
-        loadList();
-      };
-
-      /* ── fetch + render list ── */
-      const loadList = async () => {
-        const body = wrap.querySelector('#psBody');
-        if (!body) return;
-        body.innerHTML = `<div style="display:grid;place-items:center;height:180px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
-
-        const t  = new Date().toISOString().slice(0,10);
-        let d1   = t, d2 = t;
-        if (filter==='week') { d1=weekAgo; d2=t; }
-        else if (filter==='custom') {
-          d1 = wrap.querySelector('#psFrom')?.value || t;
-          d2 = wrap.querySelector('#psTo')?.value   || t;
-        }
-
-        try {
-          const res    = await API.call('pharmacy_pos.pharmacy_pos.api.order.get_orders',
-            { page, page_size: PAGE_SZ, date_from: d1, date_to: d2, search: srch, status: stFilter });
-          const orders = res.orders || [];
-          const total  = res.total  || orders.length;
-
-          if (!orders.length) {
-            body.innerHTML = `
-              <div class="ph-empty" style="padding:32px">
-                ${icon('list','ph-empty-icon')}
-                <p class="ph-empty-title">No orders found</p>
-                <p class="ph-empty-desc">Try adjusting filters or the date range.</p>
-              </div>`;
-            wrap.querySelector('#psPager').innerHTML = '';
-            return;
-          }
-
-          const rows = orders.map(o => `
-            <tr class="ps-row" data-order="${_escape(o.name)}" style="cursor:pointer" tabindex="0">
-              <td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-sm)">${_escape(o.name)}</td>
-              <td style="font-size:var(--ph-text-sm);white-space:nowrap">${o.posting_date||'—'}</td>
-              <td style="max-width:140px">
-                ${o.customer_name
-                  ? `<span class="ph-truncate">${_escape(o.customer_name)}</span>`
-                  : `<span style="color:var(--ph-text-muted)">Walk-in</span>`}
-              </td>
-              <td style="font-size:var(--ph-text-sm)">${o.payment_method?_escape(o.payment_method):'—'}</td>
-              <td style="text-align:right;font-weight:600">${_formatCurrency(o.grand_total||0)}</td>
-              <td><span class="ph-pill ph-pill-${stateColor(o.workflow_state)}">${_escape(o.workflow_state||'—')}</span></td>
-              <td style="color:var(--ph-text-muted);text-align:right">${icon('chevron-right')}</td>
-            </tr>`).join('');
-
-          body.innerHTML = `
-            <table class="ph-table">
-              <thead><tr>
-                <th>Order</th><th>Date</th><th>Customer</th>
-                <th>Payment</th><th style="text-align:right">Total</th>
-                <th>Status</th><th></th>
-              </tr></thead>
-              <tbody>${rows}</tbody>
-            </table>`;
-
-          body.querySelectorAll('.ps-row').forEach(row => {
-            const open = () => showDetail(row.dataset.order);
-            row.addEventListener('click', open);
-            row.addEventListener('keydown', e => { if (e.key==='Enter') open(); });
-          });
-
-          const pager = wrap.querySelector('#psPager');
-          const totalPg = Math.ceil(total / PAGE_SZ);
-          if (totalPg <= 1) { pager.innerHTML = ''; return; }
-          const s = (page-1)*PAGE_SZ+1, e2 = Math.min(page*PAGE_SZ, total);
-          pager.innerHTML = `
-            <div class="ph-pagination">
-              <div class="ph-pagination-info">Showing ${s}–${e2} of ${total.toLocaleString()}</div>
-              <div class="ph-pagination-controls">
-                <button class="ph-page-btn" data-p="${page-1}" ${page<=1?'disabled':''}>${icon('chevron-left')}</button>
-                <button class="ph-page-btn is-active">${page}</button>
-                <button class="ph-page-btn" data-p="${page+1}" ${page>=totalPg?'disabled':''}>${icon('chevron-right')}</button>
-              </div>
-            </div>`;
-          pager.querySelectorAll('[data-p]').forEach(b => {
-            b.addEventListener('click', () => { if (!b.disabled) { page=parseInt(b.dataset.p); loadList(); } });
-          });
-
-        } catch (err) {
-          body.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:8px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
-        }
-      };
-
-      /* ── detail view (read-only) ── */
-      const showDetail = async (orderName) => {
-        if (Modal._title) Modal._title.innerHTML = `
-          <span style="display:inline-flex;align-items:center;gap:8px">
-            <button id="psBackBtn" class="ph-btn ph-btn-ghost ph-btn-sm">${icon('chevron-left')} Back</button>
-            Order Detail
-          </span>`;
-        if (Modal._footer) Modal._footer.innerHTML = '';
-        document.getElementById('psBackBtn')?.addEventListener('click', showList);
-
-        wrap.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
-        try {
-          const o  = await API.call('pharmacy_pos.pharmacy_pos.api.order.get_order_detail', { name: orderName });
-          const st = o.status || '';
-          const sc = stateColor(st);
-
-          wrap.innerHTML = `
-            <div class="ph-od-view">
-
-              <!-- Header strip -->
-              <div class="ph-od-header">
-                <div>
-                  <div class="ph-od-order-no">${_escape(o.name)}</div>
-                  <div class="ph-od-date">${icon('clock')} ${o.creation ? new Date(o.creation).toLocaleString('en-PK') : '—'}</div>
-                </div>
-                <span class="ph-pill ph-pill-${sc} ph-od-status-pill">${_escape(st)}</span>
-              </div>
-
-              <!-- Customer / patient row -->
-              <div class="ph-od-meta-row">
-                <div class="ph-od-meta-item">
-                  ${icon('user')}
-                  <span>${_escape(o.customer || 'Walk-in Customer')}</span>
-                </div>
-                ${o.patient_type && o.patient_type !== 'Normal' ? `
-                  <div class="ph-od-meta-item">
-                    ${icon('tag')}
-                    <span>${_escape(o.patient_type)}</span>
-                  </div>` : ''}
-                ${o.payment_method ? `
-                  <div class="ph-od-meta-item">
-                    ${icon('credit-card')}
-                    <span>${_escape(o.payment_method)}</span>
-                  </div>` : ''}
-              </div>
-
-              <!-- Items -->
-              <table class="ph-table ph-table-sm ph-od-items">
-                <thead><tr>
-                  <th>Medicine</th>
-                  <th style="text-align:center;width:70px">Qty</th>
-                  <th style="text-align:right;width:90px">Rate</th>
-                  <th style="text-align:right;width:100px">Amount</th>
-                </tr></thead>
-                <tbody>
-                  ${(o.items||[]).map(i=>`
-                    <tr>
-                      <td>
-                        <div style="font-weight:600;font-size:var(--ph-text-sm)">${_escape(i.item_name||i.item_code)}</div>
-                        ${i.item_code !== i.item_name ? `<div style="font-size:11px;color:var(--ph-text-muted);font-family:var(--ph-font-mono)">${_escape(i.item_code)}</div>` : ''}
-                      </td>
-                      <td style="text-align:center;font-weight:600">${i.qty}${i.uom ? ` <span style="font-size:10px;color:var(--ph-text-muted)">${_escape(i.uom)}</span>` : ''}</td>
-                      <td style="text-align:right">${_formatCurrency(i.rate||0)}</td>
-                      <td style="text-align:right;font-weight:600">${_formatCurrency(i.amount||(i.qty||0)*(i.rate||0))}</td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
-
-              <!-- Totals -->
-              <div class="ph-od-totals">
-                ${o.discount_amount ? `
-                  <div class="ph-od-total-row muted">
-                    <span>Discount</span><span>− ${_formatCurrency(o.discount_amount)}</span>
-                  </div>` : ''}
-                <div class="ph-od-total-row grand">
-                  <span>Grand Total</span><span>${sym} ${(o.grand_total||0).toFixed(2)}</span>
-                </div>
-                ${o.amount_paid ? `
-                  <div class="ph-od-total-row muted">
-                    <span>Paid</span><span>${_formatCurrency(o.amount_paid)}</span>
-                  </div>` : ''}
-                ${o.change_amount ? `
-                  <div class="ph-od-total-row muted">
-                    <span>Change</span><span>${_formatCurrency(o.change_amount)}</span>
-                  </div>` : ''}
-              </div>
-
-              <!-- Doctor info (if present) -->
-              ${o.doctor_name ? `
-                <div class="ph-od-section">
-                  <div class="ph-od-section-title">${icon('clipboard-check')} Prescription / Doctor</div>
-                  <div class="ph-od-fields">
-                    <div class="ph-od-field"><span>Doctor</span><strong>${_escape(o.doctor_name)}</strong></div>
-                    ${o.doctor_reg_no ? `<div class="ph-od-field"><span>PMDC Reg.</span><strong>${_escape(o.doctor_reg_no)}</strong></div>` : ''}
-                    ${o.doctor_phone  ? `<div class="ph-od-field"><span>Phone</span><strong>${_escape(o.doctor_phone)}</strong></div>`  : ''}
-                  </div>
-                </div>` : ''}
-
-              <!-- Notes (if present) -->
-              ${o.notes ? `
-                <div class="ph-od-section">
-                  <div class="ph-od-section-title">${icon('file-text')} Notes</div>
-                  <p style="font-size:var(--ph-text-sm);color:var(--ph-text-muted);margin:0;white-space:pre-wrap">${_escape(o.notes)}</p>
-                </div>` : ''}
-
-              <!-- Actions -->
-              <div class="ph-od-actions">
-                <button class="ph-btn ph-btn-secondary ph-btn-sm" id="psActPrint">${icon('file-text')} Print Receipt</button>
-                <button class="ph-btn ph-btn-secondary ph-btn-sm" id="psActThermal">${icon('barcode')} Thermal</button>
-                ${!o.is_return && o.status === 'Complete' && (o.returned_amount || 0) < (o.grand_total || 0)
-                  ? `<button class="ph-btn ph-btn-warning ph-btn-sm" id="psActReturn">${icon('rotate-ccw')} Return</button>`
-                  : (o.is_return
-                      ? `<span class="ph-pill ph-pill-warning" style="align-self:center">Return Order</span>`
-                      : (o.returned_amount >= o.grand_total && o.grand_total > 0
-                          ? `<span class="ph-pill ph-pill-success" style="align-self:center">${icon('check')} Fully Returned</span>`
-                          : ''))}
-              </div>
-            </div>`;
-
-          wrap.querySelector('#psActPrint')?.addEventListener('click', () => this._reprintModal(o));
-          wrap.querySelector('#psActThermal')?.addEventListener('click', () => this._reprintThermal(o));
-          wrap.querySelector('#psActReturn')?.addEventListener('click', () => {
-            Modal.close();
-            this._openReturnForOrder(o.name, o.customer);
-          });
-
-        } catch (err) {
-          wrap.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
-        }
-      };
-
-      Modal.open({ title: `${icon('clock')} Previous Sales`, body: wrap, size: 'xl' });
-      showList();
-    },
-
     _reprintModal(o) {
       const items = (o.items||[]).map(i => ({
         item_name: i.item_name || i.item_code,
@@ -14564,7 +16350,7 @@ const Pages = {
 
       /* step 1: order list */
       const showOrderList = () => {
-        if (Modal._title) Modal._title.innerHTML = `${icon('rotate-ccw')} Process Return`;
+        if (Modal._title) Modal._title.innerHTML = `${icon('rotate-ccw')} Return or Cancel`;
         wrap.innerHTML = `
           <div class="ret-filter-bar">
             <div class="ret-filter-period">
@@ -14614,26 +16400,34 @@ const Pages = {
             body.innerHTML = `
               <div class="ph-empty" style="padding:32px">
                 ${icon('rotate-ccw','ph-empty-icon')}
-                <p class="ph-empty-title">No returnable orders found</p>
-                <p class="ph-empty-desc">Only completed orders within 30 days are eligible for return.</p>
+                <p class="ph-empty-title">No actionable orders found</p>
+                <p class="ph-empty-desc">Orders from the last 30 days that can be returned or cancelled will appear here.</p>
               </div>`;
             if (wrap.querySelector('#posRetPager')) wrap.querySelector('#posRetPager').innerHTML = '';
             return;
           }
 
           const rows = orders.map(o => {
-            const returned = parseFloat(o.returned_amount || 0);
-            const grand    = parseFloat(o.grand_total || 0);
-            const fullyRet = returned > 0 && returned >= grand;
-            const partRet  = returned > 0 && returned < grand;
-            const badge    = fullyRet
-              ? `<span class="ph-pill ph-pill-success" style="margin-left:6px">Returned</span>`
-              : partRet
-              ? `<span class="ph-pill ph-pill-warning" style="margin-left:6px">Partial</span>`
-              : '';
+            const returned  = parseFloat(o.returned_amount || 0);
+            const grand     = parseFloat(o.grand_total || 0);
+            const fullyRet  = returned > 0 && returned >= grand;
+            const partRet   = returned > 0 && returned < grand;
+            // Pending = any non-Complete actionable state. These orders have no POS
+            // Invoice yet, so the only available action is Cancel.
+            const isPending = o.workflow_state && o.workflow_state !== 'Complete';
+            const badge = isPending
+              ? `<span class="ph-pill ph-pill-warning" style="margin-left:6px">${_escape(o.workflow_state)}</span>`
+              : fullyRet
+                ? `<span class="ph-pill ph-pill-success" style="margin-left:6px">Returned</span>`
+                : partRet
+                  ? `<span class="ph-pill ph-pill-warning" style="margin-left:6px">Partial</span>`
+                  : '';
             return `
               <tr class="pos-ret-row${fullyRet ? ' is-done' : ''}"
-                data-order="${_escape(o.name)}" data-customer="${_escape(o.customer_name || '')}"
+                data-order="${_escape(o.name)}"
+                data-customer="${_escape(o.customer_name || '')}"
+                data-pending="${isPending ? '1' : '0'}"
+                data-grand="${grand}"
                 style="cursor:${fullyRet ? 'default' : 'pointer'}" tabindex="0">
                 <td>
                   <span style="font-family:var(--ph-font-mono);font-weight:600;
@@ -14654,7 +16448,8 @@ const Pages = {
                     ? `<span style="color:var(--ph-text-muted);font-size:var(--ph-text-xs)">${icon('check')} Done</span>`
                     : `<span style="display:inline-flex;align-items:center;justify-content:center;
                         width:26px;height:26px;border-radius:50%;
-                        background:rgba(99,102,241,.1);color:#6366f1">${icon('chevron-right')}</span>`}
+                        background:${isPending ? 'rgba(239,68,68,.12)' : 'rgba(99,102,241,.1)'};
+                        color:${isPending ? '#dc2626' : '#6366f1'}">${icon(isPending ? 'x-circle' : 'chevron-right')}</span>`}
                 </td>
               </tr>`;
           }).join('');
@@ -14669,7 +16464,9 @@ const Pages = {
             </table>`;
 
           body.querySelectorAll('.pos-ret-row:not(.is-done)').forEach(row => {
-            const open = () => showItemSelect(row.dataset.order, row.dataset.customer);
+            const open = row.dataset.pending === '1'
+              ? () => showCancelOnly(row.dataset.order, row.dataset.customer, parseFloat(row.dataset.grand) || 0)
+              : () => showItemSelect(row.dataset.order, row.dataset.customer);
             row.addEventListener('click', open);
             row.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
           });
@@ -14695,7 +16492,25 @@ const Pages = {
         }
       };
 
-      /* step 2: item selection */
+      /* step 2a: cancel-only path for Pending orders (nothing to return) */
+      const showCancelOnly = (orderName, customer, grandTotal) => {
+        if (Modal._title) Modal._title.innerHTML = `
+          <span style="display:inline-flex;align-items:center;gap:8px">
+            <button id="posRetBackBtn" class="ph-btn ph-btn-ghost ph-btn-sm">${icon('chevron-left')} Back</button>
+            Cancel — ${_escape(orderName)}
+          </span>`;
+        setTimeout(() => {
+          document.getElementById('posRetBackBtn')?.addEventListener('click', showOrderList);
+        }, 0);
+        wrap.innerHTML = this._renderCancelConfirmHTML({
+          orderName, customer, orderTotal: grandTotal, sym,
+        });
+        // Back from the confirm panel returns to the order list (there is no
+        // intermediate item-select for pending orders).
+        this._bindCancelConfirmStep(wrap, orderName, showOrderList);
+      };
+
+      /* step 2b: item selection (Complete orders) */
       const showItemSelect = async (orderName, customer) => {
         if (Modal._title) Modal._title.innerHTML = `
           <span style="display:inline-flex;align-items:center;gap:8px">
@@ -14711,7 +16526,10 @@ const Pages = {
         try {
           const result = await API.call('pharmacy_pos.pharmacy_pos.api.returns.get_order_items_for_return',
             { order_name: orderName });
-          const items  = Array.isArray(result) ? result : (result.items || []);
+          const items          = Array.isArray(result) ? result : (result.items || []);
+          const closingState   = (result && !Array.isArray(result)) ? result.closing_state   : 'none';
+          const consolidatedSI = (result && !Array.isArray(result)) ? result.consolidated_si : '';
+          const hasReturns     = (result && !Array.isArray(result)) ? !!result.has_returns   : false;
 
           if (!items.length) {
             wrap.innerHTML = `
@@ -14725,123 +16543,24 @@ const Pages = {
             return;
           }
 
-          wrap.innerHTML = `
-            <div class="ret-order-banner">
-              ${icon('info')}
-              <strong>${_escape(orderName)}</strong>
-              ${customer ? `<span style="opacity:.4">·</span> ${_escape(customer)}` : ''}
-              <span style="opacity:.4">·</span> Enter the quantity to return for each item.
-            </div>
-            <div class="ph-table-wrap" style="max-height:260px;overflow-y:auto;margin-bottom:14px">
-              <table class="ph-table ph-table-sm">
-                <thead><tr>
-                  <th>Item</th>
-                  <th style="text-align:right;width:65px">Sold</th>
-                  <th style="text-align:right;width:80px">Returnable</th>
-                  <th style="text-align:right;width:95px">Return Qty</th>
-                  <th style="text-align:right;width:90px">Rate</th>
-                </tr></thead>
-                <tbody>
-                  ${items.map((it, idx) => `
-                    <tr>
-                      <td>
-                        <div style="font-weight:600;font-size:var(--ph-text-sm)">${_escape(it.item_name || it.item_code)}</div>
-                        ${it.dosage_form ? `<span class="ph-pill ph-pill-neutral" style="font-size:10px;padding:1px 5px">${_escape(it.dosage_form)}</span>` : ''}
-                      </td>
-                      <td style="text-align:right;color:var(--ph-text-muted)">${it.qty}</td>
-                      <td style="text-align:right;font-weight:700;color:var(--ph-primary)">${it.returnable_qty}</td>
-                      <td style="text-align:right">
-                        <input type="number" class="ph-input ph-input-sm pos-ret-qty"
-                          data-idx="${idx}"
-                          data-item="${_escape(it.item_code)}"
-                          data-name="${_escape(it.item_name || it.item_code)}"
-                          data-max="${it.returnable_qty}"
-                          data-rate="${it.rate || 0}"
-                          min="0" max="${it.returnable_qty}" value="0"
-                          style="width:72px;text-align:right" />
-                      </td>
-                      <td style="text-align:right">${_formatCurrency(it.rate || 0, sym)}</td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
-            <div class="ph-form-group">
-              <label class="ph-label">Reason for Return <span style="color:var(--ph-danger)">*</span></label>
-              <textarea id="posRetReason" class="ph-input" rows="2"
-                placeholder="e.g. Wrong medicine, patient reaction, expired stock, customer request…"
-                style="resize:vertical"></textarea>
-            </div>
-            <div class="ret-total-bar">
-              <div class="ret-total-group">
-                <span class="ret-total-label">Refund Total</span>
-                <strong id="posRetTotal" class="ret-total-amount">${_formatCurrency(0, sym)}</strong>
-              </div>
-              <div class="ret-action-bar">
-                <button class="ph-btn ph-btn-secondary ph-btn-sm" id="posRetBack3">
-                  ${icon('chevron-left')} Back
-                </button>
-                <button class="ph-btn ph-btn-primary" id="posRetConfirm">
-                  ${icon('check-circle')} Process Return
-                </button>
-              </div>
-            </div>`;
+          wrap.innerHTML = this._renderReturnItemSelectHTML({
+            scope: 'a',
+            orderName, customer, items, sym,
+            closingState, consolidatedSI, hasReturns,
+          });
 
           wrap.querySelector('#posRetBack3')?.addEventListener('click', showOrderList);
-
-          /* live refund total */
-          wrap.querySelectorAll('.pos-ret-qty').forEach(inp => {
-            inp.addEventListener('focus', () => inp.select());
-            inp.addEventListener('input', () => {
-              const max = parseFloat(inp.dataset.max) || 0;
-              let v = parseFloat(inp.value) || 0;
-              if (v > max) { inp.value = max; v = max; }
-              if (v < 0)   { inp.value = 0;   v = 0; }
-              let total = 0;
-              wrap.querySelectorAll('.pos-ret-qty').forEach(i => {
-                total += (parseFloat(i.value) || 0) * (parseFloat(i.dataset.rate) || 0);
-              });
-              const el = document.getElementById('posRetTotal');
-              if (el) el.textContent = _formatCurrency(total, sym);
-            });
-          });
-
-          /* confirm */
-          wrap.querySelector('#posRetConfirm')?.addEventListener('click', async () => {
-            const reason = document.getElementById('posRetReason')?.value?.trim();
-            if (!reason) { Toast.error('Please enter a reason for the return.', 'Reason required'); return; }
-            const returnItems = [];
-            wrap.querySelectorAll('.pos-ret-qty').forEach(inp => {
-              const qty = parseFloat(inp.value) || 0;
-              if (qty > 0) returnItems.push({
-                item_code: inp.dataset.item,
-                item_name: inp.dataset.name,
-                qty,
-                rate: parseFloat(inp.dataset.rate || 0),
-              });
-            });
-            if (!returnItems.length) { Toast.error('Enter a return quantity for at least one item.'); return; }
-
-            const btn = wrap.querySelector('#posRetConfirm');
-            btn.disabled = true;
-            btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Processing…`;
-            try {
-              const ret = await API.call('pharmacy_pos.pharmacy_pos.api.returns.create_return',
-                { order_name: orderName, items: returnItems, reason });
-              Modal.close();
-              this._showReturnReceipt(ret, orderName, returnItems, customer, sym);
-            } catch (err) {
-              Toast.error(err.message || 'Failed to process return.');
-              btn.disabled = false;
-              btn.innerHTML = `${icon('check-circle')} Process Return`;
-            }
-          });
+          // Rerender callback is used by the Cancel confirm step's Back button to
+          // return the user to the item-select view without losing context.
+          const rerender = () => showItemSelect(orderName, customer);
+          this._bindReturnItemSelect(wrap, 'a', orderName, customer, sym, rerender);
 
         } catch (err) {
           wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:12px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
         }
       };
 
-      Modal.open({ title: `${icon('rotate-ccw')} Process Return`, body: wrap, size: 'lg' });
+      Modal.open({ title: `${icon('rotate-ccw')} Return or Cancel`, body: wrap, size: 'lg' });
       showOrderList();
     },
 
@@ -14857,7 +16576,10 @@ const Pages = {
         try {
           const result = await API.call('pharmacy_pos.pharmacy_pos.api.returns.get_order_items_for_return',
             { order_name: orderName });
-          const items  = Array.isArray(result) ? result : (result.items || []);
+          const items          = Array.isArray(result) ? result : (result.items || []);
+          const closingState   = (result && !Array.isArray(result)) ? result.closing_state   : 'none';
+          const consolidatedSI = (result && !Array.isArray(result)) ? result.consolidated_si : '';
+          const hasReturns     = (result && !Array.isArray(result)) ? !!result.has_returns   : false;
 
           if (!items.length) {
             wrap.innerHTML = `
@@ -14867,109 +16589,15 @@ const Pages = {
             return;
           }
 
-          wrap.innerHTML = `
-            <div class="ret-order-banner">
-              ${icon('info')}
-              <strong>${_escape(orderName)}</strong>
-              ${customer ? `<span style="opacity:.4">·</span> ${_escape(customer)}` : ''}
-              <span style="opacity:.4">·</span> Enter the quantity to return for each item.
-            </div>
-            <div class="ph-table-wrap" style="max-height:260px;overflow-y:auto;margin-bottom:14px">
-              <table class="ph-table ph-table-sm">
-                <thead><tr>
-                  <th>Item</th>
-                  <th style="text-align:right;width:65px">Sold</th>
-                  <th style="text-align:right;width:80px">Returnable</th>
-                  <th style="text-align:right;width:95px">Return Qty</th>
-                  <th style="text-align:right;width:90px">Rate</th>
-                </tr></thead>
-                <tbody>
-                  ${items.map((it, idx) => `
-                    <tr>
-                      <td>
-                        <div style="font-weight:600;font-size:var(--ph-text-sm)">${_escape(it.item_name || it.item_code)}</div>
-                        ${it.dosage_form ? `<span class="ph-pill ph-pill-neutral" style="font-size:10px;padding:1px 5px">${_escape(it.dosage_form)}</span>` : ''}
-                      </td>
-                      <td style="text-align:right;color:var(--ph-text-muted)">${it.qty}</td>
-                      <td style="text-align:right;font-weight:700;color:var(--ph-primary)">${it.returnable_qty}</td>
-                      <td style="text-align:right">
-                        <input type="number" class="ph-input ph-input-sm pos-ret-qty-b"
-                          data-idx="${idx}"
-                          data-item="${_escape(it.item_code)}"
-                          data-name="${_escape(it.item_name || it.item_code)}"
-                          data-max="${it.returnable_qty}"
-                          data-rate="${it.rate || 0}"
-                          min="0" max="${it.returnable_qty}" value="0"
-                          style="width:72px;text-align:right" />
-                      </td>
-                      <td style="text-align:right">${_formatCurrency(it.rate || 0, sym)}</td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
-            <div class="ph-form-group">
-              <label class="ph-label">Reason for Return <span style="color:var(--ph-danger)">*</span></label>
-              <textarea id="posRetReasonB" class="ph-input" rows="2"
-                placeholder="e.g. Wrong medicine, patient reaction, expired stock, customer request…"
-                style="resize:vertical"></textarea>
-            </div>
-            <div class="ret-total-bar">
-              <div class="ret-total-group">
-                <span class="ret-total-label">Refund Total</span>
-                <strong id="posRetTotalB" class="ret-total-amount">${_formatCurrency(0, sym)}</strong>
-              </div>
-              <div class="ret-action-bar">
-                <button class="ph-btn ph-btn-primary" id="posRetConfirmB">
-                  ${icon('check-circle')} Process Return
-                </button>
-              </div>
-            </div>`;
-
-          wrap.querySelectorAll('.pos-ret-qty-b').forEach(inp => {
-            inp.addEventListener('focus', () => inp.select());
-            inp.addEventListener('input', () => {
-              const max = parseFloat(inp.dataset.max) || 0;
-              let v = parseFloat(inp.value) || 0;
-              if (v > max) { inp.value = max; v = max; }
-              if (v < 0)   { inp.value = 0;   v = 0; }
-              let total = 0;
-              wrap.querySelectorAll('.pos-ret-qty-b').forEach(i => {
-                total += (parseFloat(i.value) || 0) * (parseFloat(i.dataset.rate) || 0);
-              });
-              const el = document.getElementById('posRetTotalB');
-              if (el) el.textContent = _formatCurrency(total, sym);
-            });
+          wrap.innerHTML = this._renderReturnItemSelectHTML({
+            scope: 'b',
+            orderName, customer, items, sym,
+            closingState, consolidatedSI, hasReturns,
+            hideBack: true,
           });
 
-          wrap.querySelector('#posRetConfirmB')?.addEventListener('click', async () => {
-            const reason = document.getElementById('posRetReasonB')?.value?.trim();
-            if (!reason) { Toast.error('Please enter a reason for the return.', 'Reason required'); return; }
-            const returnItems = [];
-            wrap.querySelectorAll('.pos-ret-qty-b').forEach(inp => {
-              const qty = parseFloat(inp.value) || 0;
-              if (qty > 0) returnItems.push({
-                item_code: inp.dataset.item,
-                item_name: inp.dataset.name,
-                qty,
-                rate: parseFloat(inp.dataset.rate || 0),
-              });
-            });
-            if (!returnItems.length) { Toast.error('Enter a return quantity for at least one item.'); return; }
-
-            const btn = wrap.querySelector('#posRetConfirmB');
-            btn.disabled = true;
-            btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Processing…`;
-            try {
-              const ret = await API.call('pharmacy_pos.pharmacy_pos.api.returns.create_return',
-                { order_name: orderName, items: returnItems, reason });
-              Modal.close();
-              this._showReturnReceipt(ret, orderName, returnItems, customer, sym);
-            } catch (err) {
-              Toast.error(err.message || 'Failed to process return.');
-              btn.disabled = false;
-              btn.innerHTML = `${icon('check-circle')} Process Return`;
-            }
-          });
+          const rerender = () => showItemSelect();
+          this._bindReturnItemSelect(wrap, 'b', orderName, customer, sym, rerender);
 
         } catch (err) {
           wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:12px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
@@ -14978,6 +16606,331 @@ const Pages = {
 
       Modal.open({ title: `${icon('rotate-ccw')} Return — ${_escape(orderName)}`, body: wrap, size: 'lg' });
       showItemSelect();
+    },
+
+    /* Shared HTML for the item-selection step of both POS return flows. */
+    _renderReturnItemSelectHTML({ scope, orderName, customer, items, sym, closingState, consolidatedSI, hasReturns, hideBack }) {
+      const qtyClass = scope === 'a' ? 'pos-ret-qty' : 'pos-ret-qty-b';
+      const totalId  = scope === 'a' ? 'posRetTotal'  : 'posRetTotalB';
+      const countId  = scope === 'a' ? 'posRetCount'  : 'posRetCountB';
+      const confirmId = scope === 'a' ? 'posRetConfirm' : 'posRetConfirmB';
+      const reasonId  = scope === 'a' ? 'posRetReason'  : 'posRetReasonB';
+      // Cancel Order is only offered inside the item-select footer when the POS
+      // session is still open AND no returns have been raised yet. Backend's
+      // order.cancel_order enforces the same guards; this just hides the button
+      // when it would be rejected.
+      const canCancel = (closingState === 'before_closing') && !hasReturns;
+
+      let flowBanner = '';
+      if (closingState === 'before_closing') {
+        flowBanner = `
+          <div class="pos-ret-flow-banner is-open">
+            ${icon('info')}
+            <div><strong>POS session is open.</strong> Return will be recorded as a <strong>POS Invoice return</strong> and consolidated into a credit note when the session closes.</div>
+          </div>`;
+      } else if (closingState === 'after_closing') {
+        flowBanner = `
+          <div class="pos-ret-flow-banner is-closed">
+            ${icon('alert-triangle')}
+            <div><strong>POS session already closed.</strong> Return will be recorded as a <strong>Sales Invoice credit note</strong>${consolidatedSI ? ` against <span class="pos-ret-flow-ref">${_escape(consolidatedSI)}</span>` : ''}. Stock reverses immediately; refund posts to the same payment channel.</div>
+          </div>`;
+      } else if (closingState === 'credit_sale') {
+        flowBanner = `
+          <div class="pos-ret-flow-banner is-credit">
+            ${icon('info')}
+            <div><strong>Credit sale.</strong> Return will be recorded as a <strong>Sales Invoice credit note</strong> and reduce the customer's receivable.</div>
+          </div>`;
+      }
+
+      const itemRows = items.map((it, idx) => {
+        const maxQ = parseFloat(it.returnable_qty) || 0;
+        const rate = parseFloat(it.rate) || 0;
+        const metaBits = [];
+        if (it.dosage_form)  metaBits.push(`<span class="pos-ret-meta-tag">${_escape(it.dosage_form)}</span>`);
+        if (it.generic_name) metaBits.push(`<span>${_escape(it.generic_name)}</span>`);
+        if (it.batch_no)     metaBits.push(`<span>Batch ${_escape(it.batch_no)}</span>`);
+        metaBits.push(`<span>${_formatCurrency(rate, sym)} ea</span>`);
+        return `
+          <div class="pos-ret-item" data-idx="${idx}">
+            <div class="pos-ret-item-main">
+              <h4 class="pos-ret-item-name">${_escape(it.item_name || it.item_code)}</h4>
+              <div class="pos-ret-item-meta">${metaBits.join('<span style="opacity:.3">·</span>')}</div>
+              <div class="pos-ret-item-stats">
+                <div class="pos-ret-stat">
+                  <span class="pos-ret-stat-label">Sold</span>
+                  <span class="pos-ret-stat-value">${it.qty}</span>
+                </div>
+                <div class="pos-ret-stat is-returnable">
+                  <span class="pos-ret-stat-label">Returnable</span>
+                  <span class="pos-ret-stat-value">${it.returnable_qty}</span>
+                </div>
+              </div>
+            </div>
+            <div class="pos-ret-item-aside">
+              <div class="pos-ret-stepper">
+                <button type="button" class="pos-ret-stepper-btn pos-ret-dec" aria-label="Decrease" disabled>−</button>
+                <input type="number" class="pos-ret-stepper-input ${qtyClass}"
+                  data-idx="${idx}"
+                  data-item="${_escape(it.item_code)}"
+                  data-name="${_escape(it.item_name || it.item_code)}"
+                  data-max="${maxQ}"
+                  data-rate="${rate}"
+                  min="0" max="${maxQ}" value="0" inputmode="numeric" />
+                <button type="button" class="pos-ret-stepper-btn pos-ret-inc" aria-label="Increase">+</button>
+              </div>
+              <div class="pos-ret-item-amount" data-amount-for="${idx}">${_formatCurrency(0, sym)}</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      return `
+        ${flowBanner}
+        <div class="pos-ret-order-pill">
+          ${icon('info')}
+          <span class="ph-mono">${_escape(orderName)}</span>
+          ${customer ? `<span class="pos-ret-order-pill-sep">·</span><span>${_escape(customer)}</span>` : ''}
+          <span class="pos-ret-order-pill-sep">·</span>
+          <span>${items.length} item${items.length !== 1 ? 's' : ''} returnable</span>
+        </div>
+        <div class="pos-ret-items">${itemRows}</div>
+        <div class="pos-ret-reason-section">
+          <div class="pos-ret-reason-header">
+            <span class="pos-ret-reason-label">Reason for Return<span class="pos-ret-reason-req">*</span></span>
+          </div>
+          <div class="pos-ret-reason-chips">
+            <button type="button" class="pos-ret-chip" data-reason="Wrong medicine dispensed">Wrong medicine</button>
+            <button type="button" class="pos-ret-chip" data-reason="Patient reaction / adverse effect">Patient reaction</button>
+            <button type="button" class="pos-ret-chip" data-reason="Expired or damaged stock">Expired / damaged</button>
+            <button type="button" class="pos-ret-chip" data-reason="Customer request / cancellation">Customer request</button>
+            <button type="button" class="pos-ret-chip" data-reason="Billing error">Billing error</button>
+          </div>
+          <textarea id="${reasonId}" class="pos-ret-reason-input"
+            placeholder="Describe the reason for return…"></textarea>
+        </div>
+        <div class="pos-ret-footer">
+          <div class="pos-ret-footer-summary">
+            <span class="pos-ret-footer-count"><span id="${countId}">0</span> item<span class="pos-ret-count-s">s</span> · Refund Total</span>
+            <strong id="${totalId}" class="pos-ret-footer-total">${_formatCurrency(0, sym)}</strong>
+          </div>
+          <div class="pos-ret-footer-actions">
+            ${hideBack ? '' : `<button class="ph-btn ph-btn-secondary" id="posRetBack3">${icon('chevron-left')} Back</button>`}
+            ${canCancel ? `<button class="ph-btn ph-btn-danger" id="posCancelOrderBtn" title="Void the sale — reverses stock + payment">${icon('x-circle')} Cancel Order</button>` : ''}
+            <button class="ph-btn ph-btn-primary pos-ret-confirm-btn" id="${confirmId}" disabled>
+              ${icon('check-circle')} Process Return
+            </button>
+          </div>
+        </div>`;
+    },
+
+    /* Shared handlers (stepper, chips, submit) for the return item-selection step. */
+    _bindReturnItemSelect(wrap, scope, orderName, customer, sym, rerender) {
+      const qtySel    = scope === 'a' ? '.pos-ret-qty' : '.pos-ret-qty-b';
+      const totalId   = scope === 'a' ? 'posRetTotal'  : 'posRetTotalB';
+      const countId   = scope === 'a' ? 'posRetCount'  : 'posRetCountB';
+      const confirmId = scope === 'a' ? 'posRetConfirm' : 'posRetConfirmB';
+      const reasonId  = scope === 'a' ? 'posRetReason'  : 'posRetReasonB';
+
+      const recalc = () => {
+        let total = 0, count = 0;
+        wrap.querySelectorAll(qtySel).forEach(i => {
+          const q    = parseFloat(i.value) || 0;
+          const rate = parseFloat(i.dataset.rate) || 0;
+          total += q * rate;
+          if (q > 0) count++;
+          const row = i.closest('.pos-ret-item');
+          if (row) {
+            row.classList.toggle('is-active', q > 0);
+            const amtEl = row.querySelector('[data-amount-for]');
+            if (amtEl) amtEl.textContent = _formatCurrency(q * rate, sym);
+            const dec = row.querySelector('.pos-ret-dec');
+            const inc = row.querySelector('.pos-ret-inc');
+            const max = parseFloat(i.dataset.max) || 0;
+            if (dec) dec.disabled = q <= 0;
+            if (inc) { inc.disabled = q >= max; inc.classList.toggle('is-max', q >= max); }
+          }
+        });
+        const totalEl = document.getElementById(totalId);
+        const countEl = document.getElementById(countId);
+        const confirmBtn = document.getElementById(confirmId);
+        if (totalEl) totalEl.textContent = _formatCurrency(total, sym);
+        if (countEl) countEl.textContent = count;
+        wrap.querySelectorAll('.pos-ret-count-s').forEach(s => s.style.display = count === 1 ? 'none' : 'inline');
+        if (confirmBtn) confirmBtn.disabled = count === 0;
+      };
+
+      wrap.querySelectorAll(qtySel).forEach(inp => {
+        inp.addEventListener('focus', () => inp.select());
+        inp.addEventListener('input', () => {
+          const max = parseFloat(inp.dataset.max) || 0;
+          let v = parseFloat(inp.value);
+          if (isNaN(v) || v < 0) v = 0;
+          if (v > max) v = max;
+          inp.value = v;
+          recalc();
+        });
+      });
+
+      wrap.querySelectorAll('.pos-ret-item').forEach(row => {
+        const inp = row.querySelector(qtySel);
+        if (!inp) return;
+        const max = parseFloat(inp.dataset.max) || 0;
+        row.querySelector('.pos-ret-dec')?.addEventListener('click', () => {
+          const v = Math.max(0, (parseFloat(inp.value) || 0) - 1);
+          inp.value = v; recalc();
+        });
+        row.querySelector('.pos-ret-inc')?.addEventListener('click', () => {
+          const v = Math.min(max, (parseFloat(inp.value) || 0) + 1);
+          inp.value = v; recalc();
+        });
+      });
+
+      wrap.querySelectorAll('.pos-ret-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const ta = document.getElementById(reasonId);
+          if (!ta) return;
+          const already = chip.classList.contains('is-active');
+          wrap.querySelectorAll('.pos-ret-chip').forEach(c => c.classList.remove('is-active'));
+          if (already) {
+            ta.value = '';
+          } else {
+            chip.classList.add('is-active');
+            ta.value = chip.dataset.reason || '';
+          }
+          ta.focus();
+        });
+      });
+
+      document.getElementById(confirmId)?.addEventListener('click', async () => {
+        const reason = document.getElementById(reasonId)?.value?.trim();
+        if (!reason) { Toast.error('Please enter a reason for the return.', 'Reason required'); return; }
+        const returnItems = [];
+        wrap.querySelectorAll(qtySel).forEach(inp => {
+          const qty = parseFloat(inp.value) || 0;
+          if (qty > 0) returnItems.push({
+            item_code: inp.dataset.item,
+            item_name: inp.dataset.name,
+            qty,
+            rate: parseFloat(inp.dataset.rate || 0),
+          });
+        });
+        if (!returnItems.length) { Toast.error('Enter a return quantity for at least one item.'); return; }
+
+        const btn = document.getElementById(confirmId);
+        btn.disabled = true;
+        btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Processing…`;
+        try {
+          const ret = await API.call('pharmacy_pos.pharmacy_pos.api.returns.create_return',
+            { order_name: orderName, items: returnItems, reason });
+          Modal.close();
+          this._showReturnReceipt(ret, orderName, returnItems, customer, sym);
+        } catch (err) {
+          Toast.error(err.message || 'Failed to process return.');
+          btn.disabled = false;
+          btn.innerHTML = `${icon('check-circle')} Process Return`;
+        }
+      });
+
+      // Cancel Order → swap the body for the inline confirm step. Only wired when
+      // the button is rendered (closingState=before_closing && !hasReturns).
+      document.getElementById('posCancelOrderBtn')?.addEventListener('click', () => {
+        const orderTotal = Array.from(wrap.querySelectorAll(qtySel)).reduce((s, inp) => {
+          return s + (parseFloat(inp.dataset.max) || 0) * (parseFloat(inp.dataset.rate) || 0);
+        }, 0);
+        wrap.innerHTML = this._renderCancelConfirmHTML({ orderName, customer, orderTotal, sym });
+        this._bindCancelConfirmStep(wrap, orderName, rerender);
+      });
+
+      recalc();
+    },
+
+    /* Inline confirm step for Cancel Order. Rendered in place of the item-select
+       body when the cashier clicks Cancel Order from the footer. Reuses existing
+       pos-ret-* styles for visual consistency with the return flow. */
+    _renderCancelConfirmHTML({ orderName, customer, orderTotal, sym }) {
+      return `
+        <div class="pos-ret-flow-banner is-closed">
+          ${icon('alert-triangle')}
+          <div>
+            <strong>Cancel order ${_escape(orderName)}?</strong>
+            This voids the submitted POS Invoice — stock is returned to the warehouse and the recorded payment is reversed. This action cannot be undone.
+          </div>
+        </div>
+        <div class="pos-ret-order-pill">
+          ${icon('info')}
+          <span class="ph-mono">${_escape(orderName)}</span>
+          ${customer ? `<span class="pos-ret-order-pill-sep">·</span><span>${_escape(customer)}</span>` : ''}
+          <span class="pos-ret-order-pill-sep">·</span>
+          <span>Full void — all items &amp; payment</span>
+        </div>
+        <div class="pos-ret-reason-section">
+          <div class="pos-ret-reason-header">
+            <span class="pos-ret-reason-label">Reason for cancellation<span class="pos-ret-reason-req">*</span></span>
+          </div>
+          <div class="pos-ret-reason-chips">
+            <button type="button" class="pos-ret-chip" data-reason="Customer changed mind">Customer changed mind</button>
+            <button type="button" class="pos-ret-chip" data-reason="Billing error">Billing error</button>
+            <button type="button" class="pos-ret-chip" data-reason="Wrong items billed">Wrong items</button>
+            <button type="button" class="pos-ret-chip" data-reason="Duplicate sale">Duplicate sale</button>
+            <button type="button" class="pos-ret-chip" data-reason="Payment issue">Payment issue</button>
+          </div>
+          <textarea id="posCancelReason" class="pos-ret-reason-input"
+            placeholder="Describe the reason for cancellation…"></textarea>
+        </div>
+        <div class="pos-ret-footer">
+          <div class="pos-ret-footer-summary">
+            <span class="pos-ret-footer-count">Order Total</span>
+            <strong class="pos-ret-footer-total" style="color:var(--ph-danger)">- ${_formatCurrency(orderTotal, sym)}</strong>
+          </div>
+          <div class="pos-ret-footer-actions">
+            <button class="ph-btn ph-btn-secondary" id="posCancelBack">${icon('chevron-left')} Back</button>
+            <button class="ph-btn ph-btn-danger pos-ret-confirm-btn" id="posCancelConfirmBtn" disabled>
+              ${icon('x-circle')} Confirm Cancel
+            </button>
+          </div>
+        </div>`;
+    },
+
+    _bindCancelConfirmStep(wrap, orderName, rerender) {
+      const chips      = wrap.querySelectorAll('.pos-ret-chip');
+      const ta         = wrap.querySelector('#posCancelReason');
+      const confirmBtn = wrap.querySelector('#posCancelConfirmBtn');
+      const backBtn    = wrap.querySelector('#posCancelBack');
+
+      const refreshBtn = () => { confirmBtn.disabled = !ta.value.trim(); };
+
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const already = chip.classList.contains('is-active');
+          chips.forEach(c => c.classList.remove('is-active'));
+          if (already) { ta.value = ''; }
+          else { chip.classList.add('is-active'); ta.value = chip.dataset.reason || ''; }
+          ta.focus();
+          refreshBtn();
+        });
+      });
+      ta.addEventListener('input', refreshBtn);
+
+      // Back returns to the item-select view via the parent-supplied rerender,
+      // which re-fetches order items so the view is always fresh (e.g. in case
+      // another device returned something in the meantime).
+      backBtn?.addEventListener('click', () => { if (typeof rerender === 'function') rerender(); });
+
+      confirmBtn?.addEventListener('click', async () => {
+        const reason = ta.value.trim();
+        if (!reason) return;
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Cancelling…`;
+        try {
+          await API.call('pharmacy_pos.pharmacy_pos.api.order.cancel_order',
+            { name: orderName, reason });
+          Modal.close();
+          Toast.success(`Order ${orderName} cancelled.`);
+        } catch (err) {
+          Toast.error(err.message || 'Failed to cancel order.', 'Cancel Failed');
+          confirmBtn.disabled = false;
+          confirmBtn.innerHTML = `${icon('x-circle')} Confirm Cancel`;
+        }
+      });
     },
 
     _showReturnReceipt(ret, originalOrder, returnItems, customer, sym) {
@@ -15679,18 +17632,8 @@ const Pages = {
       this._activeOrder = null;
       this._scannedItems = {};
       this._payAtPick = boot.settings?.payment_collection_desk === 'Pick';
+      this._enabled   = boot.settings?.enable_pick_desk !== false;
       DeskHistory.initState(this);
-
-      if (boot.settings && boot.settings.enable_pick_desk === false) {
-        container.innerHTML = `
-          <div class="ph-page-header"><div>
-            <h1 class="ph-page-title">${icon('package')} Pick Desk</h1>
-          </div></div>
-          <div class="ph-alert ph-alert-warning" style="margin-top:var(--ph-space-4)">
-            ${icon('alert-triangle')} Pick Desk is disabled. Enable it in Settings → Workflow Configuration.
-          </div>`;
-        return;
-      }
 
       container.innerHTML = `
         <div class="ph-page-header">
@@ -15702,6 +17645,7 @@ const Pages = {
             <button class="ph-btn ph-btn-info ph-btn-sm" id="pickRefresh">${icon('refresh-cw')} Refresh</button>
           </div>
         </div>
+        <div id="pickDisabledBannerSlot"></div>
         <div id="pickDeskLayout" style="display:flex;gap:16px;margin-top:var(--ph-space-4);min-height:500px;align-items:flex-start">
           ${DeskHistory.leftPanelHTML('pick', '<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>')}
           <div id="pickActivePanel" style="flex:1;min-width:0">
@@ -15750,6 +17694,7 @@ const Pages = {
           ? `${count} order${count !== 1 ? 's' : ''} pending · auto-refreshes every ${this._pollInterval}s`
           : `No pending orders · auto-refreshes every ${this._pollInterval}s`;
         DeskHistory.updateQueueBadge(this, count);
+        this._renderDisabledBanner(count);
         this._renderQueue(orders);
         if (this._activeOrder) {
           const still = orders.find(o => o.name === this._activeOrder.name);
@@ -15761,6 +17706,15 @@ const Pages = {
       } catch (err) {
         DeskHistory.renderQueueContent(this, `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`);
       }
+    },
+
+    _renderDisabledBanner(count) {
+      const slot = this._container?.querySelector('#pickDisabledBannerSlot');
+      if (!slot) return;
+      const roles = this._boot?.roles || App.roles || [];
+      const isAdmin = ['Pharmacy Manager','Pharmacy Owner','System Manager'].some(r => roles.includes(r));
+      slot.innerHTML = DeskDisabled.bannerHTML('pick', this._enabled, count, isAdmin);
+      DeskDisabled.wireDrain(slot, 'pick', () => this._load());
     },
 
     _renderQueue(orders) {
@@ -15782,6 +17736,7 @@ const Pages = {
           const name = card.dataset.pickCard;
           const o = this._orders.find(x => x.name === name);
           if (!o) return;
+          if (o.session_orphaned) { OrphanResolver.open(o, { onDone: () => this._load() }); return; }
           if (o.workflow_state === 'Picking') this._resumeOrder(name);
           else this._claimOrder(name, card);
         });
@@ -15791,16 +17746,17 @@ const Pages = {
     _queueCard(o) {
       const isActive = this._activeOrder?.name === o.name;
       const isMine   = o.workflow_state === 'Picking';
+      const isOrphan = !!o.session_orphaned;
       const sym      = this._boot.settings?.currency_symbol || '₨';
       const waiting  = this._waitingTime(o.posting_date, o.posting_time);
       return `
-        <div class="ph-kanban-card${isActive ? ' is-active' : ''}" data-pick-card="${_escape(o.name)}">
+        <div class="ph-kanban-card${isActive ? ' is-active' : ''}${isOrphan ? ' is-orphaned' : ''}" data-pick-card="${_escape(o.name)}"${isOrphan ? ' style="border-color:#FCA5A5;background:rgba(239,68,68,.04)"' : ''}>
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
             <div style="min-width:0">
-              <div style="font-weight:700;font-family:var(--ph-font-mono);font-size:var(--ph-text-sm);color:${isActive ? 'var(--ph-primary-dark)' : 'var(--ph-text)'}">${_escape(o.name)}</div>
+              <div style="font-weight:700;font-family:var(--ph-font-mono);font-size:var(--ph-text-sm);color:${isActive ? 'var(--ph-primary-dark)' : 'var(--ph-text)'}">${_escape(o.name)}${isOrphan ? OrphanResolver.badgeHTML() : ''}</div>
               ${o.customer_name||o.customer ? `<div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px">${_escape(o.customer_name||o.customer)}</div>` : ''}
             </div>
-            <span class="ph-pill ph-pill-${isMine ? 'warning' : o.is_urgent ? 'danger' : 'info'}" style="flex-shrink:0">${isMine ? 'Picking' : o.is_urgent ? 'Urgent' : 'Pending'}</span>
+            <span class="ph-pill ph-pill-${isOrphan ? 'danger' : isMine ? 'warning' : o.is_urgent ? 'danger' : 'info'}" style="flex-shrink:0">${isOrphan ? 'Resolve' : isMine ? 'Picking' : o.is_urgent ? 'Urgent' : 'Pending'}</span>
           </div>
           ${o.patient_type && o.patient_type !== 'Normal' ? `<div style="margin-top:5px;font-size:var(--ph-text-xs);font-weight:600;color:${o.patient_type==='Emergency'?'var(--ph-danger)':o.patient_type==='Disable Person'?'#F59E0B':'#8B5CF6'}">${icon(o.patient_type==='Emergency'?'alert-triangle':o.patient_type==='Disable Person'?'person-wheelchair':'person-elderly')} ${_escape(o.patient_type)}</div>` : ''}
           <div style="display:flex;gap:12px;margin-top:8px;font-size:var(--ph-text-xs);color:var(--ph-text-muted)">
@@ -16279,18 +18235,8 @@ const Pages = {
       this._countedQtys = {};
       this._updatedQtys = {};
       this._payAtReview = boot.settings?.payment_collection_desk === 'Review';
+      this._enabled     = boot.settings?.enable_review_desk !== false;
       DeskHistory.initState(this);
-
-      if (boot.settings && boot.settings.enable_review_desk === false) {
-        container.innerHTML = `
-          <div class="ph-page-header"><div>
-            <h1 class="ph-page-title">${icon('clipboard-check')} Review Desk</h1>
-          </div></div>
-          <div class="ph-alert ph-alert-warning" style="margin-top:var(--ph-space-4)">
-            ${icon('alert-triangle')} Review Desk is disabled in Settings.
-          </div>`;
-        return;
-      }
 
       container.innerHTML = `
         <div class="ph-page-header">
@@ -16302,6 +18248,7 @@ const Pages = {
             <button class="ph-btn ph-btn-info ph-btn-sm" id="reviewRefresh">${icon('refresh-cw')} Refresh</button>
           </div>
         </div>
+        <div id="reviewDisabledBannerSlot"></div>
         <div id="reviewDeskLayout" style="display:flex;gap:16px;margin-top:var(--ph-space-4);min-height:500px;align-items:flex-start">
           ${DeskHistory.leftPanelHTML('review', '<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>')}
           <div id="reviewActivePanel" style="flex:1;min-width:0">
@@ -16350,6 +18297,7 @@ const Pages = {
           ? `${count} order${count !== 1 ? 's' : ''} pending · auto-refreshes every ${this._pollInterval}s`
           : `No orders for review · auto-refreshes every ${this._pollInterval}s`;
         DeskHistory.updateQueueBadge(this, count);
+        this._renderDisabledBanner(count);
         this._renderQueue(orders);
         if (this._activeOrder) {
           const still = orders.find(o => o.name === this._activeOrder.name);
@@ -16361,6 +18309,15 @@ const Pages = {
       } catch (err) {
         DeskHistory.renderQueueContent(this, `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`);
       }
+    },
+
+    _renderDisabledBanner(count) {
+      const slot = this._container?.querySelector('#reviewDisabledBannerSlot');
+      if (!slot) return;
+      const roles = this._boot?.roles || App.roles || [];
+      const isAdmin = ['Pharmacy Manager','Pharmacy Owner','System Manager'].some(r => roles.includes(r));
+      slot.innerHTML = DeskDisabled.bannerHTML('review', this._enabled, count, isAdmin);
+      DeskDisabled.wireDrain(slot, 'review', () => this._load());
     },
 
     _renderQueue(orders) {
@@ -16382,6 +18339,7 @@ const Pages = {
         const o = this._orders.find(x => x.name === name);
         if (!o) return;
         card.addEventListener('click', () => {
+          if (o.session_orphaned) { OrphanResolver.open(o, { onDone: () => this._load() }); return; }
           if (o.workflow_state === 'Reviewing') this._resumeOrder(name);
           else this._claimOrder(name, card);
         });
@@ -16391,16 +18349,17 @@ const Pages = {
     _queueCard(o) {
       const isActive  = this._activeOrder?.name === o.name;
       const isMine    = o.workflow_state === 'Reviewing';
+      const isOrphan  = !!o.session_orphaned;
       const sym       = this._boot.settings?.currency_symbol || '₨';
       const waiting   = this._waitingTime(o.posting_date, o.posting_time);
       return `
-        <div class="ph-kanban-card${isActive ? ' is-active' : ''}" data-review-card="${_escape(o.name)}">
+        <div class="ph-kanban-card${isActive ? ' is-active' : ''}${isOrphan ? ' is-orphaned' : ''}" data-review-card="${_escape(o.name)}"${isOrphan ? ' style="border-color:#FCA5A5;background:rgba(239,68,68,.04)"' : ''}>
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
             <div style="min-width:0">
-              <div style="font-weight:700;font-family:var(--ph-font-mono);font-size:var(--ph-text-sm);color:${isActive ? 'var(--ph-primary-dark)' : 'var(--ph-text)'}">${_escape(o.name)}</div>
+              <div style="font-weight:700;font-family:var(--ph-font-mono);font-size:var(--ph-text-sm);color:${isActive ? 'var(--ph-primary-dark)' : 'var(--ph-text)'}">${_escape(o.name)}${isOrphan ? OrphanResolver.badgeHTML() : ''}</div>
               ${o.customer_name||o.customer ? `<div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:2px">${_escape(o.customer_name||o.customer)}</div>` : ''}
             </div>
-            <span class="ph-pill ph-pill-${isMine ? 'warning' : 'info'}" style="flex-shrink:0">${isMine ? 'Reviewing' : 'Pending'}</span>
+            <span class="ph-pill ph-pill-${isOrphan ? 'danger' : isMine ? 'warning' : 'info'}" style="flex-shrink:0">${isOrphan ? 'Resolve' : isMine ? 'Reviewing' : 'Pending'}</span>
           </div>
           ${o.patient_type && o.patient_type !== 'Normal' ? `<div style="margin-top:5px;font-size:var(--ph-text-xs);font-weight:600;color:${o.patient_type==='Emergency'?'var(--ph-danger)':o.patient_type==='Disable Person'?'#F59E0B':'#8B5CF6'}">${icon(o.patient_type==='Emergency'?'alert-triangle':o.patient_type==='Disable Person'?'person-wheelchair':'person-elderly')} ${_escape(o.patient_type)}</div>` : ''}
           <div style="display:flex;gap:12px;margin-top:8px;font-size:var(--ph-text-xs);color:var(--ph-text-muted)">
@@ -16882,18 +18841,8 @@ const Pages = {
       this._orders = [];
       this._activeOrder = null;
       this._payAtHandover = boot.settings?.payment_collection_desk === 'Handover';
+      this._enabled       = boot.settings?.enable_handover_desk !== false;
       DeskHistory.initState(this);
-
-      if (boot.settings && boot.settings.enable_handover_desk === false) {
-        container.innerHTML = `
-          <div class="ph-page-header"><div>
-            <h1 class="ph-page-title">${icon('hand')} Handover Desk</h1>
-          </div></div>
-          <div class="ph-alert ph-alert-warning" style="margin-top:var(--ph-space-4)">
-            ${icon('alert-triangle')} Handover Desk is disabled in Settings.
-          </div>`;
-        return;
-      }
 
       container.innerHTML = `
         <div class="ph-page-header">
@@ -16905,6 +18854,7 @@ const Pages = {
             <button class="ph-btn ph-btn-info ph-btn-sm" id="handoverRefresh">${icon('refresh-cw')} Refresh</button>
           </div>
         </div>
+        <div id="handoverDisabledBannerSlot"></div>
         <div id="handoverDeskLayout" style="display:flex;gap:16px;margin-top:var(--ph-space-4);min-height:500px;align-items:flex-start">
           ${DeskHistory.leftPanelHTML('handover', '<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>')}
           <div id="handoverActivePanel" style="flex:1;min-width:0">
@@ -16953,6 +18903,7 @@ const Pages = {
           ? `${count} order${count !== 1 ? 's' : ''} pending · auto-refreshes every ${this._pollInterval}s`
           : `No orders for handover · auto-refreshes every ${this._pollInterval}s`;
         DeskHistory.updateQueueBadge(this, count);
+        this._renderDisabledBanner(count);
         this._renderQueue(orders);
         if (this._activeOrder) {
           const still = orders.find(o => o.name === this._activeOrder.name);
@@ -16964,6 +18915,15 @@ const Pages = {
       } catch (err) {
         DeskHistory.renderQueueContent(this, `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`);
       }
+    },
+
+    _renderDisabledBanner(count) {
+      const slot = this._container?.querySelector('#handoverDisabledBannerSlot');
+      if (!slot) return;
+      const roles = this._boot?.roles || App.roles || [];
+      const isAdmin = ['Pharmacy Manager','Pharmacy Owner','System Manager'].some(r => roles.includes(r));
+      slot.innerHTML = DeskDisabled.bannerHTML('handover', this._enabled, count, isAdmin);
+      DeskDisabled.wireDrain(slot, 'handover', () => this._load());
     },
 
     _renderQueue(orders) {
@@ -16985,6 +18945,7 @@ const Pages = {
           const name = card.dataset.hoCard;
           const o = this._orders.find(x => x.name === name);
           if (!o) return;
+          if (o.session_orphaned) { OrphanResolver.open(o, { onDone: () => this._load() }); return; }
           if (o.workflow_state === 'Handover') this._resumeOrder(name);
           else this._claimOrder(name, card);
         });
@@ -16994,16 +18955,17 @@ const Pages = {
     _queueCard(o) {
       const isActive = this._activeOrder?.name === o.name;
       const isMine   = o.workflow_state === 'Handover';
+      const isOrphan = !!o.session_orphaned;
       const sym      = this._boot.settings?.currency_symbol || '₨';
       const waiting  = this._waitingTime(o.posting_date, o.posting_time);
       return `
-        <div class="ph-kanban-card${isActive ? ' is-active' : ''}" data-ho-card="${_escape(o.name)}">
+        <div class="ph-kanban-card${isActive ? ' is-active' : ''}${isOrphan ? ' is-orphaned' : ''}" data-ho-card="${_escape(o.name)}"${isOrphan ? ' style="border-color:#FCA5A5;background:rgba(239,68,68,.04)"' : ''}>
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
             <div style="min-width:0">
-              <div style="font-weight:700;font-family:var(--ph-font-mono);font-size:var(--ph-text-sm);color:${isActive ? 'var(--ph-primary-dark)' : 'var(--ph-text)'}">${_escape(o.name)}</div>
+              <div style="font-weight:700;font-family:var(--ph-font-mono);font-size:var(--ph-text-sm);color:${isActive ? 'var(--ph-primary-dark)' : 'var(--ph-text)'}">${_escape(o.name)}${isOrphan ? OrphanResolver.badgeHTML() : ''}</div>
               ${o.customer_name||o.customer ? `<div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">${_escape(o.customer_name||o.customer)}</div>` : ''}
             </div>
-            <span class="ph-pill ph-pill-${isMine ? 'warning' : 'success'}" style="flex-shrink:0">${isMine ? 'In Handover' : 'Ready'}</span>
+            <span class="ph-pill ph-pill-${isOrphan ? 'danger' : isMine ? 'warning' : 'success'}" style="flex-shrink:0">${isOrphan ? 'Resolve' : isMine ? 'In Handover' : 'Ready'}</span>
           </div>
           ${o.patient_type && o.patient_type !== 'Normal' ? `<div style="margin-top:5px;font-size:var(--ph-text-xs);font-weight:600;color:${o.patient_type==='Emergency'?'var(--ph-danger)':o.patient_type==='Disable Person'?'#F59E0B':'#8B5CF6'}">${icon(o.patient_type==='Emergency'?'alert-triangle':o.patient_type==='Disable Person'?'person-wheelchair':'person-elderly')} ${_escape(o.patient_type)}</div>` : ''}
           <div style="display:flex;gap:12px;margin-top:8px;font-size:var(--ph-text-xs);color:var(--ph-text-muted)">
@@ -17242,28 +19204,34 @@ const Pages = {
     },
   },
 
-  /* ── Sales History ───────────────────────────────────────────── */
+  /* ── POS Sales ───────────────────────────────────────────────── */
   sales: {
-    title: 'Sales History',
+    title: 'POS Sales',
     breadcrumbs: [
-      { label: 'Dashboard', path: '/pharmacy' },
-      { label: 'Sales History', path: '/pharmacy/sales' },
+      { label: 'Dashboard',   path: '/pharmacy' },
+      { label: 'POS & Sales', path: '/pharmacy/sales' },
+      { label: 'POS Sales',   path: '/pharmacy/sales' },
     ],
     _page: 1,
     _pageSize: 50,
+    _type: 'all',               // all | sale | return — set via Type chips
+    _initialType: null,          // consumed once on render (set by /pharmacy/returns)
 
     render(container, path, boot) {
       this._container = container;
       this._boot = boot;
       this._page = 1;
+      this._type = this._initialType || 'all';
+      this._initialType = null;
 
       const today = new Date().toISOString().slice(0, 10);
       const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+      const typeIsActive = (t) => this._type === t ? 'is-active' : '';
 
       container.innerHTML = `
         <div class="ph-page-header">
           <div>
-            <h1 class="ph-page-title">${icon('list')} Sales History</h1>
+            <h1 class="ph-page-title">${icon('list')} POS Sales</h1>
             <p class="ph-page-subtitle" id="salesSubtitle">Loading…</p>
           </div>
           <div class="ph-page-actions">
@@ -17274,47 +19242,89 @@ const Pages = {
         <!-- Filter bar -->
         <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
           <div class="ph-card-body" style="padding:var(--ph-space-3)">
-            <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:flex-end">
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button class="ph-filter-chip is-active" id="sfToday" data-filter="today">Today</button>
-                <button class="ph-filter-chip" id="sfWeek" data-filter="week">This Week</button>
-                <button class="ph-filter-chip" id="sfCustom" data-filter="custom">Custom Range</button>
+            <div class="sales-filter-bar">
+              <div class="sales-filter-field">
+                <span class="sales-filter-label">Date</span>
+                <div class="sales-filter-control sales-chip-group">
+                  <button class="ph-filter-chip is-active" id="sfToday"  data-filter="today">Today</button>
+                  <button class="ph-filter-chip"           id="sfWeek"   data-filter="week">This Week</button>
+                  <button class="ph-filter-chip"           id="sfCustom" data-filter="custom">Custom</button>
+                </div>
               </div>
-              <div id="salesDateRange" style="display:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <div>
-                  <label class="ph-label" style="font-size:var(--ph-text-xs)">From</label>
+              <div class="sales-filter-field" id="salesDateRange" hidden>
+                <span class="sales-filter-label">Range</span>
+                <div class="sales-filter-control" style="gap:6px">
                   <input type="date" id="salesFrom" class="ph-input ph-input-sm" value="${today}" style="width:140px" />
+                  <span style="color:var(--ph-text-muted);font-size:var(--ph-text-xs)">to</span>
+                  <input type="date" id="salesTo"   class="ph-input ph-input-sm" value="${today}" style="width:140px" />
+                  <button class="ph-btn ph-btn-primary ph-btn-sm" id="salesApplyRange">${icon('search')} Apply</button>
                 </div>
-                <div>
-                  <label class="ph-label" style="font-size:var(--ph-text-xs)">To</label>
-                  <input type="date" id="salesTo" class="ph-input ph-input-sm" value="${today}" style="width:140px" />
+              </div>
+              <div class="sales-filter-field">
+                <span class="sales-filter-label">Type</span>
+                <div class="sales-filter-control sales-chip-group">
+                  <button class="ph-filter-chip ${typeIsActive('all')}"    data-type="all">${icon('layers')} All</button>
+                  <button class="ph-filter-chip ${typeIsActive('sale')}"   data-type="sale">${icon('shopping-cart')} Sales</button>
+                  <button class="ph-filter-chip ${typeIsActive('return')}" data-type="return">${icon('rotate-ccw')} Returns</button>
                 </div>
-                <div><label class="ph-label" style="font-size:var(--ph-text-xs)">&nbsp;</label><button class="ph-btn ph-btn-primary ph-btn-sm" id="salesApplyRange" style="display:block">${icon('search')} Apply</button></div>
               </div>
-              <div>
-                <label class="ph-label" style="font-size:var(--ph-text-xs)">Status</label>
-                <select id="salesStatus" class="ph-input ph-input-sm" style="width:180px">
-                  <option value="">All Statuses</option>
-                  <option value="Complete">Complete</option>
-                  <option value="Cancelled">Cancelled</option>
-                  <option value="Pending Pick">Pending Pick</option>
-                  <option value="Picking">Picking</option>
-                  <option value="Pending Review">Pending Review</option>
-                  <option value="Reviewing">Reviewing</option>
-                  <option value="Ready for Handover">Ready for Handover</option>
-                  <option value="Handover">Handover</option>
-                </select>
+              <div class="sales-filter-field">
+                <span class="sales-filter-label">Status</span>
+                <div class="sales-filter-control">
+                  <select id="salesStatus" class="ph-input ph-input-sm" style="width:180px">
+                    <option value="">All Statuses</option>
+                    <option value="Complete">Complete</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Pending Pick">Pending Pick</option>
+                    <option value="Picking">Picking</option>
+                    <option value="Pending Review">Pending Review</option>
+                    <option value="Reviewing">Reviewing</option>
+                    <option value="Ready for Handover">Ready for Handover</option>
+                    <option value="Handover">Handover</option>
+                  </select>
+                </div>
               </div>
-              <div style="flex:1;min-width:160px">
-                <label class="ph-label" style="font-size:var(--ph-text-xs)">Search</label>
-                <div style="position:relative">
-                  <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.5">${icon('search')}</span>
-                  <input type="search" id="salesSearch" class="ph-input ph-input-sm" placeholder="Order no. or customer…" style="padding-left:32px" />
+              <div class="sales-filter-field" style="flex:1 1 220px;min-width:200px">
+                <span class="sales-filter-label">Search</span>
+                <div class="sales-filter-control" style="width:100%">
+                  <div style="position:relative;width:100%">
+                    <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.5;line-height:0">${icon('search')}</span>
+                    <input type="search" id="salesSearch" class="ph-input ph-input-sm" placeholder="Order no. or customer…" style="padding-left:32px;width:100%;box-sizing:border-box" />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+        <style>
+          .sales-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--ph-space-4) var(--ph-space-4);
+            align-items: flex-end;
+          }
+          .sales-filter-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+          }
+          .sales-filter-field[hidden] { display: none; }
+          .sales-filter-label {
+            font-size: var(--ph-text-xs);
+            font-weight: 600;
+            color: var(--ph-text-secondary);
+            line-height: 1;
+            letter-spacing: .02em;
+          }
+          .sales-filter-control {
+            display: flex;
+            align-items: center;
+            height: 32px;
+          }
+          .sales-chip-group { gap: 6px; flex-wrap: nowrap; }
+          .sales-chip-group .ph-filter-chip { height: 32px; padding: 0 var(--ph-space-3); }
+        </style>
 
         <!-- Table -->
         <div class="ph-card">
@@ -17326,19 +19336,30 @@ const Pages = {
         </div>
         <div class="ph-pagination" id="salesPagination"></div>`;
 
-      // Bind filter chips
+      // Bind date-range filter chips
       container.querySelectorAll('[data-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
           container.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('is-active'));
           btn.classList.add('is-active');
           const rangeEl = container.querySelector('#salesDateRange');
           if (btn.dataset.filter === 'custom') {
-            rangeEl.style.display = 'flex';
+            rangeEl.hidden = false;
           } else {
-            rangeEl.style.display = 'none';
+            rangeEl.hidden = true;
             this._page = 1;
             this._load(btn.dataset.filter);
           }
+        });
+      });
+
+      // Bind Type chips (All / Sales / Returns)
+      container.querySelectorAll('[data-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('[data-type]').forEach(b => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          this._type = btn.dataset.type;
+          this._page = 1;
+          this._load(this._lastFilter || 'today');
         });
       });
 
@@ -17359,6 +19380,21 @@ const Pages = {
         this._load(active);
       });
 
+      // If landing with Returns pre-selected (via /pharmacy/returns), default date range
+      // to the last 30 days so returns are visible out of the box.
+      if (this._type === 'return') {
+        const chip = container.querySelector('[data-filter="custom"]');
+        if (chip) {
+          container.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('is-active'));
+          chip.classList.add('is-active');
+          container.querySelector('#salesDateRange').hidden = false;
+          const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+          container.querySelector('#salesFrom').value = monthAgo;
+          container.querySelector('#salesTo').value   = today;
+          this._load('custom');
+          return;
+        }
+      }
       this._load('today');
     },
 
@@ -17386,18 +19422,20 @@ const Pages = {
           date_from: from_date, date_to: to_date,
           search: c.querySelector('#salesSearch')?.value || '',
           status: c.querySelector('#salesStatus')?.value || '',
+          type:   this._type || 'all',
         });
         const orders = Array.isArray(result) ? result : (result.orders || result.items || []);
         const total  = result.total || orders.length;
 
-        if (sub) sub.textContent = `${total.toLocaleString()} order${total !== 1 ? 's' : ''} · ${from_date} to ${to_date}`;
+        const typeLabel = this._type === 'return' ? 'return' : this._type === 'sale' ? 'sale' : 'order';
+        if (sub) sub.textContent = `${total.toLocaleString()} ${typeLabel}${total !== 1 ? 's' : ''} · ${from_date} to ${to_date}`;
 
         if (!orders.length) {
           wrap.innerHTML = `
             <div class="ph-empty" style="padding:var(--ph-space-8)">
               ${icon('list','ph-empty-icon')}
-              <p class="ph-empty-title">No orders found</p>
-              <p class="ph-empty-desc">Try a different date range.</p>
+              <p class="ph-empty-title">No ${typeLabel}s found</p>
+              <p class="ph-empty-desc">Try a different date range or filter.</p>
             </div>`;
           c.querySelector('#salesPagination').innerHTML = '';
           return;
@@ -17411,6 +19449,25 @@ const Pages = {
             this._openDetail(btn.dataset.order);
           });
         });
+        wrap.querySelectorAll('.sales-return-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            Pages.returns._boot = this._boot;
+            Pages.returns._openReturnModal(btn.dataset.order, btn.dataset.customer || '');
+          });
+        });
+        wrap.querySelectorAll('.sales-cancel-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            this._confirmCancel(btn.dataset.order, btn);
+          });
+        });
+        wrap.querySelectorAll('.sales-view-original').forEach(a => {
+          a.addEventListener('click', e => {
+            e.stopPropagation();
+            this._openDetail(a.dataset.order);
+          });
+        });
 
         this._renderPagination(total, c.querySelector('#salesPagination'), filter);
 
@@ -17421,17 +19478,65 @@ const Pages = {
     },
 
     _renderTable(orders) {
+      const sym = this._boot?.settings?.currency_symbol || '₨';
       const rows = orders.map(o => {
-        const sc = o.status === 'Completed' ? 'success' : o.status === 'Cancelled' ? 'danger' : 'warning';
+        const state = o.workflow_state || o.status || 'Unknown';
+        const sc = state === 'Complete' ? 'success' : state === 'Cancelled' ? 'danger' : 'warning';
+        const isReturn = !!o.is_return;
+        const total = Number(o.grand_total || 0);
+        const returnedAmt = Number(o.returned_amount || 0);
+        const fullyReturned = !isReturn && returnedAmt > 0 && returnedAmt >= total;
+        const partReturned  = !isReturn && returnedAmt > 0 && returnedAmt < total;
+        const totalColor = isReturn || total < 0 ? 'var(--ph-danger)' : 'inherit';
+
+        // Order No cell: show pill for return / partial / fully-returned; link return → original
+        let noCell = `<span class="ph-mono">${_escape(o.name)}</span>`;
+        if (isReturn) {
+          noCell += ` <span class="ph-pill ph-pill-danger" style="margin-left:6px">${icon('rotate-ccw')} Return</span>`;
+          if (o.return_against) {
+            noCell += `<div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:2px">
+              against <a href="javascript:void(0)" class="sales-view-original ph-mono" data-order="${_escape(o.return_against)}" style="color:var(--ph-primary);text-decoration:none">${_escape(o.return_against)}</a>
+            </div>`;
+          }
+        } else if (fullyReturned) {
+          noCell += ` <span class="ph-pill ph-pill-warning" style="margin-left:6px">Returned</span>`;
+        } else if (partReturned) {
+          noCell += ` <span class="ph-pill ph-pill-warning" style="margin-left:6px">Partial Return</span>
+            <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:2px">${_formatCurrency(returnedAmt, sym)} refunded</div>`;
+        }
+
+        // Status pill(s)
+        const statusHTML = `<span class="ph-pill ph-pill-${sc}">${_escape(state)}</span>`;
+
+        // Actions: View; Cancel before POS Closing Entry; Return when eligible.
+        // After POS Closing Entry the sale is locked — only Return remains.
+        const sessionClosed = !!o.session_closed;
+        const canCancel = !isReturn && state !== 'Cancelled' && !sessionClosed && returnedAmt === 0;
+        const canReturn = !isReturn && state === 'Complete' && !fullyReturned;
+        const cancelBtn = canCancel
+          ? `<button class="ph-btn ph-btn-danger ph-btn-sm sales-cancel-btn" data-order="${_escape(o.name)}" title="Cancel this order (reverses the POS Invoice)">
+               ${icon('x-circle')} Cancel
+             </button>`
+          : '';
+        const returnBtn = canReturn
+          ? `<button class="ph-btn ph-btn-warning ph-btn-sm sales-return-btn" data-order="${_escape(o.name)}" data-customer="${_escape(o.customer_name || '')}" title="Create return">
+               ${icon('rotate-ccw')} ${partReturned ? 'Return More' : 'Return'}
+             </button>`
+          : '';
+
         return `<tr data-order-row="${_escape(o.name)}" tabindex="0">
-          <td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-sm)">${_escape(o.name)}</td>
+          <td>${noCell}</td>
           <td style="white-space:nowrap;font-size:var(--ph-text-sm)">${_formatDate(o.posting_date)}</td>
           <td>${o.customer_name ? _escape(o.customer_name) : '<span style="color:var(--ph-text-muted)">Walk-in</span>'}</td>
           <td>${o.payment_method ? _escape(o.payment_method) : '—'}</td>
-          <td style="text-align:right;font-weight:600">${_formatCurrency(o.grand_total || 0)}</td>
-          <td><span class="ph-pill ph-pill-${sc}">${_escape(o.workflow_state || o.status || 'Unknown')}</span></td>
-          <td>
-            <button class="ph-btn ph-btn-secondary ph-btn-sm sales-view-btn" data-order="${_escape(o.name)}">${icon('info')} View</button>
+          <td style="text-align:right;font-weight:600;color:${totalColor}">${_formatCurrency(total, sym)}</td>
+          <td>${statusHTML}</td>
+          <td style="white-space:nowrap">
+            <div style="display:flex;gap:6px;justify-content:flex-end">
+              <button class="ph-btn ph-btn-secondary ph-btn-sm sales-view-btn" data-order="${_escape(o.name)}">${icon('info')} View</button>
+              ${cancelBtn}
+              ${returnBtn}
+            </div>
           </td>
         </tr>`;
       }).join('');
@@ -17439,7 +19544,7 @@ const Pages = {
       return `<table class="ph-table">
         <thead><tr>
           <th>Order No</th><th>Date</th><th>Customer</th>
-          <th>Payment</th><th style="text-align:right">Total</th><th>Status</th><th></th>
+          <th>Payment</th><th style="text-align:right">Total</th><th>Status</th><th style="text-align:right">Actions</th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>`;
@@ -17454,26 +19559,53 @@ const Pages = {
       try {
         const o = await API.call('pharmacy_pos.pharmacy_pos.api.order.get_order_detail', { name: orderName });
         const sym = this._boot.settings?.currency_symbol || '₨';
-        const sc = o.status === 'Completed' ? 'success' : o.status === 'Cancelled' ? 'danger' : 'warning';
+        const state = o.status || o.workflow_state || '';
+        const sc = state === 'Complete' ? 'success' : state === 'Cancelled' ? 'danger' : 'warning';
+
+        const isReturn      = !!o.is_return;
+        const returnedAmt   = Number(o.returned_amount || 0);
+        const grandTotal    = Number(o.grand_total || 0);
+        const fullyReturned = !isReturn && returnedAmt > 0 && returnedAmt >= grandTotal;
+        const partReturned  = !isReturn && returnedAmt > 0 && returnedAmt < grandTotal;
+
+        const headerBanner = isReturn
+          ? `<div class="ph-alert ph-alert-warning" style="margin-bottom:12px">
+               ${icon('rotate-ccw')} This is a <strong>return</strong>${o.return_against ? ` against <span class="ph-mono">${_escape(o.return_against)}</span>` : ''}.
+             </div>`
+          : (fullyReturned || partReturned)
+          ? `<div class="ph-alert ph-alert-${fullyReturned ? 'success' : 'warning'}" style="margin-bottom:12px">
+               ${icon(fullyReturned ? 'check-circle' : 'info')}
+               ${fullyReturned ? 'Fully returned.' : 'Partially returned.'}
+               <strong>${_formatCurrency(returnedAmt, sym)}</strong> refunded.
+             </div>`
+          : '';
 
         const body = `
+          ${headerBanner}
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
             <div>
               <div style="font-family:var(--ph-font-mono);font-weight:700">${_escape(o.name)}</div>
               <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">${o.creation ? new Date(o.creation).toLocaleString('en-PK') : ''}</div>
             </div>
-            <span class="ph-pill ph-pill-${sc}">${_escape(o.status || '')}</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              ${isReturn ? `<span class="ph-pill ph-pill-danger">${icon('rotate-ccw')} Return</span>` : ''}
+              <span class="ph-pill ph-pill-${sc}">${_escape(state)}</span>
+            </div>
           </div>
           ${o.customer ? `<div style="margin-bottom:12px;font-size:var(--ph-text-sm)"><strong>Customer:</strong> ${_escape(o.customer)}</div>` : ''}
           <table class="ph-table ph-table-sm" style="margin-bottom:16px">
             <thead><tr><th>Item</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th></tr></thead>
             <tbody>
-              ${(o.items || []).map(i => `<tr>
+              ${(o.items || []).map(i => {
+                const qty = Number(i.qty || 0);
+                const neg = qty < 0;
+                return `<tr>
                 <td>${_escape(i.item_name || i.item_code)}</td>
-                <td style="text-align:right">${i.qty}</td>
-                <td style="text-align:right">${_formatCurrency(i.rate || 0)}</td>
-                <td style="text-align:right">${_formatCurrency((i.qty || 0) * (i.rate || 0))}</td>
-              </tr>`).join('')}
+                <td style="text-align:right${neg ? ';color:var(--ph-danger)' : ''}">${qty}</td>
+                <td style="text-align:right">${_formatCurrency(i.rate || 0, sym)}</td>
+                <td style="text-align:right${neg ? ';color:var(--ph-danger)' : ''}">${_formatCurrency(qty * (i.rate || 0), sym)}</td>
+              </tr>`;
+              }).join('')}
             </tbody>
           </table>
           <div style="border-top:1px solid var(--ph-border);padding-top:12px">
@@ -17481,39 +19613,81 @@ const Pages = {
               <span>Payment Method</span><span>${_escape(o.payment_method || '—')}</span>
             </div>
             ${o.discount_amount ? `<div style="display:flex;justify-content:space-between;font-size:var(--ph-text-sm);color:var(--ph-text-muted);margin-bottom:4px">
-              <span>Discount</span><span>- ${_formatCurrency(o.discount_amount)}</span>
+              <span>Discount</span><span>- ${_formatCurrency(o.discount_amount, sym)}</span>
             </div>` : ''}
-            <div style="display:flex;justify-content:space-between;font-weight:700;font-size:var(--ph-text-lg)">
-              <span>Grand Total</span><span>${_formatCurrency(o.grand_total || 0)}</span>
+            ${(partReturned || fullyReturned) ? `<div style="display:flex;justify-content:space-between;font-size:var(--ph-text-sm);color:var(--ph-danger);margin-bottom:4px">
+              <span>Refunded</span><span>- ${_formatCurrency(returnedAmt, sym)}</span>
+            </div>` : ''}
+            <div style="display:flex;justify-content:space-between;font-weight:700;font-size:var(--ph-text-lg);${isReturn ? 'color:var(--ph-danger)' : ''}">
+              <span>Grand Total</span><span>${_formatCurrency(grandTotal, sym)}</span>
             </div>
           </div>`;
 
-        const canCancel = !['Complete','Cancelled'].includes(o.status || o.workflow_state || '');
+        // Cancel is allowed only BEFORE the POS Closing Entry locks the sale in.
+        // After closing, the right remedy is a return (credit note), not a cancellation.
+        // Returns against the order also block cancellation (backend rejects).
+        const sessionClosed = !!o.session_closed;
+        const canCancel = !isReturn && state !== 'Cancelled' && !sessionClosed && returnedAmt === 0;
+        const canReturn = !isReturn && state === 'Complete' && !fullyReturned;
+
         const cancelBtn = canCancel
-          ? `<button class="ph-btn ph-btn-danger ph-btn-sm" id="salesCancelBtn" data-order="${_escape(o.name)}">${icon('x-circle')} Cancel Order</button>`
+          ? `<button class="ph-btn ph-btn-danger" id="salesCancelBtn" data-order="${_escape(o.name)}">${icon('x-circle')} Cancel Order</button>`
+          : (sessionClosed && state !== 'Cancelled' && !isReturn
+            ? `<button class="ph-btn ph-btn-danger" disabled title="POS session closed — cancellation is no longer allowed. Process a return instead.">${icon('lock')} Cancel Locked</button>`
+            : '');
+        const returnBtn = canReturn
+          ? `<button class="ph-btn ph-btn-warning" id="salesReturnBtn" data-order="${_escape(o.name)}" data-customer="${_escape(o.customer || '')}">${icon('rotate-ccw')} ${partReturned ? 'Return More' : 'Return'}</button>`
           : '';
+        const viewOriginalBtn = (isReturn && o.return_against)
+          ? `<button class="ph-btn ph-btn-secondary" id="salesViewOriginalBtn" data-order="${_escape(o.return_against)}">${icon('external-link')} View Original</button>`
+          : '';
+        const printBtn = `<button class="ph-btn ph-btn-secondary" id="salesPrintBtn">${icon('file-text')} Print Receipt</button>`;
+        const thermalBtn = `<button class="ph-btn ph-btn-secondary" id="salesThermalBtn">${icon('barcode')} Thermal</button>`;
+
         Modal.open({
           title: `Order: ${orderName}`,
           body,
-          footer: `${cancelBtn}<button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Close</button>`,
+          footer: `${printBtn}${thermalBtn}${cancelBtn}${returnBtn}${viewOriginalBtn}<button class="ph-btn ph-btn-secondary" onclick="PharmacyApp.Modal.close()">Close</button>`,
           size: 'lg',
         });
         document.getElementById('salesCancelBtn')?.addEventListener('click', async () => {
-          if (!confirm(`Cancel order ${o.name}?`)) return;
           const btn2 = document.getElementById('salesCancelBtn');
-          btn2.disabled = true; btn2.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`;
-          try {
-            await API.call('pharmacy_pos.pharmacy_pos.api.order.cancel_order', { name: o.name });
-            Toast.success(`Order ${o.name} cancelled.`);
-            Modal.close();
-            this._load(this._lastFilter || 'today');
-          } catch (err) {
-            Toast.error(err.message, 'Cancel Failed');
-            btn2.disabled = false; btn2.innerHTML = `${icon('x-circle')} Cancel Order`;
-          }
+          Modal.close();
+          await this._confirmCancel(o.name, btn2);
+        });
+        document.getElementById('salesReturnBtn')?.addEventListener('click', () => {
+          Modal.close();
+          Pages.returns._boot = this._boot;
+          Pages.returns._openReturnModal(o.name, o.customer || '');
+        });
+        document.getElementById('salesViewOriginalBtn')?.addEventListener('click', () => {
+          Modal.close();
+          this._openDetail(o.return_against);
+        });
+        document.getElementById('salesPrintBtn')?.addEventListener('click', () => {
+          Pages.pos._boot = this._boot;
+          Pages.pos._reprintModal(o);
+        });
+        document.getElementById('salesThermalBtn')?.addEventListener('click', () => {
+          Pages.pos._boot = this._boot;
+          Pages.pos._reprintThermal(o);
         });
       } catch (err) {
         Modal.open({ title: orderName, body: `<div class="ph-alert ph-alert-danger">${_escape(err.message)}</div>`, size: 'md' });
+      }
+    },
+
+    async _confirmCancel(orderName, triggerBtn) {
+      if (!confirm(`Cancel order ${orderName}?`)) return;
+      const originalLabel = triggerBtn ? triggerBtn.innerHTML : '';
+      if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div>`; }
+      try {
+        await API.call('pharmacy_pos.pharmacy_pos.api.order.cancel_order', { name: orderName });
+        Toast.success(`Order ${orderName} cancelled.`);
+        this._load(this._lastFilter || 'today');
+      } catch (err) {
+        Toast.error(err.message, 'Cancel Failed');
+        if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.innerHTML = originalLabel; }
       }
     },
 
@@ -17536,166 +19710,6 @@ const Pages = {
           this._page = parseInt(btn.dataset.page);
           this._load(filter);
         });
-      });
-    },
-  },
-
-  /* ── Stock Overview ──────────────────────────────────────────── */
-  stock: {
-    title: 'Stock Overview',
-    breadcrumbs: [
-      { label: 'Dashboard', path: '/pharmacy' },
-      { label: 'Stock Overview', path: '/pharmacy/stock' },
-    ],
-    _page: 1,
-    _pageSize: 50,
-
-    render(container, path, boot) {
-      this._container = container;
-      this._boot = boot;
-      this._page = 1;
-      this._warehouse = '';
-      this._query = '';
-
-      container.innerHTML = `
-        <div class="ph-page-header">
-          <div>
-            <h1 class="ph-page-title">${icon('layers')} Stock Overview</h1>
-            <p class="ph-page-subtitle" id="stockSubtitle">Loading…</p>
-          </div>
-          <div class="ph-page-actions">
-            <button class="ph-btn ph-btn-info ph-btn-sm" id="stockRefresh">${icon('refresh-cw')} Refresh</button>
-          </div>
-        </div>
-
-        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
-          <div class="ph-card-body" style="padding:var(--ph-space-3)">
-            <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:center">
-              <div style="position:relative;flex:1;min-width:200px">
-                <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ph-text-muted);pointer-events:none">${icon('search')}</span>
-                <input type="search" id="stockSearch" class="ph-input" placeholder="Search medicine…" style="padding-left:38px;width:100%;box-sizing:border-box" />
-              </div>
-              <select id="stockWarehouse" class="ph-input" style="width:220px">
-                <option value="">All Warehouses</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="ph-card">
-          <div class="ph-card-body" style="padding:0">
-            <div id="stockTableWrap">
-              <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
-            </div>
-          </div>
-        </div>
-        <div class="ph-pagination" id="stockPagination"></div>`;
-
-      // Load warehouses for dropdown
-      this._loadWarehouses();
-
-      container.querySelector('#stockSearch').addEventListener('input', _debounce(() => {
-        this._query = container.querySelector('#stockSearch').value.trim();
-        this._page = 1;
-        this._load();
-      }, 350));
-
-      container.querySelector('#stockWarehouse').addEventListener('change', () => {
-        this._warehouse = container.querySelector('#stockWarehouse').value;
-        this._page = 1;
-        this._load();
-      });
-
-      container.querySelector('#stockRefresh').addEventListener('click', () => {
-        this._page = 1;
-        this._load();
-      });
-
-      this._load();
-    },
-
-    async _loadWarehouses() {
-      try {
-        const warehouses = await API.call('pharmacy_pos.pharmacy_pos.api.stock.get_warehouses', {});
-        const sel = this._container.querySelector('#stockWarehouse');
-        if (!sel) return;
-        (Array.isArray(warehouses) ? warehouses : (warehouses.warehouses || [])).forEach(w => {
-          const opt = document.createElement('option');
-          opt.value = w.name || w;
-          opt.textContent = w.warehouse_name || w.name || w;
-          sel.appendChild(opt);
-        });
-      } catch (e) { /* silent */ }
-    },
-
-    async _load() {
-      const c = this._container;
-      const wrap = c.querySelector('#stockTableWrap');
-      const sub  = c.querySelector('#stockSubtitle');
-      wrap.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
-
-      try {
-        const result = await API.call('pharmacy_pos.pharmacy_pos.api.stock.get_stock_overview', {
-          warehouse: this._warehouse || '', search: this._query || '', page: this._page, page_size: this._pageSize,
-        });
-        const items = Array.isArray(result) ? result : (result.items || []);
-        const total = result.total || items.length;
-
-        if (sub) sub.textContent = `${total.toLocaleString()} item${total !== 1 ? 's' : ''}${this._warehouse ? ` in ${this._warehouse}` : ''}`;
-
-        if (!items.length) {
-          wrap.innerHTML = `
-            <div class="ph-empty" style="padding:var(--ph-space-8)">
-              ${icon('layers','ph-empty-icon')}
-              <p class="ph-empty-title">No stock data</p>
-              <p class="ph-empty-desc">No items match your search or warehouse filter.</p>
-            </div>`;
-          c.querySelector('#stockPagination').innerHTML = '';
-          return;
-        }
-
-        wrap.innerHTML = `<table class="ph-table">
-          <thead><tr>
-            <th>Item Code</th><th>Name</th><th class="ph-hide-mobile">Generic</th>
-            <th class="ph-hide-mobile">Form</th>
-            <th style="text-align:right">Available</th><th style="text-align:right">Reserved</th>
-          </tr></thead>
-          <tbody>${items.map(item => {
-            const qty = Number(item.actual_qty || item.available_qty || 0);
-            const qc = qty > 50 ? 'success' : qty >= 10 ? 'warning' : 'danger';
-            const reserved = Number(item.reserved_qty || 0);
-            return `<tr>
-              <td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-sm)">${_escape(item.item_code)}</td>
-              <td>${_escape(item.item_name)}</td>
-              <td class="ph-hide-mobile" style="color:var(--ph-text-muted)">${item.generic_name ? _escape(item.generic_name) : '—'}</td>
-              <td class="ph-hide-mobile">${item.dosage_form ? _escape(item.dosage_form) : '—'}</td>
-              <td style="text-align:right"><span class="ph-pill ph-pill-${qc}">${qty.toLocaleString()}</span></td>
-              <td style="text-align:right;color:var(--ph-text-muted)">${reserved.toLocaleString()}</td>
-            </tr>`;
-          }).join('')}</tbody>
-        </table>`;
-
-        this._renderPagination(total, c.querySelector('#stockPagination'));
-      } catch (err) {
-        wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:16px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
-      }
-    },
-
-    _renderPagination(total, el) {
-      if (!el) return;
-      const totalPages = Math.ceil(total / this._pageSize);
-      if (totalPages <= 1) { el.innerHTML = ''; return; }
-      const start = (this._page - 1) * this._pageSize + 1;
-      const end   = Math.min(this._page * this._pageSize, total);
-      el.innerHTML = `
-        <div class="ph-pagination-info">Showing ${start}–${end} of ${total.toLocaleString()}</div>
-        <div class="ph-pagination-controls">
-          <button class="ph-page-btn" data-page="${this._page - 1}" ${this._page <= 1 ? 'disabled' : ''}>${icon('chevron-left')}</button>
-          <button class="ph-page-btn is-active">${this._page}</button>
-          <button class="ph-page-btn" data-page="${this._page + 1}" ${this._page >= totalPages ? 'disabled' : ''}>${icon('chevron-right')}</button>
-        </div>`;
-      el.querySelectorAll('[data-page]').forEach(btn => {
-        btn.addEventListener('click', () => { if (!btn.disabled) { this._page = parseInt(btn.dataset.page); this._load(); } });
       });
     },
   },
@@ -20440,16 +22454,26 @@ const Pages = {
       this._page = 1;
       this._filters = { status: '', from: '', to: '', variance: '' };
 
+      const embedded = !!this._embedded;
+      this._embedded = false;
+
+      const header = embedded
+        ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--ph-space-3);gap:var(--ph-space-3);flex-wrap:wrap">
+             <p class="ph-page-subtitle" id="shiftHistSubtitle" style="margin:0">Loading…</p>
+             <button class="ph-btn ph-btn-info ph-btn-sm" id="shiftRefresh">${icon('refresh-cw')} Refresh</button>
+           </div>`
+        : `<div class="ph-page-header">
+             <div>
+               <h1 class="ph-page-title">${icon('clock')} Shift</h1>
+               <p class="ph-page-subtitle" id="shiftHistSubtitle">Loading…</p>
+             </div>
+             <div class="ph-page-actions">
+               <button class="ph-btn ph-btn-info ph-btn-sm" id="shiftRefresh">${icon('refresh-cw')} Refresh</button>
+             </div>
+           </div>`;
+
       container.innerHTML = `
-        <div class="ph-page-header">
-          <div>
-            <h1 class="ph-page-title">${icon('clock')} Shift</h1>
-            <p class="ph-page-subtitle" id="shiftHistSubtitle">Loading…</p>
-          </div>
-          <div class="ph-page-actions">
-            <button class="ph-btn ph-btn-info ph-btn-sm" id="shiftRefresh">${icon('refresh-cw')} Refresh</button>
-          </div>
-        </div>
+        ${header}
 
         <div class="ph-card" style="margin-bottom:var(--ph-space-3)">
           <div class="ph-card-body" style="padding:var(--ph-space-3)">
@@ -20582,18 +22606,20 @@ const Pages = {
         size: 'xl',
       });
       try {
-        const [sum, tx] = await Promise.all([
+        const [sum, tx, exp] = await Promise.all([
           API.call('pharmacy_pos.pharmacy_pos.api.cash.get_shift_summary', { shift_name: name }),
           API.call('pharmacy_pos.pharmacy_pos.api.shift_ops.get_shift_transactions', { shift_name: name }),
+          API.call('pharmacy_pos.pharmacy_pos.api.expenses.get_shift_expenses', { shift_name: name })
+            .catch(() => ({ rows: [], totals: {}, by_category: [] })),
         ]);
-        this._renderDetail(name, sum, tx.transactions || []);
+        this._renderDetail(name, sum, tx.transactions || [], exp || { rows: [], totals: {}, by_category: [] });
       } catch (err) {
         const body = document.getElementById('phModalBody');
         if (body) body.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
       }
     },
 
-    _renderDetail(name, sum, txs) {
+    _renderDetail(name, sum, txs, exp) {
       const body = document.getElementById('phModalBody');
       if (!body) return;
       const sym = this._boot?.settings?.currency_symbol || '₨';
@@ -20717,6 +22743,8 @@ const Pages = {
 
           ${teamHTML}
 
+          ${this._renderExpensesCard(exp, sym)}
+
           ${s.notes ? `
           <div class="ph-card">
             <div class="ph-card-header"><span class="ph-card-title">${icon('info')} Notes</span></div>
@@ -20730,11 +22758,59 @@ const Pages = {
           <button class="ph-btn ph-btn-secondary" id="shiftDetClose">Close</button>
           <button class="ph-btn ph-btn-primary" id="shiftDetPrint">${icon('download')} Print Z-Report</button>`;
         footer.querySelector('#shiftDetClose').addEventListener('click', () => Modal.close());
-        footer.querySelector('#shiftDetPrint').addEventListener('click', () => this._printZReport(name, sum, txs));
+        footer.querySelector('#shiftDetPrint').addEventListener('click', () => this._printZReport(name, sum, txs, exp));
       }
     },
 
-    _printZReport(name, sum, txs) {
+    _renderExpensesCard(exp, sym) {
+      const data  = exp || {};
+      const rows  = (data.rows || []);
+      const tot   = data.totals || {};
+      const live  = rows.filter(r => (r.status || '') !== 'Cancelled');
+      if (!live.length && !rows.length) return '';
+
+      const typePill = (t) => t === 'Drawing' ? 'warning' : 'danger';
+      const rowHTML = rows.map(r => {
+        const cancelled = (r.status || '') === 'Cancelled';
+        return `
+          <tr style="${cancelled ? 'opacity:.55;text-decoration:line-through' : ''}">
+            <td style="padding:6px 10px"><span class="ph-pill ph-pill-${typePill(r.transaction_type)}" style="font-size:10px">${_escape(r.transaction_type)}</span></td>
+            <td style="padding:6px 10px">${_escape(r.category || '—')}</td>
+            <td style="padding:6px 10px;color:var(--ph-text-muted)">${_escape(r.mode_of_payment || '—')}</td>
+            <td style="padding:6px 10px;color:var(--ph-text-muted);font-size:12px">${_escape(r.reason || '—')}</td>
+            <td style="padding:6px 10px;text-align:right;font-variant-numeric:tabular-nums;font-weight:500">${_formatCurrency(r.amount || 0, sym)}</td>
+          </tr>`;
+      }).join('');
+
+      return `
+        <div class="ph-card">
+          <div class="ph-card-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="ph-card-title">${icon('minus-circle')} Expenses &amp; Drawings <span style="color:var(--ph-text-muted);font-weight:400">(${live.length})</span></span>
+            <span style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">
+              Exp <strong style="color:var(--ph-danger)">${_formatCurrency(tot.expense_total || 0, sym)}</strong>
+              · Dr <strong style="color:var(--ph-warning)">${_formatCurrency(tot.drawing_total || 0, sym)}</strong>
+              ${tot.cash_expense_total || tot.cash_drawing_total ?
+                `· Cash out <strong>${_formatCurrency((tot.cash_expense_total||0)+(tot.cash_drawing_total||0), sym)}</strong>` : ''}
+            </span>
+          </div>
+          <div class="ph-card-body" style="padding:0;overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:var(--ph-text-sm);min-width:540px">
+              <thead>
+                <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                  <th style="padding:6px 10px;text-align:left">Type</th>
+                  <th style="padding:6px 10px;text-align:left">Category</th>
+                  <th style="padding:6px 10px;text-align:left">Mode</th>
+                  <th style="padding:6px 10px;text-align:left">Reason</th>
+                  <th style="padding:6px 10px;text-align:right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>${rowHTML}</tbody>
+            </table>
+          </div>
+        </div>`;
+    },
+
+    _printZReport(name, sum, txs, exp) {
       const sym = this._boot?.settings?.currency_symbol || '₨';
       const s   = sum.shift || {};
       const variance = parseFloat(s.cash_variance || 0);
@@ -20744,6 +22820,24 @@ const Pages = {
         <tr><td>${_escape(p.payment_method || '—')}</td><td style="text-align:right">${p.order_count}</td><td style="text-align:right">${_formatCurrency(p.total_amount || 0, sym)}</td></tr>`).join('');
       const txRows = (txs || []).map(t => `
         <tr><td>${_escape(t.transaction_type)}</td><td style="text-align:right">${_formatCurrency(t.amount || 0, sym)}</td><td>${_escape(t.reason || '')}</td></tr>`).join('');
+
+      // Expenses & Drawings — mirror ERPNext POS Closing Shift convention:
+      // list each line, group by (type, category) for the roll-up, and
+      // surface a "Cash outflow" line that ties into the expected-cash math.
+      const expRows = (exp?.rows || []).filter(r => (r.status || '') !== 'Cancelled');
+      const expTot  = exp?.totals || {};
+      const expByCat = exp?.by_category || [];
+      const expLineRows = expRows.map(r => `
+        <tr>
+          <td>${_escape(r.transaction_type)}</td>
+          <td>${_escape(r.category || '—')}</td>
+          <td>${_escape(r.mode_of_payment || '—')}</td>
+          <td style="text-align:right">${_formatCurrency(r.amount || 0, sym)}</td>
+        </tr>`).join('');
+      const expCatRows = expByCat.map(c => `
+        <tr><td>${_escape(c.transaction_type)}</td><td>${_escape(c.category || '—')}</td><td style="text-align:right">${_formatCurrency(c.total || 0, sym)}</td></tr>`).join('');
+      const cashOutflow = (expTot.cash_expense_total || 0) + (expTot.cash_drawing_total || 0);
+
       w.document.write(`<html><head><title>Z-Report ${_escape(name)}</title>
         <style>
           body{font-family:monospace;font-size:12px;padding:16px;color:#111}
@@ -20762,6 +22856,9 @@ const Pages = {
         <div class="kv"><span>Opening cash</span><strong>${_formatCurrency(s.opening_cash || 0, sym)}</strong></div>
         <div class="kv"><span>Total sales</span><strong>${_formatCurrency(s.total_sales || 0, sym)}</strong></div>
         <div class="kv"><span>Cash sales</span><strong>${_formatCurrency(s.total_cash_sales || 0, sym)}</strong></div>
+        ${expTot.expense_total ? `<div class="kv"><span>(-) Expenses</span><strong>${_formatCurrency(expTot.expense_total || 0, sym)}</strong></div>` : ''}
+        ${expTot.drawing_total ? `<div class="kv"><span>(-) Drawings</span><strong>${_formatCurrency(expTot.drawing_total || 0, sym)}</strong></div>` : ''}
+        ${cashOutflow ? `<div class="kv"><span>&nbsp;&nbsp;Cash outflow</span><span>${_formatCurrency(cashOutflow, sym)}</span></div>` : ''}
         <div class="kv"><span>Expected cash</span><strong>${_formatCurrency(s.expected_closing_cash || 0, sym)}</strong></div>
         <div class="kv"><span>Counted cash</span><strong>${_formatCurrency(s.actual_closing_cash || 0, sym)}</strong></div>
         <div class="kv"><span>Variance</span><strong>${variance === 0 ? '—' : (variance > 0 ? '+' : '') + _formatCurrency(Math.abs(variance), sym)}</strong></div>
@@ -20770,151 +22867,21 @@ const Pages = {
         <table><thead><tr><th>Mode</th><th style="text-align:right">#</th><th style="text-align:right">Amount</th></tr></thead><tbody>${mopRows}</tbody></table>
         ${txRows ? `<strong>Cash movements</strong>
           <table><thead><tr><th>Type</th><th style="text-align:right">Amount</th><th>Reason</th></tr></thead><tbody>${txRows}</tbody></table>` : ''}
+        ${expRows.length ? `<strong>Expenses &amp; Drawings</strong>
+          <table><thead><tr><th>Type</th><th>Category</th><th>Mode</th><th style="text-align:right">Amount</th></tr></thead><tbody>${expLineRows}</tbody>
+            <tfoot>
+              <tr><td colspan="3" style="text-align:right;border-top:1px solid #333"><strong>Expenses</strong></td><td style="text-align:right;border-top:1px solid #333"><strong>${_formatCurrency(expTot.expense_total || 0, sym)}</strong></td></tr>
+              <tr><td colspan="3" style="text-align:right"><strong>Drawings</strong></td><td style="text-align:right"><strong>${_formatCurrency(expTot.drawing_total || 0, sym)}</strong></td></tr>
+              <tr><td colspan="3" style="text-align:right;border-top:1px solid #333"><strong>Total</strong></td><td style="text-align:right;border-top:1px solid #333"><strong>${_formatCurrency(expTot.grand_total || 0, sym)}</strong></td></tr>
+            </tfoot>
+          </table>
+          ${expCatRows ? `<strong>By Category</strong>
+          <table><thead><tr><th>Type</th><th>Category</th><th style="text-align:right">Total</th></tr></thead><tbody>${expCatRows}</tbody></table>` : ''}` : ''}
         <div class="hr"></div>
         <div style="text-align:center;font-size:10px;color:#666">Generated ${new Date().toLocaleString()}</div>
         <script>window.onload = () => window.print();<\/script>
         </body></html>`);
       w.document.close();
-    },
-  },
-
-  /* ── Payment History ─────────────────────────────────────────── */
-  payments: {
-    title: 'Payment History',
-    breadcrumbs: [
-      { label: 'Dashboard', path: '/pharmacy' },
-      { label: 'Payment History', path: '/pharmacy/payments' },
-    ],
-    _page: 1,
-    _pageSize: 50,
-
-    render(container, path, boot) {
-      this._container = container;
-      this._boot = boot;
-      this._page = 1;
-      const today   = new Date().toISOString().slice(0, 10);
-      const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
-
-      container.innerHTML = `
-        <div class="ph-page-header">
-          <div>
-            <h1 class="ph-page-title">${icon('history')} Payment History</h1>
-            <p class="ph-page-subtitle" id="paySubtitle">Loading…</p>
-          </div>
-          <div class="ph-page-actions">
-            <button class="ph-btn ph-btn-info ph-btn-sm" id="payRefresh">${icon('refresh-cw')} Refresh</button>
-          </div>
-        </div>
-
-        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
-          <div class="ph-card-body" style="padding:var(--ph-space-3)">
-            <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:flex-end">
-              <div>
-                <label class="ph-label" style="font-size:var(--ph-text-xs)">From</label>
-                <input type="date" id="payFrom" class="ph-input ph-input-sm" value="${weekAgo}" style="width:150px" />
-              </div>
-              <div>
-                <label class="ph-label" style="font-size:var(--ph-text-xs)">To</label>
-                <input type="date" id="payTo" class="ph-input ph-input-sm" value="${today}" style="width:150px" />
-              </div>
-              <div>
-                <label class="ph-label" style="font-size:var(--ph-text-xs)">Payment Method</label>
-                <select id="payMethod" class="ph-input ph-input-sm" style="width:160px">
-                  <option value="">All Methods</option>
-                  <option value="Cash">Cash</option>
-                  <option value="JazzCash">JazzCash</option>
-                  <option value="Easypaisa">Easypaisa</option>
-                  <option value="Raast">Raast</option>
-                  <option value="Card">Card</option>
-                  <option value="Credit">Credit</option>
-                </select>
-              </div>
-              <div><label class="ph-label" style="font-size:var(--ph-text-xs)">&nbsp;</label><button class="ph-btn ph-btn-primary ph-btn-sm" id="payApply" style="display:block">${icon('search')} Apply</button></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ph-card">
-          <div class="ph-card-body" style="padding:0">
-            <div id="payTableWrap">
-              <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
-            </div>
-          </div>
-        </div>
-        <div class="ph-pagination" id="payPagination"></div>`;
-
-      container.querySelector('#payApply').addEventListener('click', () => { this._page = 1; this._load(); });
-      container.querySelector('#payRefresh').addEventListener('click', () => { this._page = 1; this._load(); });
-      this._load();
-    },
-
-    async _load() {
-      const c    = this._container;
-      const wrap = c.querySelector('#payTableWrap');
-      const sub  = c.querySelector('#paySubtitle');
-
-      wrap.innerHTML = `<div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
-
-      const from_date     = c.querySelector('#payFrom')?.value || '';
-      const to_date       = c.querySelector('#payTo')?.value || '';
-      const payment_method = c.querySelector('#payMethod')?.value || '';
-
-      try {
-        const result = await API.call('pharmacy_pos.pharmacy_pos.api.payments.get_payment_history', {
-          from_date, to_date, payment_method, page: this._page, page_size: this._pageSize,
-        });
-        const payments = Array.isArray(result) ? result : (result.payments || result.items || []);
-        const total    = result.total || payments.length;
-
-        if (sub) sub.textContent = `${total.toLocaleString()} payment${total !== 1 ? 's' : ''}`;
-
-        if (!payments.length) {
-          wrap.innerHTML = `
-            <div class="ph-empty" style="padding:var(--ph-space-8)">
-              ${icon('history','ph-empty-icon')}
-              <p class="ph-empty-title">No payments found</p>
-              <p class="ph-empty-desc">Try a different date range or payment method.</p>
-            </div>`;
-          c.querySelector('#payPagination').innerHTML = '';
-          return;
-        }
-
-        wrap.innerHTML = `<table class="ph-table">
-          <thead><tr>
-            <th>Order</th><th>Date</th><th>Customer</th>
-            <th>Method</th><th style="text-align:right">Total</th>
-            <th class="ph-hide-mobile">Cashier</th>
-          </tr></thead>
-          <tbody>${payments.map(p => `<tr>
-            <td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-sm)">${_escape(p.order || p.name || '')}</td>
-            <td style="white-space:nowrap;font-size:var(--ph-text-sm)">${_formatDate(p.posting_date || p.date)}</td>
-            <td>${p.customer ? _escape(p.customer) : '<span style="color:var(--ph-text-muted)">Walk-in</span>'}</td>
-            <td>${icon('credit-card')} ${_escape(p.payment_method || p.method || '—')}</td>
-            <td style="text-align:right;font-weight:600">${_formatCurrency(p.grand_total || p.amount || 0)}</td>
-            <td class="ph-hide-mobile" style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">${p.cashier || p.owner ? _escape(p.cashier || p.owner) : '—'}</td>
-          </tr>`).join('')}</tbody>
-        </table>`;
-
-        this._renderPagination(total, c.querySelector('#payPagination'));
-      } catch (err) {
-        wrap.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:16px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
-      }
-    },
-
-    _renderPagination(total, el) {
-      if (!el) return;
-      const totalPages = Math.ceil(total / this._pageSize);
-      if (totalPages <= 1) { el.innerHTML = ''; return; }
-      el.innerHTML = `
-        <div class="ph-pagination-info">Page ${this._page} of ${totalPages}</div>
-        <div class="ph-pagination-controls">
-          <button class="ph-page-btn" data-page="${this._page - 1}" ${this._page <= 1 ? 'disabled' : ''}>${icon('chevron-left')}</button>
-          <button class="ph-page-btn is-active">${this._page}</button>
-          <button class="ph-page-btn" data-page="${this._page + 1}" ${this._page >= totalPages ? 'disabled' : ''}>${icon('chevron-right')}</button>
-        </div>`;
-      el.querySelectorAll('[data-page]').forEach(btn => {
-        btn.addEventListener('click', () => { if (!btn.disabled) { this._page = parseInt(btn.dataset.page); this._load(); } });
-      });
     },
   },
 
@@ -22010,204 +23977,520 @@ const Pages = {
       { label: 'Import Center', path: '/pharmacy/imports' },
     ],
 
-    render(container, path, boot) {
-      this._container = container;
-      this._boot = boot;
+    _container: null,
+    _resources: null,
+    _activeRes: 'Item',
+    _mode: 'upsert',
+    _skipErrors: true,
+    _tab: 'new',
+    _jobs: [],
+    _preview: null,
+    _pollTimer: null,
 
+    async render(container) {
+      this._container = container;
       container.innerHTML = `
         <div class="ph-page-header">
           <div>
             <h1 class="ph-page-title">${icon('upload')} Import Center</h1>
-            <p class="ph-page-subtitle">Bulk import medicines from CSV</p>
+            <p class="ph-page-subtitle">Export templates, import data in queue, and review errors. Supported: Item, Supplier, Customer, Item Price.</p>
           </div>
           <div class="ph-page-actions">
-            <button class="ph-btn ph-btn-secondary ph-btn-sm" id="importGetTemplate">${icon('file-text')} Download Template</button>
+            <button class="ph-btn ph-btn-secondary ph-btn-sm" id="impRefresh">${icon('refresh-cw')} Refresh</button>
           </div>
         </div>
 
-        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
-          <div class="ph-card-header"><span class="ph-card-title">${icon('upload')} Upload CSV</span></div>
-          <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
-            <!-- File input -->
-            <div>
-              <label class="ph-label">Upload CSV File</label>
-              <input type="file" id="importFile" accept=".csv,.txt" class="ph-input" style="padding:8px" />
-            </div>
-
-            <!-- OR: Paste CSV -->
-            <div>
-              <label class="ph-label">— or paste CSV directly —</label>
-              <textarea id="importCsvText" class="ph-input" rows="6"
-                placeholder="item_code,item_name,generic_name,dosage_form,standard_rate,is_otc&#10;MED001,Paracetamol 500mg,Paracetamol,Tablet,15.00,1"
-                style="width:100%;box-sizing:border-box;font-family:var(--ph-font-mono);font-size:var(--ph-text-sm);resize:vertical"></textarea>
-            </div>
-
-            <div style="display:flex;gap:8px">
-              <button class="ph-btn ph-btn-secondary" id="importPreviewBtn">${icon('list')} Preview (first 5 rows)</button>
-              <button class="ph-btn ph-btn-primary" id="importRunBtn" disabled>${icon('upload')} Import</button>
-            </div>
-          </div>
+        <div class="ph-tabs" id="impTabs">
+          <button class="ph-tab is-active" data-tab="new">${icon('upload')} New Import</button>
+          <button class="ph-tab" data-tab="jobs">${icon('list')} Jobs</button>
+          <button class="ph-tab" data-tab="help">${icon('book-open')} Help &amp; Fields</button>
         </div>
 
-        <!-- Preview -->
-        <div class="ph-card" id="importPreviewCard" style="display:none;margin-bottom:var(--ph-space-4)">
-          <div class="ph-card-header"><span class="ph-card-title">${icon('list')} Preview</span></div>
-          <div class="ph-card-body" style="padding:0">
-            <div id="importPreviewWrap"></div>
-          </div>
-        </div>
-
-        <!-- Results -->
-        <div class="ph-card" id="importResultCard" style="display:none">
-          <div class="ph-card-header"><span class="ph-card-title">${icon('check-circle')} Import Results</span></div>
-          <div class="ph-card-body">
-            <div id="importResultWrap"></div>
-          </div>
+        <div id="impBody">
+          <div style="display:grid;place-items:center;height:240px"><div class="ph-spinner ph-spinner-lg"></div></div>
         </div>`;
 
-      // Template download
-      container.querySelector('#importGetTemplate').addEventListener('click', async () => {
-        try {
-          const result = await API.call('pharmacy_pos.pharmacy_pos.api.admin.get_import_template', {});
-          const csv = typeof result === 'string' ? result : (result.template || result.csv || '');
-          const blob = new Blob([csv], { type: 'text/csv' });
-          const url  = URL.createObjectURL(blob);
-          const a    = document.createElement('a');
-          a.href = url; a.download = 'medicine_import_template.csv'; a.click();
-          URL.revokeObjectURL(url);
-        } catch (err) {
-          Toast.error(err.message, 'Download Failed');
-        }
-      });
-
-      // File → textarea sync
-      container.querySelector('#importFile').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          container.querySelector('#importCsvText').value = ev.target.result || '';
-        };
-        reader.readAsText(file);
-      });
-
-      // Preview
-      container.querySelector('#importPreviewBtn').addEventListener('click', () => {
-        const csv = container.querySelector('#importCsvText').value.trim();
-        if (!csv) { Toast.warning('No CSV data to preview.'); return; }
-        this._previewCsv(csv);
-        container.querySelector('#importRunBtn').disabled = false;
-      });
-
-      // Import
-      container.querySelector('#importRunBtn').addEventListener('click', () => this._runImport());
-    },
-
-    _parseCsv(text) {
-      const lines  = text.trim().split('\n').filter(l => l.trim());
-      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-      const rows    = lines.slice(1).map(line => {
-        const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-        const obj  = {};
-        headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
-        return obj;
-      });
-      return { headers, rows };
-    },
-
-    _previewCsv(csv) {
-      const c    = this._container;
-      const card = c.querySelector('#importPreviewCard');
-      const wrap = c.querySelector('#importPreviewWrap');
+      container.querySelectorAll('.ph-tab[data-tab]').forEach(btn =>
+        btn.addEventListener('click', () => {
+          this._tab = btn.dataset.tab;
+          container.querySelectorAll('.ph-tab[data-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
+          this._renderTab();
+        })
+      );
+      container.querySelector('#impRefresh').addEventListener('click', () => this._renderTab(true));
 
       try {
-        const { headers, rows } = this._parseCsv(csv);
-        const preview = rows.slice(0, 5);
+        this._resources = await API.call('pharmacy_pos.pharmacy_pos.api.imports.list_resources', {});
+      } catch (err) {
+        container.querySelector('#impBody').innerHTML =
+          `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+        return;
+      }
+      this._renderTab();
+    },
 
-        wrap.innerHTML = `
-          <div style="overflow-x:auto">
-            <table class="ph-table ph-table-sm">
-              <thead><tr>${headers.map(h => `<th>${_escape(h)}</th>`).join('')}</tr></thead>
+    cleanup() {
+      if (this._pollTimer) { clearInterval(this._pollTimer); this._pollTimer = null; }
+    },
+
+    _renderTab(forceReload = false) {
+      if (this._pollTimer) { clearInterval(this._pollTimer); this._pollTimer = null; }
+      if (this._tab === 'new')  return this._renderNew();
+      if (this._tab === 'jobs') return this._renderJobs({ reload: forceReload });
+      if (this._tab === 'help') return this._renderHelp();
+    },
+
+    _resourceOptions() {
+      return (this._resources || []).map(r =>
+        `<option value="${_escape(r.key)}" ${r.key === this._activeRes ? 'selected' : ''}>${_escape(r.label)}</option>`
+      ).join('');
+    },
+
+    _currentResource() {
+      return (this._resources || []).find(r => r.key === this._activeRes) || null;
+    },
+
+    /* ── Tab: New Import ─────────────────────────────────────────── */
+
+    _renderNew() {
+      const body = this._container.querySelector('#impBody');
+      const res  = this._currentResource();
+      body.innerHTML = `
+        <!-- Resource + action strip -->
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+          <div class="ph-card-body ph-imp-strip" style="display:grid;grid-template-columns:1fr auto auto auto auto;gap:var(--ph-space-3);align-items:end">
+            <label class="ph-label" style="margin:0">Resource
+              <select id="impResSel" class="ph-input ph-input-sm">${this._resourceOptions()}</select>
+              <span style="font-size:11px;color:var(--ph-text-muted);display:block;margin-top:2px">${_escape(res ? res.description : '')}</span>
+            </label>
+            <button class="ph-btn ph-btn-secondary ph-btn-sm" id="impDlTemplate">${icon('file-text')} Template</button>
+            <button class="ph-btn ph-btn-secondary ph-btn-sm" id="impDlData">${icon('download')} Export Data</button>
+            <label class="ph-label" style="margin:0">Mode
+              <select id="impMode" class="ph-input ph-input-sm" style="min-width:140px">
+                <option value="upsert" ${this._mode === 'upsert' ? 'selected' : ''}>Upsert (create + update)</option>
+                <option value="insert" ${this._mode === 'insert' ? 'selected' : ''}>Insert only (skip existing)</option>
+              </select>
+            </label>
+            <label class="ph-label" style="margin:0">On Errors
+              <select id="impSkip" class="ph-input ph-input-sm" style="min-width:160px">
+                <option value="1" ${this._skipErrors ? 'selected' : ''}>Skip row &amp; continue</option>
+                <option value="0" ${!this._skipErrors ? 'selected' : ''}>Stop on first error</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- CSV source -->
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+          <div class="ph-card-header"><span style="font-weight:600;display:flex;align-items:center;gap:8px">${icon('upload')} CSV Source</span></div>
+          <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+            <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-2);align-items:center">
+              <input type="file" id="impFile" accept=".csv,.txt" class="ph-input ph-input-sm" style="flex:1;min-width:220px" />
+              <span style="font-size:11px;color:var(--ph-text-muted)">or paste below ↓</span>
+            </div>
+            <textarea id="impCsv" class="ph-input" rows="8" spellcheck="false"
+              placeholder="Paste CSV here or pick a file above. First row must be the header."
+              style="width:100%;box-sizing:border-box;font-family:var(--ph-font-mono);font-size:var(--ph-text-sm);resize:vertical"></textarea>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button class="ph-btn ph-btn-secondary" id="impPreviewBtn">${icon('eye')} Validate &amp; Preview</button>
+              <button class="ph-btn ph-btn-primary" id="impSubmitBtn" disabled>${icon('play')} Queue Import</button>
+              <button class="ph-btn ph-btn-ghost ph-btn-sm" id="impClearBtn">${icon('x')} Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview panel (hidden until validation) -->
+        <div class="ph-card" id="impPreviewCard" style="display:none"></div>`;
+
+      body.querySelector('#impResSel').addEventListener('change', e => {
+        this._activeRes = e.target.value;
+        this._preview = null;
+        this._renderNew();
+      });
+      body.querySelector('#impMode').addEventListener('change', e => { this._mode = e.target.value; });
+      body.querySelector('#impSkip').addEventListener('change', e => { this._skipErrors = e.target.value === '1'; });
+      body.querySelector('#impDlTemplate').addEventListener('click', () => this._downloadTemplate());
+      body.querySelector('#impDlData').addEventListener('click', () => this._exportData());
+      body.querySelector('#impFile').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = ev => { body.querySelector('#impCsv').value = ev.target.result || ''; };
+        reader.readAsText(f);
+      });
+      body.querySelector('#impPreviewBtn').addEventListener('click', () => this._doPreview());
+      body.querySelector('#impSubmitBtn').addEventListener('click', () => this._doSubmit());
+      body.querySelector('#impClearBtn').addEventListener('click', () => {
+        body.querySelector('#impCsv').value = '';
+        body.querySelector('#impFile').value = '';
+        body.querySelector('#impSubmitBtn').disabled = true;
+        body.querySelector('#impPreviewCard').style.display = 'none';
+        this._preview = null;
+      });
+    },
+
+    _downloadTemplate() {
+      this._downloadByForm(
+        'pharmacy_pos.pharmacy_pos.api.imports.download_template',
+        { resource: this._activeRes }
+      );
+    },
+
+    _exportData() {
+      this._downloadByForm(
+        'pharmacy_pos.pharmacy_pos.api.imports.export_data',
+        { resource: this._activeRes, limit: 5000 }
+      );
+    },
+
+    _downloadByForm(method, fields) {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = `/api/method/${method}`;
+      form.style.display = 'none';
+      const add = (n, v) => {
+        const i = document.createElement('input');
+        i.type = 'hidden'; i.name = n; i.value = v; form.appendChild(i);
+      };
+      Object.entries(fields || {}).forEach(([k, v]) => add(k, String(v)));
+      const csrf = (window.PH_BOOT && window.PH_BOOT.csrf_token) || '';
+      if (csrf) add('csrf_token', csrf);
+      document.body.appendChild(form);
+      form.submit();
+      setTimeout(() => form.remove(), 1500);
+    },
+
+    async _doPreview() {
+      const csv = this._container.querySelector('#impCsv').value.trim();
+      if (!csv) { Toast.warning('Paste CSV or pick a file first.', 'Import'); return; }
+      const btn = this._container.querySelector('#impPreviewBtn');
+      const orig = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Validating…`;
+      try {
+        const res = await API.call('pharmacy_pos.pharmacy_pos.api.imports.preview_csv', {
+          resource: this._activeRes, csv_text: csv, max_rows: 15,
+        });
+        this._preview = res;
+        this._renderPreview(res);
+      } catch (err) {
+        Toast.error(err.message, 'Preview failed');
+      } finally {
+        btn.disabled = false; btn.innerHTML = orig;
+      }
+    },
+
+    _renderPreview(p) {
+      const card = this._container.querySelector('#impPreviewCard');
+      const canSubmit = p.missing_cols.length === 0 && p.total_rows > 0;
+      this._container.querySelector('#impSubmitBtn').disabled = !canSubmit;
+
+      const badge = (label, count, color) => `
+        <div style="flex:1;min-width:120px;padding:12px 14px;background:${color}14;border:1px solid ${color};border-radius:8px">
+          <div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">${_escape(label)}</div>
+          <div style="font-size:var(--ph-text-xl);font-weight:700;color:${color}">${count}</div>
+        </div>`;
+
+      const warnCols = p.unknown_cols.length
+        ? `<div class="ph-alert ph-alert-warning" style="margin:0 0 var(--ph-space-3)">${icon('alert-triangle')} Unknown columns (will be ignored): <strong>${p.unknown_cols.map(c => _escape(c)).join(', ')}</strong></div>`
+        : '';
+      const errCols = p.missing_cols.length
+        ? `<div class="ph-alert ph-alert-danger" style="margin:0 0 var(--ph-space-3)">${icon('alert-triangle')} Missing required columns: <strong>${p.missing_cols.map(c => _escape(c)).join(', ')}</strong></div>`
+        : '';
+
+      card.style.display = 'block';
+      card.innerHTML = `
+        <div class="ph-card-header" style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-weight:600;display:flex;align-items:center;gap:8px">${icon('eye')} Preview — ${_escape(p.resource_label)}</span>
+          <span style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">${p.total_rows} total · showing ${p.sample.length}</span>
+        </div>
+        <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+          <div style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3)">
+            ${badge('Rows', p.total_rows, '#3B82F6')}
+            ${badge('Validation errors in sample', p.row_errors.length, p.row_errors.length ? '#EF4444' : '#10B981')}
+            ${badge('Unknown columns', p.unknown_cols.length, p.unknown_cols.length ? '#F59E0B' : '#10B981')}
+          </div>
+          ${errCols}${warnCols}
+          <div class="ph-table-wrap">
+            <table class="ph-table ph-table-compact">
+              <thead>
+                <tr>
+                  <th style="width:50px">Row</th>
+                  ${p.headers.map(h => `<th>${_escape(h)}</th>`).join('')}
+                  <th style="min-width:160px">Row Errors</th>
+                </tr>
+              </thead>
               <tbody>
-                ${preview.map(row => `<tr>${headers.map(h => `<td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(row[h] || '')}</td>`).join('')}</tr>`).join('')}
+                ${p.sample.map(s => `
+                  <tr style="${s.errors.length ? 'background:rgba(239,68,68,.04)' : ''}">
+                    <td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-xs);color:var(--ph-text-muted)">${s.row}</td>
+                    ${p.headers.map(h => `<td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${_escape(s.data[h] || '')}">${_escape(s.data[h] || '')}</td>`).join('')}
+                    <td style="color:var(--ph-danger);font-size:var(--ph-text-xs)">${s.errors.map(_escape).join('<br>')}</td>
+                  </tr>`).join('')}
               </tbody>
             </table>
           </div>
-          <div style="padding:8px 16px;font-size:var(--ph-text-sm);color:var(--ph-text-muted)">
-            Showing ${preview.length} of ${rows.length} row${rows.length !== 1 ? 's' : ''} · ${headers.length} columns detected
-          </div>`;
-        card.style.display = 'block';
+          ${canSubmit
+            ? `<div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">${icon('check-circle')} Ready to queue. Click <strong>Queue Import</strong> above to run in the background.</div>`
+            : `<div style="font-size:var(--ph-text-sm);color:var(--ph-danger)">${icon('alert-triangle')} Fix the required columns above, re-paste, and preview again.</div>`}
+        </div>`;
+    },
+
+    async _doSubmit() {
+      const csv = this._container.querySelector('#impCsv').value.trim();
+      if (!csv) { Toast.warning('Nothing to submit.', 'Import'); return; }
+      const btn = this._container.querySelector('#impSubmitBtn');
+      const orig = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Queuing…`;
+      try {
+        const res = await API.call('pharmacy_pos.pharmacy_pos.api.imports.submit_import', {
+          resource:    this._activeRes,
+          csv_text:    csv,
+          mode:        this._mode,
+          skip_errors: this._skipErrors ? 1 : 0,
+        });
+        Toast.success(`Queued ${res.job_id} — ${res.total_rows} row(s).`, 'Import');
+        // Switch to Jobs tab and auto-poll.
+        this._tab = 'jobs';
+        this._container.querySelectorAll('.ph-tab[data-tab]').forEach(b =>
+          b.classList.toggle('is-active', b.dataset.tab === 'jobs'));
+        this._renderJobs();
       } catch (err) {
-        wrap.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} Failed to parse CSV: ${_escape(err.message)}</div>`;
-        card.style.display = 'block';
+        Toast.error(err.message, 'Submit failed');
+      } finally {
+        btn.innerHTML = orig;
       }
     },
 
-    async _runImport() {
-      const c   = this._container;
-      const csv = c.querySelector('#importCsvText').value.trim();
-      if (!csv) { Toast.warning('No CSV data to import.'); return; }
+    /* ── Tab: Jobs ──────────────────────────────────────────────── */
 
-      const btn = c.querySelector('#importRunBtn');
-      const orig = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Importing…`;
-
+    async _renderJobs({ reload = false } = {}) {
+      const body = this._container.querySelector('#impBody');
+      if (reload || !this._jobs.length) {
+        body.innerHTML = `<div style="display:grid;place-items:center;height:240px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
+      }
       try {
-        const result = await API.call('pharmacy_pos.pharmacy_pos.api.admin.import_medicines_csv', { csv_data: csv });
-        const summary = result || {};
-        const created = Number(summary.created || 0);
-        const updated = Number(summary.updated || 0);
-        const errors  = Array.isArray(summary.errors) ? summary.errors : [];
+        const r = await API.call('pharmacy_pos.pharmacy_pos.api.imports.list_jobs', { limit: 50 });
+        this._jobs = r.jobs || [];
+      } catch (err) {
+        body.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+        return;
+      }
+      this._paintJobs();
 
-        const resCard = c.querySelector('#importResultCard');
-        const resWrap = c.querySelector('#importResultWrap');
+      // Live-poll if any are in-flight.
+      const inflight = this._jobs.some(j => j.status === 'Queued' || j.status === 'Running');
+      if (inflight && !this._pollTimer) {
+        this._pollTimer = setInterval(async () => {
+          try {
+            const r = await API.call('pharmacy_pos.pharmacy_pos.api.imports.list_jobs', { limit: 50 });
+            this._jobs = r.jobs || [];
+            this._paintJobs();
+            if (!this._jobs.some(j => j.status === 'Queued' || j.status === 'Running')) {
+              clearInterval(this._pollTimer); this._pollTimer = null;
+            }
+          } catch (_) {}
+        }, 3000);
+      }
+    },
 
-        resWrap.innerHTML = `
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--ph-space-3);margin-bottom:var(--ph-space-4)">
-            <div style="text-align:center;padding:16px;background:var(--ph-success-bg,rgba(16,185,129,.08));border-radius:10px;border:1px solid var(--ph-success,#10B981)">
-              <div style="font-size:var(--ph-text-2xl);font-weight:700;color:var(--ph-success,#10B981)">${created.toLocaleString()}</div>
-              <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">Created</div>
+    _paintJobs() {
+      const body = this._container.querySelector('#impBody');
+      if (!this._jobs.length) {
+        body.innerHTML = `
+          <div class="ph-card"><div class="ph-card-body" style="padding:48px;text-align:center;color:var(--ph-text-muted)">
+            ${icon('inbox')}<p style="margin-top:12px;font-size:var(--ph-text-sm)">No imports yet. Switch to <strong>New Import</strong> to queue one.</p>
+          </div></div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div class="ph-card">
+          <div class="ph-card-header" style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-weight:600;display:flex;align-items:center;gap:8px">${icon('list')} Jobs <span class="ph-pill" style="font-size:11px;background:var(--ph-surface-2);color:var(--ph-text-muted);border:1px solid var(--ph-border)">${this._jobs.length}</span></span>
+            <span style="font-size:11px;color:var(--ph-text-muted)">${this._pollTimer ? 'Live polling…' : 'Idle'}</span>
+          </div>
+          <div class="ph-table-wrap">
+            <table class="ph-table ph-table-compact">
+              <thead>
+                <tr>
+                  <th>Job</th>
+                  <th>Resource</th>
+                  <th>Mode</th>
+                  <th>Status</th>
+                  <th>Progress</th>
+                  <th style="text-align:right">Created</th>
+                  <th style="text-align:right">Updated</th>
+                  <th style="text-align:right">Skipped</th>
+                  <th style="text-align:right">Failed</th>
+                  <th>Started</th>
+                  <th>By</th>
+                  <th style="text-align:right;min-width:220px">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${this._jobs.map(j => this._jobRow(j)).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      body.querySelectorAll('[data-dl-err]').forEach(b =>
+        b.addEventListener('click', () => this._downloadByForm(
+          'pharmacy_pos.pharmacy_pos.api.imports.download_error_file', { job_id: b.dataset.dlErr })));
+      body.querySelectorAll('[data-dl-src]').forEach(b =>
+        b.addEventListener('click', () => this._downloadByForm(
+          'pharmacy_pos.pharmacy_pos.api.imports.download_source', { job_id: b.dataset.dlSrc })));
+      body.querySelectorAll('[data-view]').forEach(b =>
+        b.addEventListener('click', () => this._openJobDetail(b.dataset.view)));
+      body.querySelectorAll('[data-del]').forEach(b =>
+        b.addEventListener('click', () => this._deleteJob(b.dataset.del)));
+    },
+
+    _jobRow(j) {
+      const pct   = j.total_rows ? Math.round((j.processed_rows || 0) / j.total_rows * 100) : 0;
+      const cPill = {
+        'Queued':    'background:#FEF3C7;color:#92400E;border:1px solid #FDE68A',
+        'Running':   'background:#DBEAFE;color:#1E40AF;border:1px solid #93C5FD',
+        'Completed': 'background:#DCFCE7;color:#166534;border:1px solid #86EFAC',
+        'Partial':   'background:#FEF3C7;color:#92400E;border:1px solid #FDE68A',
+        'Failed':    'background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5',
+      }[j.status] || 'background:#E5E7EB;color:#374151;border:1px solid #D1D5DB';
+
+      return `
+        <tr>
+          <td>
+            <div style="font-family:var(--ph-font-mono);font-size:var(--ph-text-xs);font-weight:600">${_escape(j.id)}</div>
+            <div style="font-size:11px;color:var(--ph-text-muted)">${_escape((j.created_at || '').replace('T',' ').slice(0,19))}</div>
+          </td>
+          <td>${_escape(j.resource_label || j.resource || '')}</td>
+          <td><span class="ph-pill" style="font-size:10px">${_escape(j.mode || '')}</span></td>
+          <td><span class="ph-pill" style="font-size:11px;${cPill}">${_escape(j.status || '')}</span></td>
+          <td style="min-width:180px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="flex:1;height:8px;background:var(--ph-surface-2);border-radius:4px;overflow:hidden;min-width:80px">
+                <div style="height:100%;width:${pct}%;background:${j.status === 'Failed' ? '#EF4444' : j.status === 'Running' ? '#3B82F6' : '#10B981'};transition:width .3s"></div>
+              </div>
+              <span style="font-size:11px;color:var(--ph-text-muted);font-variant-numeric:tabular-nums;white-space:nowrap">${j.processed_rows || 0}/${j.total_rows || 0}</span>
             </div>
-            <div style="text-align:center;padding:16px;background:rgba(59,130,246,.08);border-radius:10px;border:1px solid #3B82F6">
-              <div style="font-size:var(--ph-text-2xl);font-weight:700;color:#3B82F6">${updated.toLocaleString()}</div>
-              <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">Updated</div>
-            </div>
-            <div style="text-align:center;padding:16px;background:var(--ph-danger-bg,rgba(239,68,68,.08));border-radius:10px;border:1px solid var(--ph-danger,#EF4444)">
-              <div style="font-size:var(--ph-text-2xl);font-weight:700;color:var(--ph-danger,#EF4444)">${errors.length.toLocaleString()}</div>
-              <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">Errors</div>
+          </td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums;color:var(--ph-success)">${j.created || 0}</td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums;color:#3B82F6">${j.updated || 0}</td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums;color:var(--ph-text-muted)">${j.skipped || 0}</td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums;color:${j.failed ? 'var(--ph-danger)' : 'var(--ph-text-muted)'};font-weight:${j.failed ? 600 : 400}">${j.failed || 0}</td>
+          <td style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">${_escape((j.started_at || '—').replace('T',' ').slice(0,19))}</td>
+          <td style="font-size:var(--ph-text-xs)">${_escape(j.user || '')}</td>
+          <td style="text-align:right;white-space:nowrap">
+            <button class="ph-btn ph-btn-ghost ph-btn-sm" data-view="${_escape(j.id)}" title="View details">${icon('eye')}</button>
+            <button class="ph-btn ph-btn-ghost ph-btn-sm" data-dl-src="${_escape(j.id)}" title="Download source CSV">${icon('download')}</button>
+            ${j.has_error_file ? `<button class="ph-btn ph-btn-secondary ph-btn-sm" data-dl-err="${_escape(j.id)}" title="Download errors CSV">${icon('alert-triangle')} Errors</button>` : ''}
+            <button class="ph-btn ph-btn-danger ph-btn-sm" data-del="${_escape(j.id)}" title="Delete job">${icon('trash-2')}</button>
+          </td>
+        </tr>`;
+    },
+
+    async _openJobDetail(id) {
+      try {
+        const j = await API.call('pharmacy_pos.pharmacy_pos.api.imports.get_job', { job_id: id });
+        const body = document.createElement('div');
+        body.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px">
+            <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase">Resource</div><div style="font-weight:600">${_escape(j.resource_label || j.resource)}</div></div>
+            <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase">Mode</div><div style="font-weight:600">${_escape(j.mode)}</div></div>
+            <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase">Status</div><div style="font-weight:600">${_escape(j.status)}</div></div>
+            <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase">User</div><div style="font-weight:600">${_escape(j.user || '')}</div></div>
+            <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase">Rows</div><div style="font-weight:600">${j.processed_rows}/${j.total_rows}</div></div>
+            <div><div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase">Created · Updated · Skipped · Failed</div><div style="font-weight:600">${j.created} · ${j.updated} · ${j.skipped} · ${j.failed}</div></div>
+          </div>
+          ${(j.errors && j.errors.length) ? `
+            <div style="font-weight:600;margin:12px 0 6px">${icon('alert-triangle')} Error sample (last ${j.errors.length}; full list in error CSV)</div>
+            <div class="ph-table-wrap" style="max-height:320px;overflow:auto">
+              <table class="ph-table ph-table-compact">
+                <thead><tr><th style="width:60px">Row</th><th>Error</th></tr></thead>
+                <tbody>
+                  ${j.errors.map(e => `<tr><td style="font-family:var(--ph-font-mono);font-size:var(--ph-text-xs)">${e.row || '?'}</td><td style="color:var(--ph-danger);font-size:var(--ph-text-xs)">${_escape(e.error || e.message || '')}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>` : '<div style="color:var(--ph-text-muted);font-size:var(--ph-text-sm)">No errors recorded.</div>'}`;
+        Modal.open({ title: `${icon('file-text')} ${id}`, body, size: 'lg' });
+      } catch (err) {
+        Toast.error(err.message, 'Load failed');
+      }
+    },
+
+    async _deleteJob(id) {
+      const ok = await Modal.confirm({
+        title: 'Delete import job',
+        body: `<p>Remove job <strong>${_escape(id)}</strong> and its source/error files? Imported records remain in the database.</p>`,
+        confirmLabel: 'Delete',
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        await API.call('pharmacy_pos.pharmacy_pos.api.imports.delete_job', { job_id: id });
+        Toast.success('Job deleted.', 'Imports');
+        this._renderJobs({ reload: true });
+      } catch (err) {
+        Toast.error(err.message, 'Delete failed');
+      }
+    },
+
+    /* ── Tab: Help ──────────────────────────────────────────────── */
+
+    _renderHelp() {
+      const body = this._container.querySelector('#impBody');
+      body.innerHTML = `
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4);background:linear-gradient(135deg,rgba(13,148,136,.06),rgba(13,148,136,.02));border-left:3px solid var(--ph-primary)">
+          <div class="ph-card-body" style="display:flex;gap:var(--ph-space-3);align-items:flex-start">
+            <div style="color:var(--ph-primary);flex-shrink:0;margin-top:2px">${icon('info')}</div>
+            <div style="flex:1;min-width:0;font-size:var(--ph-text-sm);line-height:1.55">
+              <div style="font-weight:700;margin-bottom:6px">How imports work</div>
+              <ul style="margin:0 0 0 18px;padding:0">
+                <li><strong>Template</strong> → downloads a header + example row CSV. Keep the header exactly as given.</li>
+                <li><strong>Export Data</strong> → dumps up to 5 000 existing records so you can bulk-edit and re-upload.</li>
+                <li><strong>Validate &amp; Preview</strong> → parses locally (no DB writes) and surfaces missing columns and per-field type errors.</li>
+                <li><strong>Queue Import</strong> → persists the CSV and enqueues a background worker. Rows are processed in chunks of 100 and committed per chunk, so partial progress survives restarts.</li>
+                <li><strong>Mode</strong>: <em>Upsert</em> creates new or updates existing (by key field). <em>Insert only</em> skips rows whose key already exists.</li>
+                <li><strong>On Errors</strong>: skip-and-continue records every failed row to the errors CSV. Stop-on-first-error is useful when the first few rows should pass before trusting the whole file.</li>
+                <li>Each job emits a downloadable <strong>errors CSV</strong> that is the original row + a leading <code>error</code> column — edit and re-import.</li>
+              </ul>
             </div>
           </div>
-          ${errors.length ? `
-            <div style="margin-top:12px">
-              <div style="font-weight:600;margin-bottom:8px;color:var(--ph-danger,#EF4444)">${icon('alert-triangle')} Error Details</div>
-              <div style="overflow-x:auto;max-height:300px;overflow-y:auto">
-                <table class="ph-table ph-table-sm">
-                  <thead><tr><th>Row</th><th>Error</th></tr></thead>
-                  <tbody>
-                    ${errors.map(err => `<tr>
-                      <td>${err.row || err.line || '?'}</td>
-                      <td style="color:var(--ph-danger,#EF4444)">${_escape(err.message || err.error || String(err))}</td>
-                    </tr>`).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>` : ''}`;
+        </div>
+        ${(this._resources || []).map(r => this._renderResourceHelp(r)).join('')}`;
+    },
 
-        resCard.style.display = 'block';
-        resCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-        if (errors.length === 0) {
-          Toast.success(`Imported ${created} created, ${updated} updated.`, 'Import Complete');
-        } else {
-          Toast.warning(`Imported with ${errors.length} error${errors.length !== 1 ? 's' : ''}.`, 'Import Partial');
-        }
-      } catch (err) {
-        Toast.error(err.message, 'Import Failed');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = orig;
-      }
+    _renderResourceHelp(r) {
+      return `
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+          <div class="ph-card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <span style="font-weight:600;display:flex;align-items:center;gap:8px">${icon('database')} ${_escape(r.label)}</span>
+            <span style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Target: <code>${_escape(r.doctype)}</code> · Upsert key: <code>${_escape(r.key_field)}</code></span>
+          </div>
+          <div class="ph-table-wrap">
+            <table class="ph-table ph-table-compact">
+              <thead>
+                <tr>
+                  <th>Column</th>
+                  <th>Required</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Example</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${r.fields.map(f => `
+                  <tr>
+                    <td><code style="font-family:var(--ph-font-mono);font-size:var(--ph-text-xs)">${_escape(f.name)}</code></td>
+                    <td>${f.required ? `<span class="ph-pill" style="background:#FEE2E2;color:#991B1B;font-size:10px">required</span>` : '<span style="color:var(--ph-text-muted);font-size:var(--ph-text-xs)">optional</span>'}</td>
+                    <td style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">${_escape(f.kind || 'text')}</td>
+                    <td style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">${f.default ? _escape(f.default) : '—'}</td>
+                    <td style="font-size:var(--ph-text-xs);font-family:var(--ph-font-mono);color:var(--ph-text-muted)">${_escape(f.example || '')}</td>
+                    <td style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">${_escape(f.help || '')}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
     },
   },
 
@@ -22564,8 +24847,21 @@ const Pages = {
         const cfg = await API.call('pharmacy_pos.pharmacy_pos.api.admin.get_settings', {});
         const s   = cfg || {};
 
+        const activeTab = ['general', 'ocr', 'cash'].includes(localStorage.getItem('ph_settings_tab'))
+          ? localStorage.getItem('ph_settings_tab') : 'general';
+        const tabActive = (id) => activeTab === id ? ' is-active' : '';
+
         wrap.innerHTML = `
           <form id="settingsForm" style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
+
+            <div class="ph-tabs" id="settingsTabs" style="margin-bottom:0">
+              <button type="button" class="ph-tab${tabActive('general')}" data-stab="general">${icon('settings')} General</button>
+              <button type="button" class="ph-tab${tabActive('ocr')}" data-stab="ocr">${icon('scan-line')} OCR Settings</button>
+              <button type="button" class="ph-tab${tabActive('cash')}" data-stab="cash">${icon('wallet')} Cash Management</button>
+            </div>
+
+            <div class="ph-tab-panel${tabActive('general')}" data-spanel="general">
+              <div style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
 
             <!-- Pharmacy Info -->
             <div class="ph-card">
@@ -22858,26 +25154,20 @@ const Pages = {
               </div>
             </div>
 
-            <!-- Purchase OCR -->
+              </div>
+            </div><!-- /panel:general -->
+
+            <div class="ph-tab-panel${tabActive('ocr')}" data-spanel="ocr">
+              <div style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
+
+            <!-- Section 1: OCR Configuration (shared engine + AI rectifier) -->
             <div class="ph-card">
               <div class="ph-card-header">
-                <span class="ph-card-title">${icon('scan-line')} Invoice OCR &amp; AI Rectification</span>
+                <span class="ph-card-title">${icon('settings-2')} OCR Configuration</span>
               </div>
               <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
-                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--ph-border)">
-                  <div>
-                    <div style="font-weight:500">Enable Purchase OCR</div>
-                    <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">
-                      Adds an <strong>OCR Scan</strong> button on Purchase pages. Runs fully offline — no external APIs.
-                      Requires Tesseract + Python packages (see <strong>Requirements</strong> below).
-                    </div>
-                  </div>
-                  <label class="ph-toggle" style="flex-shrink:0;position:relative;width:48px;height:28px;cursor:pointer">
-                    <input type="checkbox" name="enable_ocr" ${s.enable_ocr ? 'checked' : ''}
-                      style="opacity:0;width:0;height:0;position:absolute" />
-                    <span class="ph-toggle-track" style="position:absolute;inset:0;background:${s.enable_ocr ? 'var(--ph-primary,#0D9488)' : 'var(--ph-border)'};border-radius:14px;transition:background .2s"></span>
-                    <span class="ph-toggle-thumb" style="position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:${s.enable_ocr ? '23px' : '3px'};transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)"></span>
-                  </label>
+                <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted);padding:4px 0">
+                  Shared OCR engine, language and AI rectifier. Used by both Purchase OCR and Prescription OCR when enabled below.
                 </div>
 
                 ${this._reqPanel({
@@ -22923,7 +25213,8 @@ const Pages = {
                     { label: 'Azure Document Intelligence',   cmd: 'bench pip install azure-ai-documentintelligence' },
                   ],
                 })}
-                <div class="ph-2col" style="padding-top:4px;${s.enable_ocr ? '' : 'opacity:.55;pointer-events:none'}" id="ocrFieldsGroup">
+
+                <div class="ph-2col" style="padding-top:4px">
                   <div style="grid-column:1 / -1">
                     <label class="ph-label">OCR Engine</label>
                     <div style="display:flex;gap:6px;align-items:stretch">
@@ -22961,17 +25252,6 @@ const Pages = {
                       placeholder="eng, eng+urd, eng+hin…" style="width:100%;box-sizing:border-box" />
                     <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">
                       Tesseract language codes. Each lang pack (<code>tesseract-ocr-&lt;lang&gt;</code>) must be installed. Ignored for cloud engines.
-                    </p>
-                  </div>
-                  <div>
-                    <label class="ph-label">Default Draft Target</label>
-                    <select name="ocr_default_doctype" class="ph-input" style="width:100%;box-sizing:border-box">
-                      ${['Purchase Invoice','Purchase Receipt','Purchase Order'].map(d =>
-                        `<option value="${d}"${(s.ocr_default_doctype || 'Purchase Invoice') === d ? ' selected' : ''}>${d}</option>`
-                      ).join('')}
-                    </select>
-                    <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">
-                      Document created from an OCR scan by default.
                     </p>
                   </div>
                   <div>
@@ -23055,10 +25335,94 @@ const Pages = {
                       Running AI on every scan is slower and (for paid backends) costs money. On-failure is the recommended default.
                     </p>
                   </div>
-
                 </div>
               </div>
             </div>
+
+            <!-- Section 2: Enable Purchase OCR -->
+            <div class="ph-card">
+              <div class="ph-card-header">
+                <span class="ph-card-title">${icon('scan-line')} Enable Purchase OCR</span>
+              </div>
+              <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--ph-border)">
+                  <div>
+                    <div style="font-weight:500">Enable Purchase OCR</div>
+                    <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">
+                      Adds an <strong>OCR Scan</strong> button on Purchase pages. Uses the OCR engine and AI rectifier from OCR Configuration above.
+                    </div>
+                  </div>
+                  <label class="ph-toggle" style="flex-shrink:0;position:relative;width:48px;height:28px;cursor:pointer">
+                    <input type="checkbox" name="enable_ocr" ${s.enable_ocr ? 'checked' : ''}
+                      style="opacity:0;width:0;height:0;position:absolute" />
+                    <span class="ph-toggle-track" style="position:absolute;inset:0;background:${s.enable_ocr ? 'var(--ph-primary,#0D9488)' : 'var(--ph-border)'};border-radius:14px;transition:background .2s"></span>
+                    <span class="ph-toggle-thumb" style="position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:${s.enable_ocr ? '23px' : '3px'};transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)"></span>
+                  </label>
+                </div>
+                <div class="ph-2col" style="padding-top:4px;${s.enable_ocr ? '' : 'opacity:.55;pointer-events:none'}" id="ocrFieldsGroup">
+                  <div>
+                    <label class="ph-label">Default Draft Target</label>
+                    <select name="ocr_default_doctype" class="ph-input" style="width:100%;box-sizing:border-box">
+                      ${['Purchase Invoice','Purchase Receipt','Purchase Order'].map(d =>
+                        `<option value="${d}"${(s.ocr_default_doctype || 'Purchase Invoice') === d ? ' selected' : ''}>${d}</option>`
+                      ).join('')}
+                    </select>
+                    <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">
+                      Document created from an OCR scan by default.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Enable Prescription OCR -->
+            <div class="ph-card">
+              <div class="ph-card-header">
+                <span class="ph-card-title">${icon('scan-line')} Enable Prescription OCR</span>
+              </div>
+              <div class="ph-card-body" style="display:flex;flex-direction:column;gap:var(--ph-space-3)">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--ph-border)">
+                  <div>
+                    <div style="font-weight:500">Enable Prescription OCR (POS)</div>
+                    <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">
+                      Adds a <strong>Scan Rx</strong> button on the POS page. Upload an image or PDF of a prescription
+                      (printed or handwritten) and the system extracts patient name, physician info and medicines —
+                      ready to add to the cart. Uses the OCR engine and AI backend from OCR Configuration above.
+                    </div>
+                  </div>
+                  <label class="ph-toggle" style="flex-shrink:0;position:relative;width:48px;height:28px;cursor:pointer">
+                    <input type="checkbox" name="enable_pos_ocr" ${s.enable_pos_ocr ? 'checked' : ''}
+                      style="opacity:0;width:0;height:0;position:absolute" />
+                    <span class="ph-toggle-track" style="position:absolute;inset:0;background:${s.enable_pos_ocr ? 'var(--ph-primary,#0D9488)' : 'var(--ph-border)'};border-radius:14px;transition:background .2s"></span>
+                    <span class="ph-toggle-thumb" style="position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:${s.enable_pos_ocr ? '23px' : '3px'};transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)"></span>
+                  </label>
+                </div>
+
+                <div class="ph-2col" style="padding-top:4px;${s.enable_pos_ocr ? '' : 'opacity:.55;pointer-events:none'}" id="posOcrFieldsGroup">
+                  <div>
+                    <label class="ph-label">Prescription Engine Mode</label>
+                    <select name="pos_ocr_engine_mode" class="ph-input" style="width:100%;box-sizing:border-box">
+                      ${['Auto', 'Always Tesseract', 'Always Vision'].map(m =>
+                        `<option value="${_escape(m)}"${(s.pos_ocr_engine_mode || 'Auto') === m ? ' selected' : ''}>${_escape(m)}</option>`
+                      ).join('')}
+                    </select>
+                    <p style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);margin-top:4px">
+                      <strong>Auto</strong> (recommended): run local Tesseract first, escalate to Vision AI only when
+                      the parser finds &lt; 2 medicines or confidence is low — saves API cost on clean printed scripts.
+                      <strong>Always Tesseract</strong>: offline, free, printed scripts only.
+                      <strong>Always Vision</strong>: send every scan to the configured AI backend — required for
+                      handwritten prescriptions. Vision modes need an AI backend set up in OCR Configuration above.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+              </div>
+            </div><!-- /panel:ocr -->
+
+            <div class="ph-tab-panel${tabActive('cash')}" data-spanel="cash">
+              <div style="display:flex;flex-direction:column;gap:var(--ph-space-4)">
 
             <!-- Cash Management -->
             <div class="ph-card">
@@ -23120,6 +25484,9 @@ const Pages = {
               </div>
             </div>
 
+              </div>
+            </div><!-- /panel:cash -->
+
             <div style="display:flex;justify-content:flex-end;padding-top:4px">
               <button type="submit" class="ph-btn ph-btn-primary" style="min-width:140px">
                 ${icon('check-circle')} Save Settings
@@ -23169,6 +25536,18 @@ const Pages = {
           });
         });
 
+        // Tab switching — persists selection across reloads.
+        wrap.querySelectorAll('#settingsTabs .ph-tab[data-stab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.stab;
+            wrap.querySelectorAll('#settingsTabs .ph-tab[data-stab]').forEach(b =>
+              b.classList.toggle('is-active', b === btn));
+            wrap.querySelectorAll('.ph-tab-panel[data-spanel]').forEach(p =>
+              p.classList.toggle('is-active', p.dataset.spanel === id));
+            localStorage.setItem('ph_settings_tab', id);
+          });
+        });
+
         // Toggle visual feedback
         wrap.querySelectorAll('.ph-toggle input[type=checkbox]').forEach(input => {
           input.addEventListener('change', () => {
@@ -23190,6 +25569,20 @@ const Pages = {
           } else {
             ocrFields.style.opacity = '.55';
             ocrFields.style.pointerEvents = 'none';
+          }
+        });
+
+        // Same for Prescription OCR (POS) — dim its engine-mode select when disabled.
+        const posOcrToggle = wrap.querySelector('input[name="enable_pos_ocr"]');
+        const posOcrFields = wrap.querySelector('#posOcrFieldsGroup');
+        posOcrToggle?.addEventListener('change', () => {
+          if (!posOcrFields) return;
+          if (posOcrToggle.checked) {
+            posOcrFields.style.opacity = '';
+            posOcrFields.style.pointerEvents = '';
+          } else {
+            posOcrFields.style.opacity = '.55';
+            posOcrFields.style.pointerEvents = 'none';
           }
         });
 
@@ -23598,11 +25991,750 @@ const Pages = {
 
   /* POS Session ------------------------------------------------- */
   /* ── Payment Mode Management ─────────────────────────────────── */
+  expenses: {
+    title: 'Expenses & Drawings',
+    breadcrumbs: [
+      { label: 'Dashboard', path: '/pharmacy' },
+      { label: 'Expenses', path: '/pharmacy/expenses' },
+    ],
+    _tab: 'Expense',             // 'Expense' | 'Drawing' | 'Settings'
+    _filters: null,              // { from_date, to_date, category, status }
+    _config: null,
+    _stats: null,
+    _list: null,
+
+    render(container, path, boot) {
+      this._container = container;
+      this._boot = boot;
+      const today = new Date();
+      const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      this._filters = {
+        from_date: firstOfMonth.toISOString().slice(0, 10),
+        to_date:   today.toISOString().slice(0, 10),
+        category:  '',
+        status:    '',
+      };
+      container.innerHTML = `
+        <div class="ph-page-header">
+          <div>
+            <h1 class="ph-page-title">${icon('receipt')} Expenses &amp; Drawings</h1>
+            <p class="ph-page-subtitle">Track operational expenses and owner's drawings. All entries post a Journal Entry and tie to the open shift when possible.</p>
+          </div>
+          <div class="ph-page-actions">
+            <button class="ph-btn ph-btn-primary ph-btn-sm" id="exNewExpenseBtn">${icon('plus')} New Expense</button>
+            <button class="ph-btn ph-btn-primary ph-btn-sm" id="exNewDrawingBtn">${icon('wallet')} New Drawing</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;margin:16px 0;border-bottom:1px solid var(--ph-border)">
+          ${['Expense', 'Drawing', 'Settings'].map(t => `
+            <button class="ph-btn-tab" data-tab="${t}"
+              style="padding:10px 18px;border:none;background:transparent;cursor:pointer;
+                     border-bottom:2px solid transparent;color:var(--ph-text-muted);font-weight:500;
+                     transition:all .15s">${_escape(t === 'Expense' ? 'Expenses' : (t === 'Drawing' ? 'Drawings' : 'Settings'))}</button>`).join('')}
+        </div>
+        <div id="exTabBody"><div style="padding:60px;text-align:center"><div class="ph-spinner ph-spinner-lg"></div></div></div>
+      `;
+      container.querySelectorAll('.ph-btn-tab').forEach(b => {
+        b.addEventListener('click', () => this._switchTab(b.dataset.tab));
+      });
+      container.querySelector('#exNewExpenseBtn').addEventListener('click', () => this._openEntry('Expense'));
+      container.querySelector('#exNewDrawingBtn').addEventListener('click', () => this._openEntry('Drawing'));
+      this._loadConfig().then(() => this._switchTab('Expense'));
+    },
+
+    cleanup() {},
+
+    async _loadConfig() {
+      try {
+        this._config = await API.call('pharmacy_pos.pharmacy_pos.api.expenses.get_expense_config');
+      } catch (err) {
+        Toast.error(err.message, 'Failed to load config');
+      }
+    },
+
+    _switchTab(tab) {
+      this._tab = tab;
+      this._container.querySelectorAll('.ph-btn-tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.style.borderBottomColor = active ? 'var(--ph-primary)' : 'transparent';
+        b.style.color              = active ? 'var(--ph-primary)' : 'var(--ph-text-muted)';
+      });
+      const expBtn = this._container.querySelector('#exNewExpenseBtn');
+      const drwBtn = this._container.querySelector('#exNewDrawingBtn');
+      if (expBtn) expBtn.style.display = tab === 'Expense' ? '' : 'none';
+      if (drwBtn) drwBtn.style.display = tab === 'Drawing' ? '' : 'none';
+      if (tab === 'Settings') return this._renderSettingsTab();
+      this._renderListTab();
+    },
+
+    _openEntry(txnType) {
+      ExpenseEntryModal.open({
+        transactionType: txnType,
+        onSaved: (res) => {
+          Toast.success(`${res.transaction_type} ${res.name} posted.`, 'Saved');
+          if (this._tab === res.transaction_type) this._refreshList();
+        },
+      });
+    },
+
+    /* -------- List/dashboard tab ---------------------------- */
+
+    async _renderListTab() {
+      const body = this._container.querySelector('#exTabBody');
+      const sym = this._config?.currency_symbol || '₨';
+      const cfg = this._config || {};
+      const catOptions = (this._tab === 'Drawing' ? cfg.drawing_accounts : cfg.categories) || [];
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px" id="exStatsStrip">
+          ${this._renderStatCard('Today',       '…', 'calendar',       '#3B82F6')}
+          ${this._renderStatCard('This Month',  '…', 'calendar-days',  '#10B981')}
+          ${this._renderStatCard('Last Month',  '…', 'calendar-minus', '#8B5CF6')}
+          ${this._renderStatCard('Period',      '…', 'bar-chart',      '#F59E0B', 'exPeriodSub')}
+        </div>
+        <div class="ph-card" style="padding:12px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:end">
+          <label class="ph-label" style="min-width:140px">From
+            <input type="date" id="exFromDate" class="ph-input ph-input-sm" value="${_escape(this._filters.from_date)}" />
+          </label>
+          <label class="ph-label" style="min-width:140px">To
+            <input type="date" id="exToDate" class="ph-input ph-input-sm" value="${_escape(this._filters.to_date)}" />
+          </label>
+          <label class="ph-label" style="min-width:160px">Category
+            <select id="exCatFilter" class="ph-input ph-input-sm">
+              <option value="">All</option>
+              ${catOptions.map(o => `<option value="${_escape(o.label)}" ${o.label === this._filters.category ? 'selected' : ''}>${_escape(o.label)}</option>`).join('')}
+            </select>
+          </label>
+          <label class="ph-label" style="min-width:140px">Status
+            <select id="exStatusFilter" class="ph-input ph-input-sm">
+              <option value="">All</option>
+              <option value="Posted"    ${this._filters.status === 'Posted'    ? 'selected' : ''}>Posted</option>
+              <option value="Cancelled" ${this._filters.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+          </label>
+          <button class="ph-btn ph-btn-primary ph-btn-sm" id="exApplyFilter">${icon('filter')} Apply</button>
+          <button class="ph-btn ph-btn-secondary ph-btn-sm" id="exResetFilter">${icon('x')} Reset</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;margin-bottom:16px">
+          <div class="ph-card" style="padding:14px">
+            <div style="font-weight:600;margin-bottom:10px">${icon('bar-chart-2')} By Category</div>
+            <div id="exCatChart" style="min-height:220px"></div>
+          </div>
+          <div class="ph-card" style="padding:14px">
+            <div style="font-weight:600;margin-bottom:10px">${icon('trending-up')} Daily Trend</div>
+            <div id="exTrendChart" style="min-height:220px"></div>
+          </div>
+        </div>
+        <div class="ph-card" style="padding:0;overflow:hidden">
+          <div style="padding:10px 14px;background:var(--ph-surface-2);font-weight:600;display:flex;justify-content:space-between;align-items:center">
+            <span>${icon('list')} History <span id="exRowCount" style="color:var(--ph-text-muted);font-weight:400"></span></span>
+          </div>
+          <div style="overflow:auto;max-height:540px">
+            <table class="ph-table ph-table-compact" style="width:100%;min-width:900px">
+              <thead>
+                <tr>
+                  <th style="width:120px">Date</th>
+                  <th>Category</th>
+                  <th style="width:120px;text-align:right">Amount (${_escape(sym)})</th>
+                  <th style="width:120px">Mode</th>
+                  <th>Reason</th>
+                  <th style="width:140px">By</th>
+                  <th style="width:110px">Status</th>
+                  <th style="width:180px">Journal Entry</th>
+                  <th style="width:110px;text-align:right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="exListBody">
+                <tr><td colspan="9" style="padding:40px;text-align:center"><div class="ph-spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      body.querySelector('#exApplyFilter').addEventListener('click', () => {
+        this._filters.from_date = body.querySelector('#exFromDate').value;
+        this._filters.to_date   = body.querySelector('#exToDate').value;
+        this._filters.category  = body.querySelector('#exCatFilter').value;
+        this._filters.status    = body.querySelector('#exStatusFilter').value;
+        this._refreshList();
+      });
+      body.querySelector('#exResetFilter').addEventListener('click', () => {
+        const t = new Date(); const f = new Date(t.getFullYear(), t.getMonth(), 1);
+        this._filters = { from_date: f.toISOString().slice(0,10), to_date: t.toISOString().slice(0,10), category: '', status: '' };
+        this._renderListTab();
+      });
+      this._refreshList();
+    },
+
+    _renderStatCard(label, value, ic, color, subId) {
+      return `
+        <div class="ph-card" style="padding:14px;display:flex;align-items:center;gap:12px">
+          <div style="width:40px;height:40px;border-radius:10px;background:${color}18;color:${color};display:grid;place-items:center">${icon(ic)}</div>
+          <div style="min-width:0;flex:1">
+            <div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">${label}</div>
+            <div style="font-weight:700;font-size:var(--ph-text-lg);font-variant-numeric:tabular-nums" data-stat-value>${_escape(value)}</div>
+            ${subId ? `<div id="${subId}" style="font-size:11px;color:var(--ph-text-muted)"></div>` : ''}
+          </div>
+        </div>`;
+    },
+
+    async _refreshList() {
+      const filters = this._filters;
+      const type = this._tab;
+      try {
+        const [stats, list] = await Promise.all([
+          API.call('pharmacy_pos.pharmacy_pos.api.expenses.get_expense_stats', {
+            transaction_type: type, from_date: filters.from_date, to_date: filters.to_date,
+          }),
+          API.call('pharmacy_pos.pharmacy_pos.api.expenses.list_expenses', {
+            transaction_type: type, from_date: filters.from_date, to_date: filters.to_date,
+            category: filters.category, status: filters.status, page: 1, page_size: 200,
+          }),
+        ]);
+        this._stats = stats; this._list = list;
+        this._renderStatsStrip();
+        this._renderCatChart();
+        this._renderTrendChart();
+        this._renderHistoryBody();
+      } catch (err) {
+        Toast.error(err.message, 'Load failed');
+      }
+    },
+
+    _fmtMoney(n) {
+      const sym = this._config?.currency_symbol || '₨';
+      return `${sym} ${(Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+    },
+
+    _renderStatsStrip() {
+      const s = this._stats?.totals || {};
+      const cards = this._container.querySelectorAll('#exStatsStrip [data-stat-value]');
+      cards[0] && (cards[0].textContent = this._fmtMoney(s.today));
+      cards[1] && (cards[1].textContent = this._fmtMoney(s.this_month));
+      cards[2] && (cards[2].textContent = this._fmtMoney(s.last_month));
+      cards[3] && (cards[3].textContent = this._fmtMoney(s.period_total));
+      const sub = this._container.querySelector('#exPeriodSub');
+      if (sub) sub.textContent = `${s.period_count || 0} entr${(s.period_count || 0) === 1 ? 'y' : 'ies'}`;
+    },
+
+    _renderCatChart() {
+      const host = this._container.querySelector('#exCatChart');
+      const rows = (this._stats?.by_category || []).slice(0, 10);
+      if (!rows.length) { host.innerHTML = `<div style="color:var(--ph-text-muted);padding:20px;text-align:center">No data in range.</div>`; return; }
+      const max = Math.max(...rows.map(r => r.total));
+      host.innerHTML = rows.map(r => {
+        const pct = max > 0 ? (r.total / max) * 100 : 0;
+        return `
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <div style="width:140px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${_escape(r.category)}">${_escape(r.category)}</div>
+            <div style="flex:1;height:18px;background:var(--ph-surface-2);border-radius:4px;overflow:hidden">
+              <div style="height:100%;width:${pct.toFixed(1)}%;background:linear-gradient(90deg, #0D9488, #14B8A6)"></div>
+            </div>
+            <div style="width:110px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600">${_escape(this._fmtMoney(r.total))}</div>
+          </div>`;
+      }).join('');
+    },
+
+    _renderTrendChart() {
+      const host = this._container.querySelector('#exTrendChart');
+      const rows = this._stats?.by_day || [];
+      if (!rows.length) { host.innerHTML = `<div style="color:var(--ph-text-muted);padding:20px;text-align:center">No data in range.</div>`; return; }
+      const W = 540, H = 200, PX = 44, PY = 20;
+      const max = Math.max(...rows.map(r => r.total), 1);
+      const xs = rows.length > 1 ? (W - PX * 2) / (rows.length - 1) : 0;
+      const points = rows.map((r, i) => {
+        const x = PX + i * xs;
+        const y = H - PY - ((r.total / max) * (H - PY * 2));
+        return [x, y, r];
+      });
+      const path = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+      const area = `M ${points[0][0]} ${H - PY} ` + points.map(p => `L ${p[0]} ${p[1]}`).join(' ') + ` L ${points[points.length - 1][0]} ${H - PY} Z`;
+      const yTicks = 4;
+      const yLines = Array.from({ length: yTicks + 1 }, (_, i) => {
+        const y = PY + ((H - PY * 2) * i / yTicks);
+        const val = max * (1 - i / yTicks);
+        return `<line x1="${PX}" y1="${y}" x2="${W - PX}" y2="${y}" stroke="var(--ph-border)" stroke-dasharray="2,3" opacity=".4"/>
+                <text x="${PX - 6}" y="${y + 4}" font-size="10" fill="var(--ph-text-muted)" text-anchor="end">${this._fmtMoneyShort(val)}</text>`;
+      }).join('');
+      const dots = points.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#0D9488"><title>${_escape(p[2].day)} — ${_escape(this._fmtMoney(p[2].total))}</title></circle>`).join('');
+      const xLabels = points.filter((_, i) => i === 0 || i === points.length - 1 || i % Math.ceil(points.length / 6) === 0)
+        .map(p => `<text x="${p[0]}" y="${H - 4}" font-size="10" fill="var(--ph-text-muted)" text-anchor="middle">${_escape((p[2].day || '').slice(5))}</text>`).join('');
+      host.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="220" preserveAspectRatio="xMidYMid meet">
+          ${yLines}
+          <path d="${area}" fill="#0D948833" stroke="none"/>
+          <path d="${path}" fill="none" stroke="#0D9488" stroke-width="2"/>
+          ${dots}
+          ${xLabels}
+        </svg>`;
+    },
+
+    _fmtMoneyShort(n) {
+      const v = Math.abs(n);
+      if (v >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+      if (v >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+      return Math.round(n).toString();
+    },
+
+    _renderHistoryBody() {
+      const body = this._container.querySelector('#exListBody');
+      const rows = this._list?.rows || [];
+      const count = this._container.querySelector('#exRowCount');
+      if (count) count.textContent = `(${rows.length})`;
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="9" style="padding:40px;text-align:center;color:var(--ph-text-muted)">No entries in range.</td></tr>`;
+        return;
+      }
+      body.innerHTML = rows.map(r => {
+        const statusColor = r.status === 'Posted' ? 'var(--ph-success)' : r.status === 'Cancelled' ? 'var(--ph-text-muted)' : 'var(--ph-warning)';
+        const statusBg    = r.status === 'Posted' ? '#DCFCE7'           : r.status === 'Cancelled' ? '#E5E7EB'              : '#FEF3C7';
+        return `
+          <tr style="${r.status === 'Cancelled' ? 'opacity:.55' : ''}">
+            <td>${_escape((r.posted_date || '').slice(0, 10))}</td>
+            <td><div style="font-weight:600">${_escape(r.category)}</div>
+                ${r.shift ? `<div style="font-size:10px;color:var(--ph-text-muted)">${icon('clock')} ${_escape(r.shift)}</div>` : ''}
+            </td>
+            <td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">${_escape(this._fmtMoney(r.amount))}</td>
+            <td>${_escape(r.mode_of_payment || '')}</td>
+            <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${_escape(r.reason || '')}">${_escape(r.reason || '')}</td>
+            <td style="font-size:11px">${_escape(r.posted_by)}</td>
+            <td><span class="ph-pill" style="background:${statusBg};color:${statusColor};border:none;font-size:11px">${_escape(r.status)}</span></td>
+            <td>
+              ${r.journal_entry ? `
+                <div style="display:inline-flex;align-items:center;gap:6px">
+                  <button type="button" class="ph-je-copy" data-copy="${_escape(r.journal_entry)}" title="Click to copy"
+                    style="display:inline-flex;align-items:center;gap:6px;font-family:var(--ph-font-mono);font-size:var(--ph-text-xs);
+                           background:var(--ph-surface-2);padding:3px 8px;border-radius:4px;border:1px solid var(--ph-border);
+                           color:var(--ph-text);cursor:pointer;max-width:140px">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(r.journal_entry)}</span>
+                    ${icon('copy')}
+                  </button>
+                  <button type="button" class="ph-btn ph-btn-ghost ph-btn-xs ph-je-view" data-view="${_escape(r.journal_entry)}" title="View Journal Entry">${icon('eye')}</button>
+                </div>` : `<span style="color:var(--ph-text-muted);font-size:var(--ph-text-xs)">—</span>`}
+            </td>
+            <td style="text-align:right">
+              ${r.status === 'Posted' ? `<button class="ph-btn ph-btn-danger ph-btn-sm" data-cancel="${_escape(r.name)}" title="Reverse the Journal Entry and mark this cancelled">${icon('x-circle')} Cancel</button>` : ''}
+            </td>
+          </tr>`;
+      }).join('');
+      body.querySelectorAll('[data-cancel]').forEach(btn => {
+        btn.addEventListener('click', () => this._cancelRow(btn.dataset.cancel));
+      });
+      body.querySelectorAll('.ph-je-copy').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const je = btn.dataset.copy;
+          try {
+            await navigator.clipboard.writeText(je);
+            Toast.success(je, 'Copied');
+          } catch (err) {
+            Toast.error('Clipboard access denied.', 'Copy failed');
+          }
+        });
+      });
+      body.querySelectorAll('.ph-je-view').forEach(btn => {
+        btn.addEventListener('click', () => {
+          App.router.navigate(`/pharmacy/journal-entry/${encodeURIComponent(btn.dataset.view)}`);
+        });
+      });
+    },
+
+    async _cancelRow(name) {
+      const ok = await Modal.confirm({
+        title: 'Cancel entry',
+        message: `Cancel ${name}? This reverses the Journal Entry and marks the entry as Cancelled.`,
+        confirmLabel: 'Cancel entry',
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        await API.call('pharmacy_pos.pharmacy_pos.api.expenses.void_expense', { name, void_reason: '' });
+        Toast.success(`${name} cancelled and Journal Entry reversed.`, 'Cancelled');
+        this._refreshList();
+      } catch (err) {
+        Toast.error(err.message, 'Cancel failed');
+      }
+    },
+
+    /* -------- Settings tab ---------------------------------- */
+
+    async _renderSettingsTab() {
+      const body = this._container.querySelector('#exTabBody');
+      body.innerHTML = `<div style="padding:40px;text-align:center"><div class="ph-spinner"></div></div>`;
+      try {
+        const data = await API.call('pharmacy_pos.pharmacy_pos.api.expenses.get_settings_editor_data');
+        this._settingsData = data;
+        body.innerHTML = this._settingsHTML(data);
+        this._bindSettings(body, data);
+      } catch (err) {
+        body.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    _settingsHTML(data) {
+      const sym = this._config?.currency_symbol || '₨';
+      return `
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+          <div style="padding:11px 16px;background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;display:flex;align-items:center;gap:8px">
+            <span style="color:var(--ph-primary)">${icon('sliders')}</span> Approval Thresholds
+          </div>
+          <div style="padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:end">
+            <label class="ph-label">Expense Approval Threshold
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="color:var(--ph-text-muted)">${_escape(sym)}</span>
+                <input type="number" id="exExpenseThreshold" class="ph-input ph-input-sm" min="0" step="0.01" value="${data.expense_threshold || 0}" />
+              </div>
+              <span style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Expenses over this amount require supervisor PIN. 0 = PIN never required.</span>
+            </label>
+            <label class="ph-label">Drawing Approval Threshold
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="color:var(--ph-text-muted)">${_escape(sym)}</span>
+                <input type="number" id="exDrawingThreshold" class="ph-input ph-input-sm" min="0" step="0.01" value="${data.drawing_threshold || 0}" />
+              </div>
+              <span style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Drawings over this amount require supervisor PIN. 0 = PIN required for every drawing.</span>
+            </label>
+          </div>
+        </div>
+        ${this._tableCard('Expense Categories', 'exCatTable', data.expense_categories, 'Expense', 'receipt')}
+        ${this._tableCard('Drawing Accounts',    'exDrawTable', data.drawing_accounts,   'Equity',  'wallet')}
+        <datalist id="exExpenseAccList">
+          ${(data.expense_accounts || []).map(a => `<option value="${_escape(a)}"></option>`).join('')}
+        </datalist>
+        <datalist id="exEquityAccList">
+          ${(data.equity_accounts || []).map(a => `<option value="${_escape(a)}"></option>`).join('')}
+        </datalist>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:var(--ph-space-4)">
+          <button class="ph-btn ph-btn-primary ph-btn-sm" id="exSaveSettings">${icon('save')} Save Settings</button>
+        </div>`;
+    },
+
+    _tableCard(title, tableId, rows, rootType, headerIcon) {
+      return `
+        <div class="ph-card" style="overflow:hidden;margin-bottom:var(--ph-space-4)">
+          <div style="padding:11px 16px;background:var(--ph-surface-2);display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;display:inline-flex;align-items:center;gap:8px">
+              <span style="color:var(--ph-primary)">${icon(headerIcon || 'list')}</span> ${_escape(title)}
+            </span>
+            <button class="ph-btn ph-btn-primary ph-btn-sm" data-add-row="${tableId}">${icon('plus')} Add Row</button>
+          </div>
+          <div style="overflow:auto">
+            <table style="width:100%;min-width:620px;border-collapse:collapse;font-size:var(--ph-text-sm)" data-root="${rootType}">
+              <thead>
+                <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                  <th style="width:280px;padding:11px 16px;text-align:left;font-weight:600;border-top:1px solid var(--ph-border)">Label</th>
+                  <th style="padding:11px 16px;text-align:left;font-weight:600;border-top:1px solid var(--ph-border)">Account (leaf under ${rootType})</th>
+                  <th style="width:120px;padding:11px 16px;text-align:right;font-weight:600;border-top:1px solid var(--ph-border)">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="${tableId}">
+                ${rows.map((r, i) => this._tableRowHTML(r, tableId, rootType, i)).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    },
+
+    _tableRowHTML(r, tableId, rootType, idx) {
+      const listId = rootType === 'Expense' ? 'exExpenseAccList' : 'exEquityAccList';
+      return `
+        <tr data-idx="${idx}" style="border-top:1px solid var(--ph-border)">
+          <td style="padding:10px 16px"><input type="text" class="ph-input ph-input-sm" data-field="label" value="${_escape(r.label || '')}" placeholder="e.g. Electricity" style="width:100%;box-sizing:border-box" /></td>
+          <td style="padding:10px 16px">
+            <div style="display:flex;gap:6px;align-items:center">
+              <input type="text" class="ph-input ph-input-sm" data-field="account" list="${listId}" value="${_escape(r.account || '')}" placeholder="Pick or create account…" style="flex:1" autocomplete="off" />
+              <button class="ph-btn ph-btn-secondary ph-btn-sm" data-new-account="${tableId}" data-row="${idx}" title="Create a new leaf account under ${rootType}">${icon('plus')} New</button>
+            </div>
+          </td>
+          <td style="padding:10px 16px;text-align:right;white-space:nowrap">
+            <button class="ph-btn ph-btn-danger ph-btn-sm" data-delete-row="${tableId}" data-row="${idx}" title="Remove row">${icon('trash-2')}</button>
+          </td>
+        </tr>`;
+    },
+
+    _bindSettings(scope, data) {
+      scope.querySelector('#exSaveSettings').addEventListener('click', () => this._saveSettings(scope));
+      scope.querySelectorAll('[data-add-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tableId = btn.dataset.addRow;
+          const table = scope.querySelector(`#${tableId}`);
+          const rootType = table.closest('table').dataset.root;
+          const idx = table.querySelectorAll('tr').length;
+          const tmp = document.createElement('tbody');
+          tmp.innerHTML = this._tableRowHTML({ label: '', account: '' }, tableId, rootType, idx);
+          table.appendChild(tmp.firstElementChild);
+          this._bindRowControls(scope, data);
+        });
+      });
+      this._bindRowControls(scope, data);
+    },
+
+    _bindRowControls(scope, data) {
+      scope.querySelectorAll('[data-delete-row]').forEach(btn => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', async () => {
+          const tr = btn.closest('tr');
+          const rootType = tr.closest('table').dataset.root;
+          const label = tr.querySelector('[data-field="label"]')?.value.trim();
+          const kind  = rootType === 'Expense' ? 'expense category' : 'drawing account';
+          const ok = await Modal.confirm({
+            title: `Remove ${kind}`,
+            message: label
+              ? `Remove “${label}” from this list? Changes take effect only after you click Save Settings.`
+              : `Remove this row? Changes take effect only after you click Save Settings.`,
+            confirmLabel: 'Remove',
+            danger: true,
+          });
+          if (!ok) return;
+          tr.remove();
+        });
+      });
+      scope.querySelectorAll('[data-new-account]').forEach(btn => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => this._openNewAccountPicker(btn, scope, data));
+      });
+    },
+
+    _openNewAccountPicker(btn, scope, data) {
+      const tr = btn.closest('tr');
+      const rootType = tr.closest('table').dataset.root;
+      const parents = rootType === 'Expense' ? data.expense_parents : data.equity_parents;
+      if (!parents.length) {
+        Toast.error('No parent group account found for ' + rootType + '. Create one in ERPNext Chart of Accounts first.', 'Missing parent');
+        return;
+      }
+      const bodyEl = document.createElement('div');
+      bodyEl.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label class="ph-label">Account Name
+            <input type="text" id="exNewAccName" class="ph-input ph-input-sm" placeholder="e.g. Electricity Expense" />
+          </label>
+          <label class="ph-label">Parent Group
+            <select id="exNewAccParent" class="ph-input ph-input-sm">
+              ${parents.map(p => `<option value="${_escape(p)}">${_escape(p)}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+          <button class="ph-btn ph-btn-secondary" id="exNewAccCancel">Cancel</button>
+          <button class="ph-btn ph-btn-primary"   id="exNewAccCreate">${icon('plus')} Create</button>
+        </div>`;
+      Modal.open({ title: `${icon('plus')} New ${rootType} Account`, body: bodyEl, size: 'sm' });
+      setTimeout(() => bodyEl.querySelector('#exNewAccName').focus(), 30);
+      bodyEl.querySelector('#exNewAccCancel').addEventListener('click', () => Modal.close());
+      bodyEl.querySelector('#exNewAccCreate').addEventListener('click', async () => {
+        const accountName = bodyEl.querySelector('#exNewAccName').value.trim();
+        const parent      = bodyEl.querySelector('#exNewAccParent').value;
+        if (!accountName) { Toast.error('Account name required.', 'Required'); return; }
+        try {
+          const res = await API.call('pharmacy_pos.pharmacy_pos.api.expenses.create_leaf_account', {
+            account_name: accountName, company: data.company, parent_account: parent, root_type: rootType,
+          });
+          tr.querySelector('[data-field="account"]').value = res.name;
+          const listId = rootType === 'Expense' ? 'exExpenseAccList' : 'exEquityAccList';
+          const dl = scope.querySelector(`#${listId}`) || document.getElementById(listId);
+          if (dl && !dl.querySelector(`option[value="${CSS.escape(res.name)}"]`)) {
+            const opt = document.createElement('option');
+            opt.value = res.name;
+            dl.appendChild(opt);
+          }
+          Toast.success(`Created ${res.name}`, 'Account created');
+          Modal.close();
+        } catch (err) {
+          Toast.error(err.message, 'Could not create');
+        }
+      });
+    },
+
+    async _saveSettings(scope) {
+      const readTable = (id) => Array.from(scope.querySelectorAll(`#${id} tr`)).map(tr => ({
+        label:   tr.querySelector('[data-field="label"]')?.value.trim() || '',
+        account: tr.querySelector('[data-field="account"]')?.value.trim() || '',
+      })).filter(r => r.label);
+      try {
+        await API.call('pharmacy_pos.pharmacy_pos.api.expenses.save_settings', {
+          expense_categories: readTable('exCatTable'),
+          drawing_accounts:   readTable('exDrawTable'),
+          expense_threshold:  parseFloat(scope.querySelector('#exExpenseThreshold').value || '0') || 0,
+          drawing_threshold:  parseFloat(scope.querySelector('#exDrawingThreshold').value || '0') || 0,
+        });
+        Toast.success('Expense settings saved.', 'Saved');
+        await this._loadConfig();
+      } catch (err) {
+        Toast.error(err.message, 'Save failed');
+      }
+    },
+  },
+
+  'journal-entry': {
+    title: 'Journal Entry',
+    breadcrumbs: [
+      { label: 'Dashboard', path: '/pharmacy' },
+      { label: 'Expenses',  path: '/pharmacy/expenses' },
+      { label: 'Journal Entry' },
+    ],
+    _je: null,
+
+    render(container, path, boot) {
+      this._container = container;
+      this._boot = boot;
+      // /pharmacy/journal-entry/<name>
+      const parts = (path || '').split('/').filter(Boolean);
+      const name = decodeURIComponent(parts.slice(2).join('/') || '');
+      if (!name) {
+        container.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin-top:var(--ph-space-4)">${icon('alert-triangle')} No Journal Entry specified.</div>`;
+        return;
+      }
+      container.innerHTML = `
+        <div class="ph-page-header">
+          <div>
+            <h1 class="ph-page-title">${icon('file-text')} Journal Entry</h1>
+            <p class="ph-page-subtitle" style="font-family:var(--ph-font-mono)">${_escape(name)}</p>
+          </div>
+          <div class="ph-page-actions">
+            <button class="ph-btn ph-btn-secondary ph-btn-sm" id="jeBackBtn">${icon('chevron-left')} Back</button>
+            <button class="ph-btn ph-btn-secondary ph-btn-sm" id="jeCopyNameBtn">${icon('copy')} Copy Name</button>
+          </div>
+        </div>
+        <div id="jeBody" style="margin-top:var(--ph-space-4)">
+          <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
+        </div>`;
+      container.querySelector('#jeBackBtn').addEventListener('click', () => {
+        if (history.length > 1) history.back();
+        else App.router.navigate('/pharmacy/expenses');
+      });
+      container.querySelector('#jeCopyNameBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(name);
+          Toast.success(name, 'Copied');
+        } catch (_e) {
+          Toast.error('Clipboard access denied.', 'Copy failed');
+        }
+      });
+      this._load(name);
+    },
+
+    cleanup() {},
+
+    async _load(name) {
+      const body = this._container.querySelector('#jeBody');
+      try {
+        this._je = await API.call('pharmacy_pos.pharmacy_pos.api.expenses.get_journal_entry', { name });
+        this._render();
+      } catch (err) {
+        body.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    _render() {
+      const body = this._container.querySelector('#jeBody');
+      const je = this._je;
+      const sym = this._boot?.settings?.currency_symbol || '₨';
+      const statusColor = je.docstatus === 1 ? 'var(--ph-success)' : je.docstatus === 2 ? 'var(--ph-text-muted)' : 'var(--ph-warning)';
+      const statusBg    = je.docstatus === 1 ? '#DCFCE7'           : je.docstatus === 2 ? '#E5E7EB'              : '#FEF3C7';
+      const rows = je.accounts || [];
+      const balanced = Math.abs((je.total_debit || 0) - (je.total_credit || 0)) < 0.01;
+      body.innerHTML = `
+        <div class="ph-card" style="overflow:hidden;margin-bottom:var(--ph-space-4)">
+          ${this._cardTitle('file-text', 'Header')}
+          <div style="padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+            ${this._field('Entry',        `<span style="font-family:var(--ph-font-mono)">${_escape(je.name)}</span>`)}
+            ${this._field('Voucher Type', _escape(je.voucher_type || '—'))}
+            ${this._field('Posting Date', _escape(je.posting_date || '—'))}
+            ${this._field('Company',      _escape(je.company || '—'))}
+            ${this._field('Status',       `<span class="ph-pill" style="background:${statusBg};color:${statusColor};border:none;font-size:11px">${_escape(je.docstatus_label || '')}</span>`)}
+            ${je.mode_of_payment ? this._field('Mode of Payment', _escape(je.mode_of_payment)) : ''}
+            ${je.cheque_no       ? this._field('Cheque No',       _escape(je.cheque_no)) : ''}
+            ${je.cheque_date     ? this._field('Cheque Date',     _escape(je.cheque_date)) : ''}
+            ${this._field('Total Debit',  `<span style="font-variant-numeric:tabular-nums;font-weight:600">${_formatCurrency(je.total_debit, sym)}</span>`)}
+            ${this._field('Total Credit', `<span style="font-variant-numeric:tabular-nums;font-weight:600">${_formatCurrency(je.total_credit, sym)}</span>`)}
+            ${this._field('Balanced',     balanced
+              ? `<span style="color:var(--ph-success);display:inline-flex;align-items:center;gap:4px">${icon('check-circle')} Yes</span>`
+              : `<span style="color:var(--ph-danger);display:inline-flex;align-items:center;gap:4px">${icon('alert-triangle')} No</span>`)}
+          </div>
+        </div>
+
+        ${(je.user_remark || je.remark) ? `
+          <div class="ph-card" style="overflow:hidden;margin-bottom:var(--ph-space-4)">
+            ${this._cardTitle('info', 'Remarks')}
+            <div style="padding:16px;font-size:var(--ph-text-sm);white-space:pre-wrap;line-height:1.5">${_escape(je.user_remark || je.remark)}</div>
+          </div>` : ''
+        }
+
+        <div class="ph-card" style="overflow:hidden;margin-bottom:var(--ph-space-4)">
+          ${this._cardTitle('list', 'Accounts')}
+          <div style="overflow:auto">
+            <table style="width:100%;min-width:720px;border-collapse:collapse;font-size:var(--ph-text-sm)">
+              <thead>
+                <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                  <th style="padding:11px 16px;text-align:left;font-weight:600;border-top:1px solid var(--ph-border);width:40px">#</th>
+                  <th style="padding:11px 16px;text-align:left;font-weight:600;border-top:1px solid var(--ph-border)">Account</th>
+                  <th style="padding:11px 16px;text-align:left;font-weight:600;border-top:1px solid var(--ph-border)">Party</th>
+                  <th style="padding:11px 16px;text-align:right;font-weight:600;border-top:1px solid var(--ph-border);width:150px">Debit (${_escape(sym)})</th>
+                  <th style="padding:11px 16px;text-align:right;font-weight:600;border-top:1px solid var(--ph-border);width:150px">Credit (${_escape(sym)})</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.length === 0
+                  ? `<tr><td colspan="5" style="padding:40px;text-align:center;color:var(--ph-text-muted)">No accounts posted.</td></tr>`
+                  : rows.map((r, i) => `
+                  <tr style="border-top:1px solid var(--ph-border)">
+                    <td style="padding:10px 16px;color:var(--ph-text-muted);font-variant-numeric:tabular-nums">${i + 1}</td>
+                    <td style="padding:10px 16px">
+                      <div style="font-family:var(--ph-font-mono);font-size:var(--ph-text-xs);font-weight:600">${_escape(r.account || '')}</div>
+                      ${r.cost_center ? `<div style="font-size:10px;color:var(--ph-text-muted);margin-top:2px">CC: ${_escape(r.cost_center)}</div>` : ''}
+                      ${r.reference_name ? `<div style="font-size:10px;color:var(--ph-text-muted);margin-top:2px">${_escape(r.reference_type || 'Ref')}: ${_escape(r.reference_name)}</div>` : ''}
+                    </td>
+                    <td style="padding:10px 16px;font-size:var(--ph-text-xs)">
+                      ${r.party
+                        ? `<span style="color:var(--ph-text-muted)">${_escape(r.party_type || '')}</span><br><strong>${_escape(r.party)}</strong>`
+                        : '<span style="color:var(--ph-text-muted)">—</span>'}
+                    </td>
+                    <td style="padding:10px 16px;text-align:right;font-variant-numeric:tabular-nums;${r.debit  > 0 ? 'font-weight:600' : 'color:var(--ph-text-muted)'}">${r.debit  > 0 ? _fmt(r.debit)  : '—'}</td>
+                    <td style="padding:10px 16px;text-align:right;font-variant-numeric:tabular-nums;${r.credit > 0 ? 'font-weight:600' : 'color:var(--ph-text-muted)'}">${r.credit > 0 ? _fmt(r.credit) : '—'}</td>
+                  </tr>`).join('')}
+                <tr style="border-top:2px solid var(--ph-border);background:var(--ph-surface-2)">
+                  <td style="padding:12px 16px"></td>
+                  <td style="padding:12px 16px;font-weight:700;font-size:var(--ph-text-xs);text-transform:uppercase;letter-spacing:.04em">Total</td>
+                  <td></td>
+                  <td style="padding:12px 16px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700">${_fmt(je.total_debit)}</td>
+                  <td style="padding:12px 16px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700">${_fmt(je.total_credit)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ph-card" style="overflow:hidden">
+          ${this._cardTitle('clock', 'Audit')}
+          <div style="padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;font-size:var(--ph-text-sm)">
+            ${this._field('Created By', _escape(je.owner || '—'))}
+            ${this._field('Created',    _escape(je.creation || '—'))}
+            ${this._field('Modified',   _escape(je.modified || '—'))}
+            ${je.linked_expense ? this._field('Linked Expense', `<a class="ph-link" href="/pharmacy/expenses" style="color:var(--ph-primary);text-decoration:none">${_escape(je.linked_expense)}</a>`) : ''}
+          </div>
+        </div>`;
+    },
+
+    _cardTitle(iconName, label) {
+      return `
+        <div style="padding:11px 16px;background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;display:flex;align-items:center;gap:8px">
+          <span style="color:var(--ph-primary)">${icon(iconName)}</span> ${_escape(label)}
+        </div>`;
+    },
+
+    _field(label, valueHTML) {
+      return `
+        <div>
+          <div style="font-size:11px;color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">${_escape(label)}</div>
+          <div style="font-size:var(--ph-text-sm);overflow-wrap:anywhere">${valueHTML}</div>
+        </div>`;
+    },
+  },
+
   'payment-modes': {
     title: 'Payment Modes',
     breadcrumbs: [
       { label: 'Dashboard', path: '/pharmacy' },
-      { label: 'Payments', path: '/pharmacy/payments' },
       { label: 'Payment Modes', path: '/pharmacy/payment-modes' },
     ],
     _modes: [],
@@ -23667,7 +26799,8 @@ const Pages = {
 
       body.innerHTML = `
         <div class="ph-card" style="overflow:hidden">
-          <table style="width:100%;border-collapse:collapse;font-size:var(--ph-text-sm)">
+         <div class="ph-pm-table-wrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+          <table class="ph-pm-table" style="width:100%;min-width:720px;border-collapse:collapse;font-size:var(--ph-text-sm)">
             <thead>
               <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
                 <th style="padding:11px 16px;text-align:left;font-weight:600">Mode of Payment</th>
@@ -23726,6 +26859,7 @@ const Pages = {
               }).join('')}
             </tbody>
           </table>
+         </div>
         </div>`;
 
       body.querySelectorAll('.pm-edit-btn').forEach(btn =>
@@ -23849,6 +26983,7 @@ const Pages = {
       this._companies.forEach(c => {
         const saved = (existing?.accounts || []).find(a => a.company === c.name);
         const row = document.createElement('div');
+        row.className = 'ph-pm-acc-row';
         row.style.cssText = 'display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center';
         const lbl = document.createElement('div');
         lbl.style.cssText = 'font-size:var(--ph-text-sm);font-weight:500;color:var(--ph-text-muted)';
@@ -24372,27 +27507,26 @@ const Pages = {
           </div>
         </div>
         <div id="posSessionPinBanner"></div>
-        ${this._canManage ? `
-          <div class="ph-tabs" id="posSessionTabs" style="margin-bottom:var(--ph-space-4)">
-            <button class="ph-tab is-active" data-tab="session">${icon('lock')} POS Session</button>
+        <div class="ph-tabs" id="posSessionTabs" style="margin-bottom:var(--ph-space-4)">
+          <button class="ph-tab is-active" data-tab="session">${icon('lock')} POS Session</button>
+          <button class="ph-tab" data-tab="queue">${icon('list')} Manage Queue <span id="posSessionQueueBadge" class="ph-pill ph-pill-neutral" style="display:none;font-size:10px;margin-left:4px"></span></button>
+          ${this._canManage ? `
             <button class="ph-tab" data-tab="profile">${icon('plus-circle')} Create POS Profile</button>
-            <button class="ph-tab" data-tab="setup">${icon('tool')} Payment Account Setup</button>
-          </div>` : ''}
+            <button class="ph-tab" data-tab="setup">${icon('tool')} Payment Account Setup</button>` : ''}
+        </div>
         <div id="posSessionBody" style="width:100%">
           <div style="display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
         </div>`;
 
-      if (this._canManage) {
-        container.querySelectorAll('.ph-tab[data-tab]').forEach(t => {
-          t.addEventListener('click', () => {
-            if (this._activeTab === t.dataset.tab) return;
-            container.querySelectorAll('.ph-tab[data-tab]').forEach(x => x.classList.remove('is-active'));
-            t.classList.add('is-active');
-            this._activeTab = t.dataset.tab;
-            this._render();
-          });
+      container.querySelectorAll('.ph-tab[data-tab]').forEach(t => {
+        t.addEventListener('click', () => {
+          if (this._activeTab === t.dataset.tab) return;
+          container.querySelectorAll('.ph-tab[data-tab]').forEach(x => x.classList.remove('is-active'));
+          t.classList.add('is-active');
+          this._activeTab = t.dataset.tab;
+          this._render();
         });
-      }
+      });
       this._load();
       this._renderPinBanner();
     },
@@ -24488,9 +27622,16 @@ const Pages = {
             const shiftRes = await API.call('pharmacy_pos.pharmacy_pos.api.cash.get_active_shift', {});
             this._shift = shiftRes?.has_shift ? shiftRes.shift : null;
           } catch (_e) { this._shift = null; }
+          try {
+            const expRes = this._shift
+              ? await API.call('pharmacy_pos.pharmacy_pos.api.expenses.get_shift_expenses', { shift_name: this._shift.name })
+              : await API.call('pharmacy_pos.pharmacy_pos.api.expenses.get_shift_expenses', {});
+            this._expenses = expRes || { rows: [], totals: {}, by_category: [] };
+          } catch (_e) { this._expenses = { rows: [], totals: {}, by_category: [] }; }
         } else {
           this._transactions = [];
           this._shift = null;
+          this._expenses = { rows: [], totals: {}, by_category: [] };
         }
 
         this._render();
@@ -24555,6 +27696,72 @@ const Pages = {
         </div>`;
     },
 
+    _renderShiftExpenses() {
+      const sym   = this._sym;
+      const data  = this._expenses || {};
+      const rows  = (data.rows || []);
+      const tot   = data.totals || {};
+      const liveRows = rows.filter(r => (r.status || '') !== 'Cancelled');
+      if (!liveRows.length && !rows.length) return '';
+
+      const typePill = (t) => t === 'Drawing' ? 'warning' : 'danger';
+      const typeIcon = (t) => t === 'Drawing' ? 'arrow-up' : 'minus-circle';
+
+      const rowHTML = rows.map(r => {
+        const cancelled = (r.status || '') === 'Cancelled';
+        const amt  = (r.amount > 0) ? `${sym} ${_fmt(r.amount)}` : '—';
+        const mop  = (r.mode_of_payment || '').toLowerCase() === 'cash';
+        return `
+          <tr style="${cancelled ? 'opacity:.55;text-decoration:line-through' : ''}">
+            <td style="padding:8px 12px;white-space:nowrap">
+              <span class="ph-pill ph-pill-${typePill(r.transaction_type)}" style="font-size:10px">
+                ${icon(typeIcon(r.transaction_type))} ${_escape(r.transaction_type)}
+              </span>
+            </td>
+            <td style="padding:8px 12px;font-size:var(--ph-text-sm)">${_escape(r.category || '—')}</td>
+            <td style="padding:8px 12px;text-align:right;font-weight:500;font-variant-numeric:tabular-nums">${amt}</td>
+            <td style="padding:8px 12px;font-size:11px;color:var(--ph-text-muted);white-space:nowrap">
+              ${_escape(r.mode_of_payment || '—')}${mop ? ` <span class="ph-pill ph-pill-neutral" style="font-size:9px">till</span>` : ''}
+            </td>
+            <td style="padding:8px 12px;font-size:var(--ph-text-sm)">${_escape(r.reason || '—')}</td>
+            <td style="padding:8px 12px;font-size:11px;font-family:var(--ph-font-mono);color:var(--ph-text-muted)">
+              ${r.journal_entry ? _escape(r.journal_entry) : (cancelled ? 'cancelled' : '')}
+            </td>
+          </tr>`;
+      }).join('');
+
+      const headerTotals = `
+        <span style="color:var(--ph-text-muted);font-weight:400;font-size:var(--ph-text-xs)">
+          · ${tot.expense_count || 0} expense${(tot.expense_count || 0) === 1 ? '' : 's'}
+          <strong style="color:var(--ph-danger)">${sym} ${_fmt(tot.expense_total || 0)}</strong>
+          · ${tot.drawing_count || 0} drawing${(tot.drawing_count || 0) === 1 ? '' : 's'}
+          <strong style="color:var(--ph-warning)">${sym} ${_fmt(tot.drawing_total || 0)}</strong>
+        </span>`;
+
+      return `
+        <div class="ph-card" style="min-width:0">
+          <div class="ph-card-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="ph-card-title">${icon('minus-circle')} Expenses &amp; Drawings <span style="color:var(--ph-text-muted);font-weight:400">(${liveRows.length})</span></span>
+            ${headerTotals}
+          </div>
+          <div class="ph-card-body" style="padding:0;overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;min-width:620px">
+              <thead>
+                <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                  <th style="padding:8px 12px;text-align:left">Type</th>
+                  <th style="padding:8px 12px;text-align:left">Category</th>
+                  <th style="padding:8px 12px;text-align:right">Amount</th>
+                  <th style="padding:8px 12px;text-align:left">Mode</th>
+                  <th style="padding:8px 12px;text-align:left">Reason</th>
+                  <th style="padding:8px 12px;text-align:left">JE</th>
+                </tr>
+              </thead>
+              <tbody>${rowHTML}</tbody>
+            </table>
+          </div>
+        </div>`;
+    },
+
     _render() {
       const body = this._container.querySelector('#posSessionBody');
       if (!body) return;
@@ -24570,6 +27777,13 @@ const Pages = {
       if (this._activeTab === 'setup' && this._canManage) {
         body.innerHTML = this._renderSetupTab();
         this._bindSetupTab(body);
+        return;
+      }
+
+      // Queue tab: in-flight orders (Pick / Review / Handover) for this session.
+      if (this._activeTab === 'queue') {
+        body.innerHTML = this._renderQueueTab();
+        this._loadQueue();
         return;
       }
 
@@ -25042,6 +28256,18 @@ const Pages = {
                 ${icon('info')} No cash movements yet.
               </div>
             </div>`}</div>
+        </div>
+
+        <!-- Shift Expenses & Drawings — full-width row so category/reason columns breathe. -->
+        <div style="margin-bottom:var(--ph-space-4)">
+          ${this._renderShiftExpenses() || `
+            <div class="ph-card">
+              <div class="ph-card-header"><span class="ph-card-title">${icon('minus-circle')} Expenses &amp; Drawings</span></div>
+              <div class="ph-card-body" style="color:var(--ph-text-muted);font-size:var(--ph-text-sm);text-align:center;padding:24px">
+                ${icon('info')} No expenses or drawings recorded on this shift yet.
+                <div style="font-size:11px;margin-top:4px">Record from <a href="#/pharmacy/expenses" onclick="event.preventDefault();App.router.navigate('/pharmacy/expenses')" style="color:var(--ph-primary)">Expenses</a>.</div>
+              </div>
+            </div>`}
         </div>`;
     },
 
@@ -25181,6 +28407,145 @@ const Pages = {
           btn.disabled = false;
           btn.innerHTML = orig;
         }
+      });
+    },
+
+    /**
+     * Queue Management tab: lists in-flight Pharmacy Orders (Pick / Review /
+     * Handover) that belong to the current POS session. Lets cashiers jump
+     * to the desk or void an individual order, and refresh.
+     */
+    _renderQueueTab() {
+      if (!this._session) {
+        return `
+          <div class="ph-card" style="width:100%">
+            <div class="ph-card-body" style="display:flex;align-items:center;gap:12px;padding:24px;color:var(--ph-text-muted);font-size:var(--ph-text-sm)">
+              ${icon('info')}
+              <div>Open a POS session first — the queue shows orders tied to your active shift.</div>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="ph-card" style="width:100%">
+          <div class="ph-card-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="ph-card-title">${icon('list')} Manage Queue</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span id="queueSummary" style="font-size:11px;color:var(--ph-text-muted)"></span>
+              <button class="ph-btn ph-btn-secondary ph-btn-sm" id="queueRefreshBtn">${icon('refresh-cw')} Refresh</button>
+            </div>
+          </div>
+          <div class="ph-card-body" style="padding:0" id="queueBody">
+            <div style="display:grid;place-items:center;height:160px"><div class="ph-spinner ph-spinner-lg"></div></div>
+          </div>
+        </div>`;
+    },
+
+    async _loadQueue() {
+      const body = this._container?.querySelector('#queueBody');
+      const refreshBtn = this._container?.querySelector('#queueRefreshBtn');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => this._loadQueue(), { once: true });
+      }
+      if (!body || !this._session) return;
+      try {
+        const data = await API.call(
+          'pharmacy_pos.pharmacy_pos.api.order.get_close_blockers',
+          { opening_entry: this._session.opening_entry }
+        );
+        this._renderQueueBody(data);
+      } catch (err) {
+        body.innerHTML = `<div class="ph-alert ph-alert-danger" style="margin:14px">${icon('alert-triangle')} ${_escape(err.message)}</div>`;
+      }
+    },
+
+    _renderQueueBody(data) {
+      const body = this._container?.querySelector('#queueBody');
+      const summary = this._container?.querySelector('#queueSummary');
+      const badge = this._container?.querySelector('#posSessionQueueBadge');
+      if (!body) return;
+
+      const blockers = data.blockers || [];
+      const byDesk   = data.by_desk  || {};
+      const sym = this._sym;
+
+      if (badge) {
+        if (blockers.length) {
+          badge.textContent = String(blockers.length);
+          badge.style.display = 'inline-flex';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+      if (summary) {
+        summary.textContent = blockers.length
+          ? Object.entries(byDesk).filter(([, c]) => c > 0).map(([k, c]) => `${c} in ${k}`).join(' · ')
+          : '';
+      }
+
+      if (!blockers.length) {
+        body.innerHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 16px;color:var(--ph-text-muted);text-align:center">
+            ${icon('check-circle')}
+            <div style="font-size:var(--ph-text-sm);font-weight:500;color:var(--ph-text)">Queue is clear</div>
+            <div style="font-size:var(--ph-text-xs)">No in-flight orders for this session.</div>
+          </div>`;
+        return;
+      }
+
+      body.innerHTML = `
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;min-width:720px">
+            <thead>
+              <tr style="background:var(--ph-surface-2);font-size:var(--ph-text-xs);color:var(--ph-text-muted);text-transform:uppercase;letter-spacing:.04em">
+                <th style="padding:8px 12px;text-align:left">Order</th>
+                <th style="padding:8px 12px;text-align:left">Customer</th>
+                <th style="padding:8px 12px;text-align:left">Stage</th>
+                <th style="padding:8px 12px;text-align:right">Amount</th>
+                <th style="padding:8px 12px;text-align:right;min-width:220px">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${blockers.map(b => `
+                <tr style="border-top:1px solid var(--ph-border)">
+                  <td style="padding:8px 12px;font-family:var(--ph-font-mono);font-size:var(--ph-text-xs);font-weight:600;white-space:nowrap">
+                    ${_escape(b.name)}${b.is_urgent ? ` <span class="ph-pill" style="background:#FEE2E2;color:#991B1B;font-size:10px">URGENT</span>` : ''}
+                  </td>
+                  <td style="padding:8px 12px;font-size:var(--ph-text-sm)">${_escape(b.customer_name || b.customer || '—')}</td>
+                  <td style="padding:8px 12px"><span class="ph-pill" style="font-size:10px">${_escape(b.workflow_state)}</span></td>
+                  <td style="padding:8px 12px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums">${sym} ${_fmt(b.grand_total)}</td>
+                  <td style="padding:8px 12px;text-align:right;white-space:nowrap">
+                    <button class="ph-btn ph-btn-secondary ph-btn-sm" data-goto="${_escape(b.desk)}" title="Open ${_escape(b.desk)} desk">${icon('external-link')} Go to ${_escape(b.desk)}</button>
+                    <button class="ph-btn ph-btn-danger ph-btn-sm" data-void="${_escape(b.name)}" title="Cancel this order">${icon('x-circle')} Void</button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+
+      body.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          App.router.navigate(`/pharmacy/${btn.dataset.goto}`);
+        });
+      });
+      body.querySelectorAll('[data-void]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const name = btn.dataset.void;
+          const ok = await Modal.confirm({
+            title: 'Void order',
+            body:  `<p>Cancel <strong>${_escape(name)}</strong>? Stock reservations will be released.</p>`,
+            confirmLabel: 'Void',
+            danger: true,
+          });
+          if (!ok) return;
+          try {
+            await API.call('pharmacy_pos.pharmacy_pos.api.order.void_queue_order',
+              { name, reason: 'Voided from queue management' });
+            Toast.success(`${name} voided.`, 'Queue');
+            await this._loadQueue();
+          } catch (err) {
+            Toast.error(err.message, 'Void failed');
+          }
+        });
       });
     },
 
@@ -26564,6 +29929,181 @@ const Pages = {
         return API.call('pharmacy_pos.pharmacy_pos.api.pos.close_pos_session', args);
       };
 
+      // Render a "resolve queue" panel inside the close modal. Appears when the
+      // backend blocks close because this cashier has Pharmacy Orders still in
+      // Pick/Review/Handover. Lets the clerk jump to each desk or void the
+      // order individually; a manager can force-close with a supervisor PIN.
+      const _renderResolveQueuePanel = async () => {
+        const self = this;
+        const sym  = self._boot?.settings?.currency_symbol || '₨';
+        const roles = self._boot?.roles || App.roles || [];
+        const isManager = ['Pharmacy Manager','Pharmacy Owner','System Manager'].some(r => roles.includes(r));
+
+        const paintLoading = () => {
+          Modal._body.innerHTML = `<div style="display:grid;place-items:center;height:160px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
+        };
+
+        const paint = (data) => {
+          const blockers = data.blockers || [];
+          const byDesk   = data.by_desk  || {};
+          if (!blockers.length) {
+            Modal._body.innerHTML = `
+              <div class="ph-alert ph-alert-success" style="display:flex;align-items:center;gap:10px">
+                ${icon('check-circle')} <span><strong>Queue cleared.</strong> Click <em>Close Shift Now</em> to proceed.</span>
+              </div>`;
+            Modal._footer.innerHTML = '';
+            const foot = document.createElement('div');
+            foot.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;width:100%';
+            foot.innerHTML = `
+              <button class="ph-btn ph-btn-secondary" id="rqCancel">Cancel</button>
+              <button class="ph-btn ph-btn-primary" id="rqGoClose">${icon('check-circle')} Close Shift Now</button>`;
+            Modal._footer.appendChild(foot);
+            foot.querySelector('#rqCancel').onclick = () => Modal.close();
+            foot.querySelector('#rqGoClose').addEventListener('click', async e => {
+              const b = e.currentTarget;
+              b.disabled = true; b.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Closing…`;
+              try {
+                const result = await _attemptClose(b);
+                Modal.close();
+                Toast.success(`Session closed: ${result.closing_entry}`, 'Session Closed');
+                self._session = null;
+                await self._load();
+              } catch (err) {
+                Toast.error(err.message, 'Close failed');
+                b.disabled = false; b.innerHTML = `${icon('check-circle')} Close Shift Now`;
+              }
+            });
+            return;
+          }
+
+          const summaryBits = Object.entries(byDesk)
+            .filter(([, c]) => c > 0)
+            .map(([k, c]) => `<strong>${c}</strong> in ${_escape(k)}`).join(' · ');
+
+          Modal._body.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="ph-alert ph-alert-warning" style="display:flex;gap:10px;align-items:flex-start">
+                ${icon('alert-triangle')}
+                <div style="min-width:0">
+                  <strong>${blockers.length} order${blockers.length === 1 ? '' : 's'} still in your workflow queue.</strong>
+                  <div style="margin-top:4px;font-size:var(--ph-text-sm)">${summaryBits}</div>
+                  <div style="margin-top:6px;font-size:var(--ph-text-xs);color:var(--ph-text-muted)">POS Closing will refuse to run while these exist. Either complete each one at its desk, or void them. Managers can force-close and void the whole queue.</div>
+                </div>
+              </div>
+              <div class="ph-table-wrap" style="max-height:340px;overflow:auto">
+                <table class="ph-table ph-table-compact">
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Customer</th>
+                      <th>Stage</th>
+                      <th style="text-align:right">Amount</th>
+                      <th style="text-align:right;min-width:220px">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${blockers.map(b => `
+                      <tr>
+                        <td><span style="font-family:var(--ph-font-mono);font-size:var(--ph-text-xs);font-weight:600">${_escape(b.name)}</span>${b.is_urgent ? ` <span class="ph-pill" style="background:#FEE2E2;color:#991B1B;font-size:10px">URGENT</span>` : ''}</td>
+                        <td style="font-size:var(--ph-text-sm)">${_escape(b.customer_name || b.customer || '')}</td>
+                        <td><span class="ph-pill" style="font-size:10px">${_escape(b.workflow_state)}</span></td>
+                        <td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">${_formatCurrency(b.grand_total, sym)}</td>
+                        <td style="text-align:right;white-space:nowrap">
+                          <button class="ph-btn ph-btn-secondary ph-btn-sm" data-goto="${_escape(b.desk)}" title="Open ${_escape(b.desk)} desk">${icon('external-link')} Go to ${_escape(b.desk)}</button>
+                          <button class="ph-btn ph-btn-danger ph-btn-sm" data-void="${_escape(b.name)}" title="Cancel this order">${icon('x-circle')} Void</button>
+                        </td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div style="font-size:var(--ph-text-xs);color:var(--ph-text-muted);display:flex;align-items:center;gap:6px">
+                ${icon('info')} <span>Click <strong>Re-check</strong> after you've cleared the queue to refresh this list.</span>
+              </div>
+            </div>`;
+          Modal._footer.innerHTML = '';
+          const foot = document.createElement('div');
+          foot.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;width:100%';
+          foot.innerHTML = `
+            <button class="ph-btn ph-btn-secondary" id="rqCancel">Cancel</button>
+            <button class="ph-btn ph-btn-secondary" id="rqRecheck">${icon('refresh-cw')} Re-check</button>
+            ${isManager ? `<button class="ph-btn ph-btn-warning" id="rqForce">${icon('alert-triangle')} Force Close &amp; Void Queue</button>` : ''}`;
+          Modal._footer.appendChild(foot);
+
+          foot.querySelector('#rqCancel').onclick = () => Modal.close();
+          foot.querySelector('#rqRecheck').addEventListener('click', () => _refresh());
+
+          Modal._body.querySelectorAll('[data-goto]').forEach(b => {
+            b.addEventListener('click', () => {
+              const desk = b.dataset.goto;
+              Modal.close();
+              App.router.navigate(`/pharmacy/${desk}`);
+            });
+          });
+          Modal._body.querySelectorAll('[data-void]').forEach(b => {
+            b.addEventListener('click', async () => {
+              const name = b.dataset.void;
+              const ok = await Modal.confirm({
+                title: 'Void order',
+                body:  `<p>Cancel <strong>${_escape(name)}</strong>? Stock reservations will be released.</p>`,
+                confirmLabel: 'Void',
+                danger: true,
+              });
+              if (!ok) return;
+              try {
+                await API.call('pharmacy_pos.pharmacy_pos.api.order.void_queue_order',
+                  { name, reason: 'Voided during shift close' });
+                Toast.success(`${name} voided.`, 'Queue');
+                await _refresh();
+              } catch (err) {
+                Toast.error(err.message, 'Void failed');
+              }
+            });
+          });
+
+          if (isManager) {
+            foot.querySelector('#rqForce').addEventListener('click', async e => {
+              const creds = await SupervisorPin.prompt({
+                title: 'Force Close — Void In-Flight Queue',
+                reason: `This will cancel ${blockers.length} in-flight order(s) and close the shift. Supervisor PIN required.`,
+                actionLabel: 'Approve & Force Close',
+              });
+              if (!creds) return;
+              const b = e.currentTarget;
+              b.disabled = true; b.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Force closing…`;
+              try {
+                const result = await _attemptClose(b, {
+                  force:         1,
+                  approver_user: creds.approver,
+                  approver_pin:  creds.pin,
+                });
+                Modal.close();
+                Toast.warning(`Session force-closed: ${result.closing_entry} (queue voided).`, 'Session Closed');
+                self._session = null;
+                await self._load();
+              } catch (err) {
+                Toast.error(err.message, 'Force close failed');
+                b.disabled = false; b.innerHTML = `${icon('alert-triangle')} Force Close &amp; Void Queue`;
+              }
+            });
+          }
+        };
+
+        const _refresh = async () => {
+          paintLoading();
+          try {
+            const data = await API.call(
+              'pharmacy_pos.pharmacy_pos.api.order.get_close_blockers',
+              { opening_entry: self._session.opening_entry }
+            );
+            paint(data);
+          } catch (err) {
+            Toast.error(err.message, 'Load failed');
+          }
+        };
+
+        await _refresh();
+      };
+
       footerEl.querySelector('#btnConfirmClose').addEventListener('click', async e => {
         const btn = e.currentTarget;
         btn.disabled = true;
@@ -26597,6 +30137,11 @@ const Pages = {
             } catch (err2) {
               err = err2;
             }
+          }
+          // In-flight queue block → render a resolve-queue panel inside this modal.
+          if ((err.message || '').match(/still in the Pick \/ Review \/ Handover queue/i)) {
+            await _renderResolveQueuePanel.call(this);
+            return;
           }
           // Replace modal body with an inline error panel + recovery options
           Modal._body.innerHTML = `
@@ -27734,6 +31279,56 @@ const Pages = {
     },
   },
 
+  /* ── Shift (tabs: History + Management) ──────────────────────── */
+  shift: {
+    title: 'Shift',
+    breadcrumbs: [
+      { label: 'Dashboard', path: '/pharmacy' },
+      { label: 'Shift', path: '/pharmacy/shift' },
+    ],
+    _activeTab: 'management',
+
+    render(container, path, boot) {
+      this._container = container;
+      this._boot = boot;
+      const canManage = !!(App.access?.['shift-management']);
+      const defaultTab = canManage ? 'management' : 'history';
+      this._activeTab = defaultTab;
+
+      container.innerHTML = `
+        <div class="ph-page-header">
+          <div>
+            <h1 class="ph-page-title">${icon('clock')} Shift</h1>
+            <p class="ph-page-subtitle">Track shift history and manage shift templates.</p>
+          </div>
+        </div>
+        <div class="ph-tabs" id="shiftMainTabs" style="margin-bottom:var(--ph-space-4)">
+          ${canManage ? `<button class="ph-tab is-active" data-tab="management">${icon('calendar-clock')} Shift Management</button>` : ''}
+          <button class="ph-tab${canManage ? '' : ' is-active'}" data-tab="history">${icon('history')} Shift History</button>
+        </div>
+        <div id="shiftTabBody" style="width:100%"></div>`;
+
+      const body = container.querySelector('#shiftTabBody');
+      const renderTab = (tab) => {
+        if (this._activeTab === tab && body.childElementCount) return;
+        this._activeTab = tab;
+        container.querySelectorAll('#shiftMainTabs .ph-tab').forEach(b =>
+          b.classList.toggle('is-active', b.dataset.tab === tab));
+        if (tab === 'management' && canManage) {
+          Pages['shift-management']._embedded = true;
+          Pages['shift-management'].render(body, '/pharmacy/shift-management', boot);
+        } else {
+          Pages.shifts._embedded = true;
+          Pages.shifts.render(body, '/pharmacy/shifts', boot);
+        }
+      };
+      container.querySelectorAll('#shiftMainTabs .ph-tab').forEach(btn => {
+        btn.addEventListener('click', () => renderTab(btn.dataset.tab));
+      });
+      renderTab(defaultTab);
+    },
+  },
+
   /* ── Shift Management (shift types) ──────────────────────────── */
   'shift-management': {
     title: 'Shift Management',
@@ -27747,17 +31342,30 @@ const Pages = {
     render(container, path, boot) {
       this._container = container;
       this._boot = boot;
+      const embedded = !!this._embedded;
+      this._embedded = false;
+
+      const header = embedded
+        ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--ph-space-3);gap:var(--ph-space-3);flex-wrap:wrap">
+             <p class="ph-page-subtitle" style="margin:0">Create the shift templates (Morning, Evening, Night…) that cashiers pick when opening the register.</p>
+             <div style="display:flex;gap:var(--ph-space-2)">
+               <button class="ph-btn ph-btn-info ph-btn-sm" id="stRefresh">${icon('refresh-cw')} Refresh</button>
+               <button class="ph-btn ph-btn-new ph-btn-sm" id="stAdd">${icon('plus-circle')} New Shift Type</button>
+             </div>
+           </div>`
+        : `<div class="ph-page-header">
+             <div>
+               <h1 class="ph-page-title">${icon('calendar-clock')} Shift Management</h1>
+               <p class="ph-page-subtitle">Create the shift templates (Morning, Evening, Night…) that cashiers pick when opening the register.</p>
+             </div>
+             <div class="ph-page-actions">
+               <button class="ph-btn ph-btn-info ph-btn-sm" id="stRefresh">${icon('refresh-cw')} Refresh</button>
+               <button class="ph-btn ph-btn-new ph-btn-sm" id="stAdd">${icon('plus-circle')} New Shift Type</button>
+             </div>
+           </div>`;
+
       container.innerHTML = `
-        <div class="ph-page-header">
-          <div>
-            <h1 class="ph-page-title">${icon('calendar-clock')} Shift Management</h1>
-            <p class="ph-page-subtitle">Create the shift templates (Morning, Evening, Night…) that cashiers pick when opening the register.</p>
-          </div>
-          <div class="ph-page-actions">
-            <button class="ph-btn ph-btn-info ph-btn-sm" id="stRefresh">${icon('refresh-cw')} Refresh</button>
-            <button class="ph-btn ph-btn-new ph-btn-sm" id="stAdd">${icon('plus-circle')} New Shift Type</button>
-          </div>
-        </div>
+        ${header}
         <div id="stGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--ph-space-3)">
           <div style="grid-column:1/-1;display:grid;place-items:center;height:200px"><div class="ph-spinner ph-spinner-lg"></div></div>
         </div>`;
@@ -28451,6 +32059,438 @@ const Pages = {
     },
   },
 
+  /* ── Backups: DB backup & restore ────────────────────────────── */
+  backups: {
+    title: 'Database Backups',
+    breadcrumbs: [
+      { label: 'Dashboard', path: '/pharmacy' },
+      { label: 'Backups',   path: '/pharmacy/backups' },
+    ],
+
+    _container: null,
+    _data: null,
+    _refreshTimer: null,
+    _busy: false,
+
+    render(container) {
+      this._container = container;
+      container.innerHTML = `
+        <div class="ph-page-header">
+          <div>
+            <h1 class="ph-page-title">${icon('database')} Database Backups</h1>
+            <p class="ph-page-subtitle">Create, download, restore and schedule site backups. All actions are restricted to System Manager.</p>
+          </div>
+          <div class="ph-page-actions">
+            <button class="ph-btn ph-btn-secondary ph-btn-sm" id="bkReloadBtn">${icon('refresh-cw')} Refresh</button>
+            <button class="ph-btn ph-btn-primary ph-btn-sm" id="bkNewBtn">${icon('plus')} New Backup</button>
+          </div>
+        </div>
+        <div id="bkBody">
+          <div style="display:grid;place-items:center;height:240px"><div class="ph-spinner ph-spinner-lg"></div></div>
+        </div>`;
+
+      container.querySelector('#bkReloadBtn').addEventListener('click', () => this._load());
+      container.querySelector('#bkNewBtn').addEventListener('click', () => this._openCreateModal());
+
+      this._load();
+      // Auto-refresh every 15 s so queued backups appear without manual reloads.
+      this._refreshTimer = setInterval(() => this._load({ silent: true }), 15000);
+    },
+
+    cleanup() {
+      if (this._refreshTimer) { clearInterval(this._refreshTimer); this._refreshTimer = null; }
+    },
+
+    async _load({ silent = false } = {}) {
+      const body = this._container.querySelector('#bkBody');
+      if (!silent) body.innerHTML = `<div style="display:grid;place-items:center;height:240px"><div class="ph-spinner ph-spinner-lg"></div></div>`;
+      try {
+        this._data = await API.call('pharmacy_pos.pharmacy_pos.api.backups.list_backups', {});
+        this._render();
+      } catch (err) {
+        body.innerHTML = `<div class="ph-alert ph-alert-danger">${icon('alert-triangle')} ${_escape(err.message || 'Failed to load backups')}</div>`;
+      }
+    },
+
+    _render() {
+      const d = this._data || {};
+      const s = d.settings || {};
+      const rows = d.backups || [];
+      const site = d.site || '';
+
+      const body = this._container.querySelector('#bkBody');
+      body.innerHTML = `
+        <!-- Instructions -->
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4);background:linear-gradient(135deg,rgba(13,148,136,.06),rgba(13,148,136,.02));border-left:3px solid var(--ph-primary)">
+          <div class="ph-card-body" style="display:flex;gap:var(--ph-space-3);align-items:flex-start">
+            <div style="color:var(--ph-primary);flex-shrink:0;margin-top:2px">${icon('info')}</div>
+            <div style="flex:1;min-width:0;font-size:var(--ph-text-sm);line-height:1.55">
+              <div style="font-weight:700;margin-bottom:6px">How backups work</div>
+              <ul style="margin:0 0 0 18px;padding:0;color:var(--ph-text)">
+                <li><strong>New Backup</strong> runs in the background (long-queue worker). Refresh after ~30 s to see the new entry.</li>
+                <li>The SQL dump is always captured, gzipped. File archives are optional.</li>
+                <li>Older backups beyond <strong>${_escape(s.backup_limit || 3)}</strong> (your retention limit) are pruned automatically after each run.</li>
+                <li>Backups live in <code style="background:var(--ph-surface-2);padding:1px 6px;border-radius:4px;font-family:var(--ph-font-mono);font-size:var(--ph-text-xs)">${_escape(s.backup_dir || '')}</code>.</li>
+                <li><strong>Restore</strong> wipes the live database and re-imports from the chosen dump — kicks all users out while it runs. Typed confirmation required.</li>
+                <li>To upload a backup from another site, the filename <em>must</em> start with its own <code>YYYYMMDD_HHMMSS-</code> timestamp.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="ph-card ph-bk-settings-card" style="margin-bottom:var(--ph-space-4)">
+          <div class="ph-card-header" style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-weight:600;display:flex;align-items:center;gap:8px">${icon('sliders')} Settings</span>
+            <span style="font-size:var(--ph-text-xs);color:var(--ph-text-muted)">Site: <strong style="font-family:var(--ph-font-mono);color:var(--ph-text)">${_escape(site)}</strong></span>
+          </div>
+          <div class="ph-card-body ph-bk-settings-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--ph-space-4);align-items:end">
+            <label class="ph-label">Retention Limit
+              <input type="number" id="bkLimit" class="ph-input ph-input-sm" min="1" max="100" value="${_escape(s.backup_limit || 3)}" />
+              <span style="font-size:11px;color:var(--ph-text-muted)">Newest N kept, older pruned.</span>
+            </label>
+            <label class="ph-label" style="display:flex;flex-direction:column;gap:6px">
+              <span>Daily Scheduled Backup</span>
+              <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+                <input type="checkbox" id="bkSched" ${s.scheduled_backup_enabled ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--ph-primary)" />
+                <span id="bkSchedLabel" style="color:var(--ph-text)">${s.scheduled_backup_enabled ? 'Enabled' : 'Disabled'}</span>
+              </label>
+              <span style="font-size:11px;color:var(--ph-text-muted)">Runs via Frappe's daily_long scheduler.</span>
+            </label>
+            <div class="ph-label">
+              <span>Encryption Key</span>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+                <span class="ph-pill ${s.encryption_key_configured ? 'ph-pill-success' : 'ph-pill-warning'}" style="font-size:11px">
+                  ${s.encryption_key_configured ? '✓ Configured' : 'Not set'}
+                </span>
+                ${s.encryption_key_configured ? '' : `<button class="ph-btn ph-btn-secondary ph-btn-sm" id="bkGenKey">${icon('key')} Generate</button>`}
+              </div>
+              <span style="font-size:11px;color:var(--ph-text-muted);margin-top:4px;display:block">Required before creating or restoring <strong>encrypted</strong> backups.</span>
+            </div>
+            <div style="display:flex;justify-content:flex-end;align-items:flex-end;min-height:38px">
+              <button class="ph-btn ph-btn-primary ph-btn-sm" id="bkSaveSettings">${icon('save')} Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload card -->
+        <div class="ph-card" style="margin-bottom:var(--ph-space-4)">
+          <div class="ph-card-header"><span style="font-weight:600;display:flex;align-items:center;gap:8px">${icon('upload')} Upload a Backup File</span></div>
+          <div class="ph-card-body" style="display:flex;flex-wrap:wrap;gap:var(--ph-space-3);align-items:center">
+            <input type="file" id="bkUpload" accept=".sql,.gz,.enc,.tar,.json" class="ph-input ph-input-sm" style="flex:1;min-width:220px" />
+            <button class="ph-btn ph-btn-secondary ph-btn-sm" id="bkUploadBtn">${icon('upload')} Upload</button>
+            <span style="font-size:11px;color:var(--ph-text-muted);flex-basis:100%">Filename must follow <code>YYYYMMDD_HHMMSS-&lt;site&gt;-database.sql.gz</code> (or <code>-files.tar</code>, <code>-private-files.tar</code>, <code>-site_config_backup.json</code>).</span>
+          </div>
+        </div>
+
+        <!-- Backups table -->
+        <div class="ph-card">
+          <div class="ph-card-header" style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-weight:600;display:flex;align-items:center;gap:8px">${icon('list')} Available Backups <span class="ph-pill" style="font-size:11px;background:var(--ph-surface-2);color:var(--ph-text-muted);border:1px solid var(--ph-border)">${rows.length}</span></span>
+            <span style="font-size:11px;color:var(--ph-text-muted)">Auto-refreshing every 15 s</span>
+          </div>
+          <div class="ph-table-wrap">
+            <table class="ph-table ph-table-compact">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>DB</th>
+                  <th>Public Files</th>
+                  <th>Private Files</th>
+                  <th style="text-align:right">Total Size</th>
+                  <th style="text-align:right;min-width:260px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bkRows">
+                ${rows.length === 0
+                  ? `<tr><td colspan="6" style="padding:40px;text-align:center;color:var(--ph-text-muted)">No backups yet. Click <strong>New Backup</strong> to create one.</td></tr>`
+                  : rows.map(r => this._row(r)).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      body.querySelector('#bkSaveSettings').addEventListener('click', () => this._saveSettings());
+      body.querySelector('#bkSched').addEventListener('change', e => {
+        body.querySelector('#bkSchedLabel').textContent = e.target.checked ? 'Enabled' : 'Disabled';
+      });
+      body.querySelector('#bkGenKey')?.addEventListener('click', () => this._generateKey());
+      body.querySelector('#bkUploadBtn').addEventListener('click', () => this._uploadFile());
+
+      body.querySelectorAll('[data-dl]').forEach(b =>
+        b.addEventListener('click', () => this._download(b.dataset.dl)));
+      body.querySelectorAll('[data-del]').forEach(b =>
+        b.addEventListener('click', () => this._deleteBackup(b.dataset.del)));
+      body.querySelectorAll('[data-restore]').forEach(b =>
+        b.addEventListener('click', () => this._openRestoreModal(b.dataset.restore)));
+    },
+
+    _row(r) {
+      const dbEntry = r.files.database || r.files.database_encrypted;
+      const pub     = r.files.files;
+      const prv     = r.files.private_files;
+      const enc     = r.encrypted;
+      const pretty  = (r.created_at || '').replace('T', ' ').slice(0, 19);
+
+      const cell = (f, label) => f
+        ? `<div style="display:flex;align-items:center;gap:6px">
+             <span style="font-family:var(--ph-font-mono);font-size:var(--ph-text-xs);background:var(--ph-surface-2);padding:2px 7px;border-radius:4px;border:1px solid var(--ph-border)">${_escape(f.size_human)}</span>
+             <button class="ph-btn ph-btn-ghost ph-btn-xs" data-dl="${_escape(f.name)}" title="Download ${_escape(label)}">${icon('download')}</button>
+           </div>`
+        : `<span style="color:var(--ph-text-muted);font-size:var(--ph-text-xs)">—</span>`;
+
+      return `
+        <tr>
+          <td>
+            <div style="font-family:var(--ph-font-mono);font-size:var(--ph-text-xs);font-weight:600">${_escape(r.timestamp)}</div>
+            <div style="font-size:11px;color:var(--ph-text-muted);margin-top:2px">${_escape(pretty)}${enc ? ` <span class="ph-pill ph-pill-info" style="font-size:10px;margin-left:4px">${icon('lock')} Encrypted</span>` : ''}</div>
+          </td>
+          <td>${cell(dbEntry, 'Database')}</td>
+          <td>${cell(pub, 'Public files')}</td>
+          <td>${cell(prv, 'Private files')}</td>
+          <td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">${_escape(r.total_size_human)}</td>
+          <td style="text-align:right;white-space:nowrap">
+            ${dbEntry
+              ? `<button class="ph-btn ph-btn-secondary ph-btn-sm" data-restore="${_escape(r.timestamp)}" style="margin-right:6px">${icon('rotate-ccw')} Restore</button>`
+              : ''}
+            <button class="ph-btn ph-btn-danger ph-btn-sm" data-del="${_escape(r.timestamp)}" title="Delete all files for this backup">${icon('trash-2')}</button>
+          </td>
+        </tr>`;
+    },
+
+    /* ── Actions ──────────────────────────────────────────────── */
+
+    async _saveSettings() {
+      const limit = parseInt(this._container.querySelector('#bkLimit').value, 10);
+      const sched = this._container.querySelector('#bkSched').checked ? 1 : 0;
+      try {
+        await API.call('pharmacy_pos.pharmacy_pos.api.backups.update_settings',
+          { backup_limit: limit, scheduled_backup_enabled: sched });
+        Toast.success('Settings saved.', 'Backups');
+        this._load({ silent: true });
+      } catch (err) {
+        Toast.error(err.message, 'Save failed');
+      }
+    },
+
+    async _generateKey() {
+      const ok = await Modal.confirm({
+        title: 'Generate encryption key',
+        body: `<p style="line-height:1.55">A random Fernet key will be generated and written to <code>site_config.json</code> under <code>backup_encryption_key</code>.</p>
+               <p style="color:var(--ph-danger);line-height:1.55;margin-top:8px">${icon('alert-triangle')} <strong>Store this key safely.</strong> Without it, encrypted backups cannot be restored.</p>`,
+        confirmLabel: 'Generate',
+      });
+      if (!ok) return;
+      try {
+        const res = await API.call('pharmacy_pos.pharmacy_pos.api.backups.generate_encryption_key', {});
+        Toast.success(`Encryption key configured (${res.key_preview}).`, 'Backups');
+        this._load({ silent: true });
+      } catch (err) {
+        Toast.error(err.message, 'Failed');
+      }
+    },
+
+    _openCreateModal() {
+      const modalBody = document.createElement('div');
+      modalBody.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <p style="margin:0;color:var(--ph-text-muted);font-size:var(--ph-text-sm)">Choose what to include. The SQL dump is always captured.</p>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 14px;background:var(--ph-surface-2);border:1px solid var(--ph-border);border-radius:var(--ph-radius)">
+            <input type="checkbox" id="bkOptPublic" style="width:16px;height:16px;accent-color:var(--ph-primary)" />
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;font-size:var(--ph-text-sm)">${icon('image')} Include public files (<code>-files.tar</code>)</div>
+              <div style="font-size:11px;color:var(--ph-text-muted);margin-top:2px">User uploads, images, attachments visible to anyone with the URL.</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 14px;background:var(--ph-surface-2);border:1px solid var(--ph-border);border-radius:var(--ph-radius)">
+            <input type="checkbox" id="bkOptPrivate" checked style="width:16px;height:16px;accent-color:var(--ph-primary)" />
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;font-size:var(--ph-text-sm)">${icon('lock')} Include private files (<code>-private-files.tar</code>)</div>
+              <div style="font-size:11px;color:var(--ph-text-muted);margin-top:2px">Access-controlled attachments. Recommended for a true full-site restore.</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 14px;background:var(--ph-surface-2);border:1px solid var(--ph-border);border-radius:var(--ph-radius)">
+            <input type="checkbox" id="bkOptEncrypt" style="width:16px;height:16px;accent-color:var(--ph-primary)" />
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;font-size:var(--ph-text-sm)">${icon('key')} Encrypt the SQL dump</div>
+              <div style="font-size:11px;color:var(--ph-text-muted);margin-top:2px">Output goes to <code>.sql.gz.enc</code>. Requires a configured encryption key (one will be generated if missing).</div>
+            </div>
+          </label>
+        </div>`;
+
+      const footer = document.createElement('div');
+      footer.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+      footer.innerHTML = `
+        <button class="ph-btn ph-btn-secondary" id="bkCreateCancel">Cancel</button>
+        <button class="ph-btn ph-btn-primary" id="bkCreateConfirm">${icon('database')} Start Backup</button>`;
+
+      Modal.open({ title: `${icon('plus')} New Backup`, body: modalBody, footer, size: 'sm' });
+
+      footer.querySelector('#bkCreateCancel').addEventListener('click', () => Modal.close());
+      footer.querySelector('#bkCreateConfirm').addEventListener('click', async () => {
+        const btn = footer.querySelector('#bkCreateConfirm');
+        btn.disabled = true;
+        btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Starting…`;
+        const args = {
+          with_files:         Modal._body.querySelector('#bkOptPublic').checked ? 1 : 0,
+          with_private_files: Modal._body.querySelector('#bkOptPrivate').checked ? 1 : 0,
+          encrypt:            Modal._body.querySelector('#bkOptEncrypt').checked ? 1 : 0,
+        };
+        try {
+          const res = await API.call('pharmacy_pos.pharmacy_pos.api.backups.create_backup', args);
+          Toast.success(res.message || 'Backup queued.', 'Backup');
+          Modal.close();
+          this._load({ silent: true });
+        } catch (err) {
+          Toast.error(err.message, 'Backup failed');
+          btn.disabled = false;
+          btn.innerHTML = `${icon('database')} Start Backup`;
+        }
+      });
+    },
+
+    _openRestoreModal(timestamp) {
+      const grp = (this._data?.backups || []).find(b => b.timestamp === timestamp);
+      if (!grp) { Toast.error('Backup entry not found.', 'Restore'); return; }
+      const dbFile = grp.files.database || grp.files.database_encrypted;
+      if (!dbFile) { Toast.error('No SQL dump in this backup — cannot restore.', 'Restore'); return; }
+
+      const expected = `RESTORE ${this._data.site}`;
+      const hasPublic = !!grp.files.files;
+      const hasPrivate = !!grp.files.private_files;
+
+      const modalBody = document.createElement('div');
+      modalBody.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="ph-alert ph-alert-danger" style="margin:0;line-height:1.6">
+            ${icon('alert-triangle')} <strong>This is destructive.</strong> The live database will be wiped and replaced with
+            <code>${_escape(dbFile.name)}</code>. All logged-in users will be kicked out; the site will be unavailable for 1–2 minutes.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="font-size:var(--ph-text-sm);color:var(--ph-text-muted)">Backup timestamp</div>
+            <div style="font-family:var(--ph-font-mono);font-weight:600">${_escape(grp.timestamp)} <span style="color:var(--ph-text-muted);font-weight:400;font-size:var(--ph-text-xs)">· ${_escape((grp.created_at || '').replace('T',' ').slice(0,19))}</span></div>
+          </div>
+          ${(hasPublic || hasPrivate) ? `
+          <div style="display:flex;flex-direction:column;gap:6px;background:var(--ph-surface-2);border:1px solid var(--ph-border);border-radius:var(--ph-radius);padding:10px 14px">
+            <div style="font-size:var(--ph-text-sm);font-weight:600">Also restore file archives?</div>
+            ${hasPublic  ? `<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:var(--ph-text-sm)"><input type="checkbox" id="bkResPub" style="width:16px;height:16px;accent-color:var(--ph-primary)" /> Public files (<code>${_escape(grp.files.files.name)}</code>)</label>` : ''}
+            ${hasPrivate ? `<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:var(--ph-text-sm)"><input type="checkbox" id="bkResPrv" style="width:16px;height:16px;accent-color:var(--ph-primary)" /> Private files (<code>${_escape(grp.files.private_files.name)}</code>)</label>` : ''}
+          </div>` : ''}
+          <div>
+            <label class="ph-label">Type <code style="background:var(--ph-surface-2);padding:1px 6px;border-radius:4px">${_escape(expected)}</code> to confirm</label>
+            <input type="text" id="bkResConfirm" class="ph-input" autocomplete="off" placeholder="${_escape(expected)}" style="width:100%;box-sizing:border-box;font-family:var(--ph-font-mono)" />
+          </div>
+        </div>`;
+
+      const footer = document.createElement('div');
+      footer.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+      footer.innerHTML = `
+        <button class="ph-btn ph-btn-secondary" id="bkResCancel">Cancel</button>
+        <button class="ph-btn ph-btn-danger" id="bkResConfirmBtn" disabled>${icon('rotate-ccw')} Restore Now</button>`;
+
+      Modal.open({ title: `${icon('alert-triangle')} Restore — ${_escape(grp.timestamp)}`, body: modalBody, footer, size: 'md' });
+
+      const inp = modalBody.querySelector('#bkResConfirm');
+      const go  = footer.querySelector('#bkResConfirmBtn');
+      inp.addEventListener('input', () => { go.disabled = inp.value.trim() !== expected; });
+      setTimeout(() => inp.focus(), 30);
+
+      footer.querySelector('#bkResCancel').addEventListener('click', () => Modal.close());
+      go.addEventListener('click', async () => {
+        go.disabled = true;
+        go.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Starting…`;
+        try {
+          const res = await API.call('pharmacy_pos.pharmacy_pos.api.backups.restore_backup', {
+            filename:           dbFile.name,
+            confirm_phrase:     inp.value.trim(),
+            with_public_files:  modalBody.querySelector('#bkResPub')?.checked  ? 1 : 0,
+            with_private_files: modalBody.querySelector('#bkResPrv')?.checked ? 1 : 0,
+          });
+          Modal.close();
+          Toast.success(res.message || 'Restore started.', 'Restore');
+          // The site will restart; keep polling until we can reach it again.
+          setTimeout(() => window.location.reload(), 90 * 1000);
+        } catch (err) {
+          Toast.error(err.message, 'Restore failed');
+          go.disabled = false;
+          go.innerHTML = `${icon('rotate-ccw')} Restore Now`;
+        }
+      });
+    },
+
+    async _deleteBackup(timestamp) {
+      const ok = await Modal.confirm({
+        title: 'Delete backup',
+        body: `<p style="line-height:1.55">Remove all files belonging to backup <strong>${_escape(timestamp)}</strong>? This cannot be undone.</p>`,
+        confirmLabel: 'Delete',
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        const res = await API.call('pharmacy_pos.pharmacy_pos.api.backups.delete_backup', { timestamp });
+        Toast.success(`Removed ${res.count} file(s).`, 'Deleted');
+        this._load({ silent: true });
+      } catch (err) {
+        Toast.error(err.message, 'Delete failed');
+      }
+    },
+
+    _download(filename) {
+      // POST via a hidden form so Frappe's whitelist + CSRF works and a file is streamed back.
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = `/api/method/pharmacy_pos.pharmacy_pos.api.backups.download_backup`;
+      form.style.display = 'none';
+      const addField = (name, value) => {
+        const inp = document.createElement('input');
+        inp.type = 'hidden'; inp.name = name; inp.value = value;
+        form.appendChild(inp);
+      };
+      addField('filename', filename);
+      addField('cmd', 'pharmacy_pos.pharmacy_pos.api.backups.download_backup');
+      const csrf = (window.PH_BOOT && window.PH_BOOT.csrf_token) || '';
+      if (csrf) addField('csrf_token', csrf);
+      document.body.appendChild(form);
+      form.submit();
+      setTimeout(() => form.remove(), 1500);
+    },
+
+    async _uploadFile() {
+      const inp = this._container.querySelector('#bkUpload');
+      const file = inp.files && inp.files[0];
+      if (!file) { Toast.warning('Pick a file first.', 'Upload'); return; }
+      const btn = this._container.querySelector('#bkUploadBtn');
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<div class="ph-spinner ph-spinner-sm"></div> Uploading…`;
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const csrf = (window.PH_BOOT && window.PH_BOOT.csrf_token) || '';
+        const resp = await fetch('/api/method/pharmacy_pos.pharmacy_pos.api.backups.upload_backup', {
+          method: 'POST',
+          headers: csrf ? { 'X-Frappe-CSRF-Token': csrf } : {},
+          body: fd,
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || data.exc) {
+          const msg = data._server_messages
+            ? (() => { try { return JSON.parse(JSON.parse(data._server_messages)[0]).message; } catch (_) { return 'Upload failed'; } })()
+            : (data.message && data.message.message) || `HTTP ${resp.status}`;
+          throw new Error(msg);
+        }
+        Toast.success(`Uploaded ${data.message?.name || file.name}.`, 'Upload');
+        inp.value = '';
+        this._load({ silent: true });
+      } catch (err) {
+        Toast.error(err.message, 'Upload failed');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    },
+  },
+
 };
 
 /* ================================================================
@@ -28635,7 +32675,6 @@ const App = {
       medicines: ['*'],
       barcodes: ['Inventory Manager','Pharmacy Manager','Pharmacy Owner','System Manager'],
       categories: ['Pharmacy Manager','Pharmacy Owner','System Manager'],
-      stock: ['Inventory Manager','Store Manager','Pharmacy Manager','Pharmacy Owner','System Manager'],
       batches: ['Inventory Manager','Store Manager','Pharmacy Manager','Pharmacy Owner','System Manager'],
       warehouses: ['Inventory Manager','Store Manager','Pharmacy Manager','Pharmacy Owner','System Manager'],
       transfers: ['Inventory Manager','Store Manager','Pharmacy Manager','Pharmacy Owner','System Manager'],
@@ -28646,15 +32685,20 @@ const App = {
       'supplier-payments': ['Purchase Manager','Store Manager','Pharmacy Manager','Pharmacy Owner','System Manager','Accountant'],
       customers: ['Cashier','Pharmacy Manager','Pharmacy Owner','System Manager'],
       cash: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
+      shift: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
       shifts: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
       'shift-management': ['Pharmacy Manager','Pharmacy Owner','System Manager'],
       employees: ['Pharmacy Manager','Pharmacy Owner','System Manager'],
       payments: ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
+      'receive-payment': ['Cashier','Accountant','Pharmacy Manager','Pharmacy Owner','System Manager'],
       reports: ['Pharmacy Manager','Pharmacy Owner','Accountant','Auditor','System Manager'],
       'payment-modes': ['Pharmacy Manager','Pharmacy Owner','System Manager'],
+      expenses: ['Pharmacy Manager','Pharmacy Owner','Accountant','System Manager'],
+      'journal-entry': ['Pharmacy Manager','Pharmacy Owner','Accountant','System Manager'],
       'price-lists': ['Pharmacy Manager','Pharmacy Owner','System Manager'],
       imports: ['Pharmacy Manager','Pharmacy Owner','System Manager'],
       users: ['Pharmacy Owner','System Manager'],
+      backups: ['System Manager'],
       settings: ['Pharmacy Owner','System Manager'],
     };
     const access = {};
@@ -28670,14 +32714,22 @@ const App = {
       .register('/pharmacy/pos',               this._guardedPage('pos',               Pages.pos))
       .register('/pharmacy/pos-session',       this._guardedPage('pos-session',       Pages['pos-session']))
       .register('/pharmacy/sales',             this._guardedPage('sales',             Pages.sales))
-      .register('/pharmacy/returns',           this._guardedPage('returns',           Pages.returns))
+      // Legacy: /pharmacy/returns redirects into the merged Sales & Returns page with
+      // the "Returns" type filter pre-selected. Pages.returns retains the return-modal
+      // helper used from the sales detail view.
+      .register('/pharmacy/returns',           this._guardedPage('sales',             {
+        ...Pages.sales,
+        render(container, path, boot) {
+          Pages.sales._initialType = 'return';
+          return Pages.sales.render(container, path, boot);
+        },
+      }))
       .register('/pharmacy/pick',              this._guardedPage('pick',              Pages.pick))
       .register('/pharmacy/review',            this._guardedPage('review',            Pages.review))
       .register('/pharmacy/handover',          this._guardedPage('handover',          Pages.handover))
       .register('/pharmacy/medicines',         this._guardedPage('medicines',         Pages.medicines))
       .register('/pharmacy/barcodes',          this._guardedPage('barcodes',          Pages.barcodes))
       .register('/pharmacy/categories',        this._guardedPage('categories',        Pages.categories))
-      .register('/pharmacy/stock',             this._guardedPage('stock',             Pages.stock))
       .register('/pharmacy/batches',           this._guardedPage('batches',           Pages.batches))
       .register('/pharmacy/warehouses',        this._guardedPage('warehouses',        Pages.warehouses))
       .register('/pharmacy/transfers',         this._guardedPage('transfers',         Pages.transfers))
@@ -28688,7 +32740,6 @@ const App = {
       .register('/pharmacy/supplier-payments', this._guardedPage('supplier-payments', Pages['supplier-payments']))
       .register('/pharmacy/customers',         this._guardedPage('customers',         Pages.customers))
       .register('/pharmacy/cash',              this._guardedPage('cash',              Pages.cash))
-      .register('/pharmacy/payments',          this._guardedPage('payments',          Pages.payments))
       .register('/pharmacy/receive-payment',   this._guardedPage('receive-payment',   Pages['receive-payment']))
       .register('/pharmacy/reports/sales',     this._guardedPage('reports',           Pages['reports/sales']))
       .register('/pharmacy/reports/stock',     this._guardedPage('reports',           Pages['reports/stock']))
@@ -28697,13 +32748,17 @@ const App = {
       .register('/pharmacy/reports/low-stock', this._guardedPage('reports',           Pages['reports/low-stock']))
       .register('/pharmacy/reports/batch',     this._guardedPage('reports',           Pages['reports/batch']))
       .register('/pharmacy/reports',           this._guardedPage('reports',           Pages['reports/sales']))
+      .register('/pharmacy/shift',             this._guardedPage('shift',             Pages.shift))
       .register('/pharmacy/shifts',            this._guardedPage('shifts',            Pages.shifts))
       .register('/pharmacy/shift-management',  this._guardedPage('shift-management',  Pages['shift-management']))
       .register('/pharmacy/employees',         this._guardedPage('employees',         Pages.employees))
       .register('/pharmacy/payment-modes',      this._guardedPage('payment-modes',     Pages['payment-modes']))
+      .register('/pharmacy/expenses',           this._guardedPage('expenses',          Pages.expenses))
+      .register('/pharmacy/journal-entry',      this._guardedPage('journal-entry',     Pages['journal-entry']))
       .register('/pharmacy/price-lists',       this._guardedPage('price-lists',       Pages['price-lists']))
       .register('/pharmacy/imports',           this._guardedPage('imports',           Pages.imports))
       .register('/pharmacy/users',             this._guardedPage('users',             Pages.users))
+      .register('/pharmacy/backups',           this._guardedPage('backups',           Pages.backups))
       .register('/pharmacy/settings',          this._guardedPage('settings',          Pages.settings))
       .register('/pharmacy/profile',           Pages.profile);
   },

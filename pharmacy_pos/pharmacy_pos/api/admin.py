@@ -54,6 +54,9 @@ def get_settings():
 		"ai_endpoint":             getattr(s, 'ai_endpoint', '') or 'http://localhost:11434',
 		"ai_trigger":              getattr(s, 'ai_trigger', '') or 'Only when rule-based parser produces < 2 rows',
 		"ai_api_key_set":          bool(_has_password(s.name, 'ai_api_key')),
+		# Prescription OCR (POS)
+		"enable_pos_ocr":          bool(getattr(s, 'enable_pos_ocr', False)),
+		"pos_ocr_engine_mode":     getattr(s, 'pos_ocr_engine_mode', '') or 'Auto',
 		# Cash management (Phase 2)
 		"cash_safe_account":              getattr(s, 'cash_safe_account', '') or '',
 		"max_cash_variance":              flt(getattr(s, 'max_cash_variance', 0) or 0),
@@ -119,6 +122,7 @@ def save_settings(settings):
 		"ocr_column_keywords",
 		"ocr_engine", "ocr_cloud_region",
 		"ai_backend", "ai_model", "ai_endpoint", "ai_trigger",
+		"enable_pos_ocr", "pos_ocr_engine_mode",
 		# Cash management (Phase 2)
 		"cash_safe_account", "max_cash_variance",
 		"cash_drop_approval_threshold", "cash_pickup_approval_threshold",
