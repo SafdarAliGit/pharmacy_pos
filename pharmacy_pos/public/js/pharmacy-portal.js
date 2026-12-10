@@ -6504,14 +6504,21 @@ const PurchaseForm = {
       <div class="pf-batch-card">
         <div class="pf-batch-card-head">
           ${icon('layers')} <span>Batch Details</span>
-          <span class="pf-batch-hint">ERPNext convention: one batch = one row. Split the item to add another batch.</span>
+          <span class="pf-batch-hint">Pick an existing batch to auto-fill expiry/mfg, or type a new ID to create one.</span>
         </div>
         <div class="pf-batch-grid">
           <div class="pf-row-field">
-            <label class="ph-label">Batch / Lot No ${kind !== 'po' ? '<span style="color:var(--ph-danger)">*</span>' : ''}</label>
-            <input type="text" class="ph-input ph-input-sm pf-row-batch" data-idx="${idx}"
-              placeholder="e.g. LOT-${new Date().getFullYear()}-001"
-              style="font-family:var(--ph-font-mono)" />
+            <label class="ph-label" style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <span>Batch / Lot No ${kind !== 'po' ? '<span style="color:var(--ph-danger)">*</span>' : ''}</span>
+              <span class="pf-row-batch-pill" data-idx="${idx}" style="display:inline-flex;align-items:center"></span>
+            </label>
+            <div style="position:relative">
+              <input type="text" class="ph-input ph-input-sm pf-row-batch" data-idx="${idx}"
+                placeholder="e.g. LOT-${new Date().getFullYear()}-001"
+                style="font-family:var(--ph-font-mono);padding-right:28px;width:100%;box-sizing:border-box" />
+              <button type="button" class="pf-row-batch-pick" data-idx="${idx}" title="Pick existing batch or create new"
+                style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--ph-primary);cursor:pointer;padding:2px;display:inline-flex;align-items:center;border-radius:4px">${icon('layers')}</button>
+            </div>
           </div>
           <div class="pf-row-field">
             <label class="ph-label">Mfg Date</label>
@@ -6594,6 +6601,25 @@ const PurchaseForm = {
     return item;
   },
 
+  /** Wire the BatchSelector picker to the batch inputs in a row-advanced <tr>.
+   *  `getItemCode` and `getHasBatch` can be values or () => value so callers
+   *  can bind the handler once and still reflect subsequent item-code changes. */
+  wireRowBatchPicker(advRow, idx, getItemCode, getHasBatch) {
+    if (!advRow) return;
+    const q = sel => advRow.querySelector(`${sel}[data-idx="${idx}"]`);
+    const batchInp = q('.pf-row-batch');
+    if (!batchInp) return;
+    BatchSelector.bind({
+      itemCode: getItemCode,
+      hasBatch: getHasBatch,
+      batchInp,
+      expInp:    q('.pf-row-exp'),
+      mfgInp:    q('.pf-row-mfg'),
+      pickerBtn: q('.pf-row-batch-pick'),
+      pillEl:    q('.pf-row-batch-pill'),
+    });
+  },
+
   /** Attach a toggle button inside a table cell that shows/hides the
    *  associated advanced-row.  `btn` is the toggle element, `advRow` is
    *  the <tr> rendered via rowAdvancedHTML. */
@@ -6639,6 +6665,285 @@ const PurchaseForm = {
     const countEl = bar.querySelector('.pf-gt-count');
     if (countEl) countEl.textContent = `${valid.length} item${valid.length === 1 ? '' : 's'}`;
     return total;
+  },
+};
+
+/* ================================================================
+   Batch Selector — shared typeahead + create-new picker
+   Used by purchase flows (PO/PR/PI drawer + receive-submit dialog).
+   ================================================================ */
+const BatchSelector = {
+  _popup: null,
+  _onDocClick: null,
+  _onKey: null,
+  _cache: new Map(), // itemCode -> { ts, list }
+  _CACHE_MS: 20000,
+
+  _iso2dmy(iso) {
+    if (!iso) return '';
+    const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso);
+  },
+
+  _isExpired(iso) {
+    if (!iso) return false;
+    const d = new Date(iso);
+    if (isNaN(d)) return false;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    return d < today;
+  },
+
+  async _fetch(itemCode, { force = false } = {}) {
+    if (!itemCode) return [];
+    const hit = this._cache.get(itemCode);
+    if (!force && hit && Date.now() - hit.ts < this._CACHE_MS) return hit.list;
+    try {
+      const res = await API.call('pharmacy_pos.pharmacy_pos.api.purchasing.get_item_batches', { item_code: itemCode });
+      const list = Array.isArray(res) ? res : (res?.batches || res?.message || []);
+      this._cache.set(itemCode, { ts: Date.now(), list });
+      return list;
+    } catch (_e) {
+      return [];
+    }
+  },
+
+  invalidate(itemCode) {
+    if (itemCode) this._cache.delete(itemCode);
+    else this._cache.clear();
+  },
+
+  _close() {
+    this._popup?.remove();
+    this._popup = null;
+    if (this._onDocClick) document.removeEventListener('mousedown', this._onDocClick, true);
+    if (this._onKey)      document.removeEventListener('keydown', this._onKey, true);
+    this._onDocClick = null; this._onKey = null;
+  },
+
+  /** Anchored picker popup.
+   *  onSelect({ batch_no, expiry, mfg_date, is_new }) fires on pick.
+   */
+  async openPopup({ anchorEl, itemCode, query = '', onSelect }) {
+    if (!itemCode) { Toast.warning('Pick an item first.', 'No item'); return; }
+    this._close();
+
+    const popup = document.createElement('div');
+    popup.className = 'ph-bs-popup';
+    popup.style.cssText = 'position:fixed;z-index:10000;background:var(--ph-surface);border:1px solid var(--ph-border);border-radius:8px;box-shadow:0 12px 32px rgba(15,23,42,.18);width:380px;overflow:hidden;display:flex;flex-direction:column';
+    popup.innerHTML = `
+      <div style="padding:8px 10px;border-bottom:1px solid var(--ph-border);background:var(--ph-surface-2);display:flex;align-items:center;gap:6px">
+        <span style="color:var(--ph-text-muted);display:inline-flex">${icon('search')}</span>
+        <input type="text" class="bs-search" placeholder="Search or type new batch ID…" autocomplete="off"
+          style="flex:1;border:none;background:transparent;padding:4px 2px;outline:none;font-size:var(--ph-text-sm);font-family:var(--ph-font-mono)" />
+        <button type="button" class="ph-btn ph-btn-ghost ph-btn-sm bs-close" title="Close" style="padding:2px 6px">${icon('x')}</button>
+      </div>
+      <div class="bs-results" style="max-height:300px;overflow-y:auto;font-size:12px">
+        <div style="padding:14px;text-align:center"><span class="ph-spinner ph-spinner-sm"></span></div>
+      </div>
+      <div style="padding:6px 10px;border-top:1px solid var(--ph-border);background:var(--ph-surface-2);font-size:10px;color:var(--ph-text-muted);display:flex;justify-content:space-between;gap:8px">
+        <span>↑↓ navigate · ↵ select · Esc close</span>
+        <span style="font-family:var(--ph-font-mono)">${_escape(itemCode)}</span>
+      </div>`;
+    document.body.appendChild(popup);
+    this._popup = popup;
+
+    const r = anchorEl.getBoundingClientRect();
+    const popW = 380, popH = 340;
+    const left = Math.max(8, Math.min(window.innerWidth  - popW - 8, r.left));
+    const top  = (r.bottom + popH + 8 < window.innerHeight)
+      ? r.bottom + 4
+      : Math.max(8, r.top - popH - 4);
+    popup.style.top  = `${top}px`;
+    popup.style.left = `${left}px`;
+
+    const searchInp = popup.querySelector('.bs-search');
+    const results   = popup.querySelector('.bs-results');
+    let activeIdx = 0;
+
+    const all = await this._fetch(itemCode);
+
+    const buildRow = (b) => {
+      const id  = b.batch_id || b.name;
+      const exp = b.expiry_date || '';
+      const mfg = b.manufacturing_date || '';
+      const expDisp = exp ? this._iso2dmy(exp) : '—';
+      const expired = this._isExpired(exp);
+      return `<div class="bs-row" data-batch="${_escape(id)}" data-exp="${_escape(exp)}" data-mfg="${_escape(mfg)}"
+          style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--ph-border);display:flex;justify-content:space-between;gap:8px;align-items:center">
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:500;font-family:var(--ph-font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(id)}</div>
+            <div style="font-size:11px;color:var(--ph-text-muted)">
+              Exp: ${_escape(expDisp)}${mfg ? ' · Mfg: ' + _escape(this._iso2dmy(mfg)) : ''}
+              ${expired ? ' · <span style="color:var(--ph-danger);font-weight:600">EXPIRED</span>' : ''}
+            </div>
+          </div>
+          <span style="color:var(--ph-text-muted);display:inline-flex;flex-shrink:0">${icon('chevron-right')}</span>
+        </div>`;
+    };
+
+    const render = (q) => {
+      const typed = (q || '').trim();
+      const qLower = typed.toLowerCase();
+      const matched = typed
+        ? all.filter(b => ((b.batch_id || b.name || '') + '').toLowerCase().includes(qLower))
+        : all;
+
+      const exactExists = typed && all.some(b => (b.batch_id || b.name) === typed);
+      const newOpt = (typed && !exactExists)
+        ? `<div class="bs-opt bs-new" data-batch="${_escape(typed)}"
+            style="padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--ph-border);background:rgba(13,148,136,.06);display:flex;align-items:center;gap:10px">
+            <span style="color:var(--ph-primary);display:inline-flex">${icon('plus-circle')}</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;color:var(--ph-primary)">Use as new batch</div>
+              <div style="font-size:11px;color:var(--ph-text-muted);font-family:var(--ph-font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_escape(typed)}</div>
+            </div>
+          </div>` : '';
+
+      let body = newOpt;
+      if (matched.length) {
+        body += `<div style="padding:6px 12px;font-size:10px;color:var(--ph-text-muted);background:var(--ph-surface-2);font-weight:700;letter-spacing:.4px;text-transform:uppercase">Existing · ${matched.length}</div>`;
+        body += matched.map(b => {
+          const row = buildRow(b);
+          return row.replace('class="bs-row"', 'class="bs-opt bs-row"');
+        }).join('');
+      } else if (!newOpt) {
+        body = '<div style="padding:14px;color:var(--ph-text-muted);text-align:center">No existing batches for this item.<br/>Type a batch ID to create one.</div>';
+      }
+      results.innerHTML = body;
+      activeIdx = 0;
+      highlight();
+    };
+
+    const highlight = () => {
+      const opts = results.querySelectorAll('.bs-opt');
+      opts.forEach((el, i) => {
+        el.style.background = (i === activeIdx) ? 'rgba(13,148,136,.10)' : (el.classList.contains('bs-new') ? 'rgba(13,148,136,.06)' : '');
+      });
+      opts[activeIdx]?.scrollIntoView({ block: 'nearest' });
+    };
+
+    const commit = (el) => {
+      if (!el) return;
+      if (el.classList.contains('bs-new')) {
+        onSelect?.({ batch_no: el.dataset.batch, expiry: '', mfg_date: '', is_new: true });
+      } else {
+        onSelect?.({ batch_no: el.dataset.batch, expiry: el.dataset.exp || '', mfg_date: el.dataset.mfg || '', is_new: false });
+      }
+      this._close();
+    };
+
+    render(query);
+    if (query) searchInp.value = query;
+
+    popup.querySelector('.bs-close').addEventListener('click', () => this._close());
+
+    searchInp.addEventListener('input', () => render(searchInp.value));
+    searchInp.addEventListener('keydown', (e) => {
+      const opts = results.querySelectorAll('.bs-opt');
+      if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = Math.min(opts.length - 1, activeIdx + 1); highlight(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = Math.max(0, activeIdx - 1); highlight(); }
+      else if (e.key === 'Enter') { e.preventDefault(); commit(opts[activeIdx]); }
+      else if (e.key === 'Escape') { e.preventDefault(); this._close(); }
+    });
+
+    popup.addEventListener('mousedown', (ev) => {
+      const opt = ev.target.closest('.bs-opt');
+      if (opt) { ev.preventDefault(); commit(opt); }
+    });
+    popup.addEventListener('mouseover', (ev) => {
+      const opt = ev.target.closest('.bs-opt');
+      if (!opt) return;
+      const opts = Array.from(results.querySelectorAll('.bs-opt'));
+      activeIdx = opts.indexOf(opt);
+      highlight();
+    });
+
+    this._onDocClick = (e) => { if (!popup.contains(e.target) && e.target !== anchorEl) this._close(); };
+    this._onKey      = (e) => { if (e.key === 'Escape') this._close(); };
+    setTimeout(() => {
+      document.addEventListener('mousedown', this._onDocClick, true);
+      document.addEventListener('keydown', this._onKey, true);
+      searchInp.focus();
+    }, 0);
+  },
+
+  /** Returns HTML for a batch-id input group with a picker button and a status pill.
+   *  Use alongside bind() to get full behavior.
+   */
+  inputGroupHTML({ inputClass = '', inputAttrs = '', pickerClass = '', pillClass = '', placeholder = 'e.g. LOT-001', rightOfInput = '' } = {}) {
+    return `
+      <div class="ph-bs-group" style="display:flex;align-items:center;gap:4px;position:relative">
+        <div style="flex:1;min-width:0;position:relative">
+          <input type="text" placeholder="${_escape(placeholder)}" class="ph-input ph-input-sm ${inputClass}"
+            style="font-family:var(--ph-font-mono);padding-right:28px;width:100%;box-sizing:border-box" ${inputAttrs} />
+          <button type="button" class="${pickerClass}" title="Pick existing batch or create new"
+            style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--ph-text-muted);cursor:pointer;padding:2px;display:inline-flex;align-items:center">
+            ${icon('layers')}
+          </button>
+        </div>
+        ${rightOfInput}
+        <span class="${pillClass}" style="min-width:0;display:inline-flex;align-items:center"></span>
+      </div>`;
+  },
+
+  /** Attach picker behavior to an existing (batchInp, expInp, mfgInp, pickerBtn, pillEl) set.
+   *  opts: { itemCode | () => code, hasBatch, batchInp, expInp, mfgInp, pickerBtn, pillEl, onPick }.
+   */
+  bind(opts) {
+    const { batchInp, expInp, mfgInp, pickerBtn, pillEl, onPick } = opts;
+    if (!batchInp) return;
+    const getCode = () => (typeof opts.itemCode === 'function' ? opts.itemCode() : opts.itemCode) || '';
+    const getHas  = () => {
+      const v = (typeof opts.hasBatch === 'function' ? opts.hasBatch() : opts.hasBatch);
+      return v === undefined ? true : !!v;
+    };
+
+    let cached = [];
+    const refresh = async ({ force = false } = {}) => {
+      cached = await this._fetch(getCode(), { force });
+      updatePill();
+    };
+
+    const updatePill = () => {
+      if (!pillEl) return;
+      const typed = batchInp.value.trim();
+      if (!typed || !getHas()) { pillEl.innerHTML = ''; return; }
+      const match = cached.find(b => (b.batch_id === typed) || (b.name === typed));
+      if (match) {
+        pillEl.innerHTML = `<span title="Will add stock to existing batch" style="background:rgba(16,185,129,.12);color:#059669;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;display:inline-flex;align-items:center;gap:3px;white-space:nowrap">${icon('check-circle')} Existing</span>`;
+      } else {
+        pillEl.innerHTML = `<span title="A new batch will be created on submit" style="background:rgba(59,130,246,.12);color:#2563EB;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;display:inline-flex;align-items:center;gap:3px;white-space:nowrap">${icon('plus-circle')} New</span>`;
+      }
+    };
+
+    const applyPick = (pick) => {
+      batchInp.value = pick.batch_no || '';
+      if (expInp && pick.expiry)  expInp.value = pick.expiry;
+      if (mfgInp && pick.mfg_date) mfgInp.value = pick.mfg_date;
+      updatePill();
+      onPick?.(pick);
+      batchInp.dispatchEvent(new Event('input',  { bubbles: true }));
+      batchInp.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    const openPicker = () => {
+      if (!getHas()) return;
+      const code = getCode();
+      if (!code) { Toast.warning('Pick an item first.', 'No item'); return; }
+      this.openPopup({
+        anchorEl: batchInp, itemCode: code,
+        query: batchInp.value.trim(),
+        onSelect: applyPick,
+      });
+    };
+
+    pickerBtn?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); refresh({ force: false }).then(openPicker); });
+    pickerBtn?.addEventListener('mousedown', (e) => { e.preventDefault(); });
+
+    batchInp.addEventListener('input', updatePill);
+    batchInp.addEventListener('focus', () => { refresh(); });
+
+    if (getCode()) refresh();
   },
 };
 
@@ -10424,6 +10729,9 @@ const Pages = {
           const advTr = tbody.querySelector(`tr.pf-row-adv[data-idx="${i}"]`);
           _setAdvDefaults(advTr, it);
           PurchaseForm.wireRowToggle(row.querySelector('.nri-toggle'), advTr);
+          PurchaseForm.wireRowBatchPicker(advTr, i,
+            () => _nrItems[i]?.item_code,
+            () => !!_nrItems[i]?.has_batch_no);
           // Persist adv changes to the item dict immediately
           advTr.querySelectorAll('input,select,textarea').forEach(el =>
             el.addEventListener('change', () => { _writeBack(i, advTr); PurchaseForm.updateGrandTotal(mb, _nrItems, sym); })
@@ -10667,16 +10975,22 @@ const Pages = {
                       </div>
                       <div style="padding:12px 14px">
                         ${isBatch ? `
-                          <div style="display:grid;grid-template-columns:1fr 130px 115px 80px 28px;gap:6px;margin-bottom:6px;font-size:11px;color:var(--ph-text-muted);font-weight:600;padding:0 2px">
-                            <span>Batch ID / Lot No</span><span>Expiry Date</span><span>Mfg Date</span><span style="text-align:right">Qty</span><span></span>
+                          <div style="display:grid;grid-template-columns:1fr 72px 130px 115px 80px 28px;gap:6px;margin-bottom:6px;font-size:11px;color:var(--ph-text-muted);font-weight:600;padding:0 2px">
+                            <span>Batch ID / Lot No</span><span></span><span>Expiry Date</span><span>Mfg Date</span><span style="text-align:right">Qty</span><span></span>
                           </div>
                           <div class="recv-batch-list" data-ri="${ri}" style="display:flex;flex-direction:column;gap:6px">
                             <div class="recv-batch-row" data-ri="${ri}"
-                              style="display:grid;grid-template-columns:1fr 130px 115px 80px 28px;gap:6px;align-items:center">
-                              <input type="text" placeholder="e.g. LOT-001 *" class="ph-input ph-input-sm recv-batch-id"
-                                style="font-family:var(--ph-font-mono)" />
-                              <input type="date" class="ph-input ph-input-sm recv-batch-exp" />
-                              <input type="date" class="ph-input ph-input-sm recv-batch-mfg" />
+                              style="display:grid;grid-template-columns:1fr 72px 130px 115px 80px 28px;gap:6px;align-items:center">
+                              <div style="position:relative;min-width:0">
+                                <input type="text" placeholder="e.g. LOT-001 *" class="ph-input ph-input-sm recv-batch-id"
+                                  value="${_escape(it.batch_id || it.batch_no || '')}"
+                                  style="font-family:var(--ph-font-mono);padding-right:28px;width:100%;box-sizing:border-box" />
+                                <button type="button" class="recv-batch-pick" title="Pick existing batch or create new"
+                                  style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--ph-primary);cursor:pointer;padding:2px;display:inline-flex;align-items:center;border-radius:4px">${icon('layers')}</button>
+                              </div>
+                              <span class="recv-batch-pill" style="display:inline-flex;align-items:center;overflow:hidden"></span>
+                              <input type="date" class="ph-input ph-input-sm recv-batch-exp" value="${_escape(it.expiry_date || '')}" />
+                              <input type="date" class="ph-input ph-input-sm recv-batch-mfg" value="${_escape(it.manufacturing_date || '')}" />
                               <input type="number" class="ph-input ph-input-sm recv-batch-qty recv-bqty-${ri}"
                                 value="${qty}" min="0.01" step="1" style="text-align:right" />
                               <span></span>
@@ -10714,17 +11028,41 @@ const Pages = {
               wrap.querySelectorAll(`.recv-bqty-${ri}`).forEach(inp => inp.addEventListener('input', () => updateTotal(ri)));
             });
 
+            // Attach BatchSelector picker to a single row within an item wrapper.
+            const wireBatchRow = (bRow, itemEl) => {
+              const batchInp = bRow.querySelector('.recv-batch-id');
+              const expInp   = bRow.querySelector('.recv-batch-exp');
+              const mfgInp   = bRow.querySelector('.recv-batch-mfg');
+              const pickBtn  = bRow.querySelector('.recv-batch-pick');
+              const pill     = bRow.querySelector('.recv-batch-pill');
+              if (!batchInp) return;
+              BatchSelector.bind({
+                itemCode: itemEl.dataset.item,
+                hasBatch: itemEl.dataset.hasBatch === '1',
+                batchInp, expInp, mfgInp, pickerBtn: pickBtn, pillEl: pill,
+              });
+            };
+            wrap.querySelectorAll('.ph-recv-item').forEach(itemEl => {
+              itemEl.querySelectorAll('.recv-batch-row').forEach(bRow => wireBatchRow(bRow, itemEl));
+            });
+
             wrap.querySelectorAll('.recv-add-batch').forEach(btn => {
               btn.addEventListener('click', () => {
                 const ri   = btn.dataset.ri;
                 const list = wrap.querySelector(`.recv-batch-list[data-ri="${ri}"]`);
-                if (!list) return;
+                const itemEl = btn.closest('.ph-recv-item');
+                if (!list || !itemEl) return;
                 const row = document.createElement('div');
                 row.className = 'recv-batch-row'; row.dataset.ri = ri;
-                row.style.cssText = 'display:grid;grid-template-columns:1fr 130px 115px 80px 28px;gap:6px;align-items:center';
+                row.style.cssText = 'display:grid;grid-template-columns:1fr 72px 130px 115px 80px 28px;gap:6px;align-items:center';
                 row.innerHTML = `
-                  <input type="text" placeholder="e.g. LOT-002 *" class="ph-input ph-input-sm recv-batch-id"
-                    style="font-family:var(--ph-font-mono)" />
+                  <div style="position:relative;min-width:0">
+                    <input type="text" placeholder="e.g. LOT-002 *" class="ph-input ph-input-sm recv-batch-id"
+                      style="font-family:var(--ph-font-mono);padding-right:28px;width:100%;box-sizing:border-box" />
+                    <button type="button" class="recv-batch-pick" title="Pick existing batch or create new"
+                      style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--ph-primary);cursor:pointer;padding:2px;display:inline-flex;align-items:center;border-radius:4px">${icon('layers')}</button>
+                  </div>
+                  <span class="recv-batch-pill" style="display:inline-flex;align-items:center;overflow:hidden"></span>
                   <input type="date" class="ph-input ph-input-sm recv-batch-exp" />
                   <input type="date" class="ph-input ph-input-sm recv-batch-mfg" />
                   <input type="number" class="ph-input ph-input-sm recv-batch-qty recv-bqty-${ri}"
@@ -10733,6 +11071,7 @@ const Pages = {
                 row.querySelector('.recv-remove-batch').addEventListener('click', () => { row.remove(); updateTotal(ri); });
                 row.querySelector(`.recv-bqty-${ri}`)?.addEventListener('input', () => updateTotal(ri));
                 list.appendChild(row);
+                wireBatchRow(row, itemEl);
                 row.querySelector('.recv-batch-id')?.focus();
               });
             });
@@ -11263,6 +11602,9 @@ const Pages = {
           const advTr = tbody.querySelector(`tr.pf-row-adv[data-idx="${i}"]`);
           _setAdvDefaults(advTr, it);
           PurchaseForm.wireRowToggle(row.querySelector('.nii-toggle'), advTr);
+          PurchaseForm.wireRowBatchPicker(advTr, i,
+            () => _niItems[i]?.item_code,
+            () => !!_niItems[i]?.has_batch_no);
           advTr.querySelectorAll('input,select,textarea').forEach(el =>
             el.addEventListener('change', () => { PurchaseForm.readRowAdvanced(advTr.parentElement, i, _niItems[i]); PurchaseForm.updateGrandTotal(mb, _niItems, sym); })
           );

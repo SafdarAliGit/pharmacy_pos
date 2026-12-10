@@ -469,9 +469,13 @@ def get_purchase_receipt_detail(name):
 		       pri.received_qty, pri.uom, pri.rate, pri.amount,
 		       pri.rejected_qty, pri.batch_no, pri.warehouse,
 		       pri.purchase_order, pri.purchase_order_item,
-		       COALESCE(i.has_batch_no, 0) AS has_batch_no
+		       COALESCE(i.has_batch_no, 0) AS has_batch_no,
+		       b.batch_id AS batch_id,
+		       b.expiry_date AS expiry_date,
+		       b.manufacturing_date AS manufacturing_date
 		FROM `tabPurchase Receipt Item` pri
-		LEFT JOIN `tabItem` i ON i.name = pri.item_code
+		LEFT JOIN `tabItem` i  ON i.name = pri.item_code
+		LEFT JOIN `tabBatch` b ON b.name = pri.batch_no
 		WHERE pri.parent = %(name)s
 		ORDER BY pri.idx
 		""",
